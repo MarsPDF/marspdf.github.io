@@ -17,6 +17,11 @@ public class W {
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
+  public struct P { public int X, Y; } [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(P p);
+  // Gerçek fare tıklaması. BM_CLICK olmaz: sihirbazın seçenekler sayfası önceki tıklamanın içinde açılır, düğme de ikinci iletiyi yok sayar
+  public static bool Tikla(IntPtr h) { R r; GetWindowRect(h, out r); var p = new P { X = (r.L + r.S) / 2, Y = (r.T + r.A) / 2 }; if (WindowFromPoint(p) != h) return false; SetCursorPos(p.X, p.Y); System.Threading.Thread.Sleep(80); mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); mouse_event(4, 0, 0, 0, UIntPtr.Zero); return true; }
   static string Sinif(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
   static string Metin(IntPtr h) { var s = new StringBuilder(8192); SendMessage(h, 13, (IntPtr)8192, s); return s.ToString(); }
   public static IntPtr Bul(string sinif, string ad) { IntPtr r = IntPtr.Zero; EnumWindows((h, l) => { if (IsWindowVisible(h) && Sinif(h) == sinif && Metin(h).Contains(ad)) { r = h; return false; } return true; }, IntPtr.Zero); return r; }
@@ -36,8 +41,8 @@ for ($i = 0; $i -lt 1200; $i++) {
   $var = $true; $bos = 0; $d = [W]::GetDlgItem($h, 1); $t = [W]::Yazi($h)
   if ($d -eq [IntPtr]::Zero) { "--- beklenmeyen pencere`n$t"; Pencere "$Ad-beklenmeyen" $h; exit 3 }
   if (-not ([W]::IsWindowEnabled($d) -and [W]::IsWindowVisible($d))) { if (-not $surede -and $n -gt 0) { $surede = $true; Start-Sleep -Milliseconds 1500; if ([W]::IsWindowVisible($h)) { Pencere "$Ad-sure" $h } }; continue }
-  if ($t -eq $onceki) { if (++$ayni -gt 60) { "--- ilerlemiyor`n$t"; exit 4 }; continue }
+  if ($t -eq $onceki) { $ayni++; if ($ayni -eq 25) { "    fareyle ilerlemedi, düğmenin iletisi gönderiliyor"; Pencere "$Ad-$n-takildi" $h; [void][W]::PostMessage($h, 0x111, [IntPtr]1, $d) } elseif ($ayni -gt 75) { "--- ilerlemiyor`n$t"; exit 4 }; continue }
   $ayni = 0; [void][W]::SetForegroundWindow($h); Start-Sleep -Milliseconds 500; $t = [W]::Yazi($h); $n++; Pencere "$Ad-$n" $h; "--- $Ad-$n`n$t"; $onceki = $t
-  [void][W]::PostMessage($d, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero)
+  if (-not [W]::Tikla($d)) { "    düğmenin önünde başka bir pencere var"; [void][W]::PostMessage($h, 0x111, [IntPtr]1, $d) }
 }
 'süre doldu'; exit 5
