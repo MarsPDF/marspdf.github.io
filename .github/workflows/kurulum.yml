@@ -3,7 +3,7 @@ name: Kurulum
 on:
   push:
     branches: [main]
-    paths: ['electron/**', 'scripts/kurulum/**', 'scripts/kurulum.mjs', 'scripts/paket.mjs', 'package.json', 'package-lock.json', 'test/windows.mjs', 'test/pencere.ps1', 'test/guncelleme.mjs', 'site/guncelleme/**', '.github/workflows/kurulum.yml']
+    paths: ['electron/**', 'scripts/kurulum/**', 'scripts/kurulum.mjs', 'scripts/paket.mjs', 'package.json', 'package-lock.json', 'test/windows.mjs', 'test/pencere.ps1', 'test/guncelleme.mjs', 'test/guncel.mjs', 'scripts/guncelleme.mjs', 'site/guncelleme/**', '.github/workflows/kurulum.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,7 +57,13 @@ jobs:
           name: kurulum
           path: indirilen
       - run: node test/windows.mjs indirilen/MarsPDF-Kurulum.exe resimler
-      - run: node test/resimyaz.mjs $(ls resimler/*.png)
+      - name: Programın kendini güncellemesi
+        if: always()
+        env: { CIKTI: resimler/kendi }
+        run: |
+          $p = Start-Process -FilePath (Resolve-Path indirilen/MarsPDF-Kurulum.exe) -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode) { exit $p.ExitCode }
+          node test/guncel.mjs --kurulu "$env:LOCALAPPDATA/Programs/MarsPDF"
+      - run: node test/resimyaz.mjs $(ls resimler/*.png resimler/kendi/{tik-hata,haber,guncellendi,olmadi}.png 2>/dev/null)
         if: always()
         shell: bash
       - uses: actions/upload-artifact@v4

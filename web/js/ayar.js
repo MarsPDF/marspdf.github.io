@@ -2,6 +2,7 @@
 import { h, btn, ask, toast, native } from './ui.js';
 import { LANGS } from './ocr.js';
 import { yerSatiri } from './aktar.js';
+import * as GU from './guncelle.js';
 
 export async function settings({ theme, forget }) {
   const s = native ? await native.system('state').catch(() => ({})) : {}, g = native && await native.gelenYer('durum').catch(() => null), run = (fn, ok) => async () => { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message, { error: true }); } };
@@ -11,7 +12,8 @@ export async function settings({ theme, forget }) {
     s.win && { type: 'head', label: 'Windows' }, s.win && { key: 'm', label: 'Dosyalara sağ tıklayınca MarsPDF seçenekleri çıksın', type: 'checkbox', value: s.menu, hint: 'PDF\'ler için çevirme ve birleştirme, Word ve resimler için PDF yapma.' },
     s.win && { type: 'body', body: h('div.row', {}, btn('file-check', 'PDF\'leri hep MarsPDF ile aç', run(() => native.system('default')), 'sm'), btn('square-arrow-out-up-right', 'Masaüstüne kısayol koy', run(() => native.system('shortcut'), 'Kısayol masaüstüne kondu.'), 'sm')) },
     g && { type: 'head', label: 'Telefondan gelen belgeler' }, g && { type: 'body', body: yerSatiri({ hepsi: true }) }, g && { key: 'g', label: 'Her belgede nereye kaydedileceğini sor', type: 'checkbox', value: g.sor },
+    native && { type: 'head', label: 'Güncelleme' }, native && { type: 'body', body: GU.kutu() }, native && { key: 'u', label: 'Yeni sürüm çıkınca haber ver', type: 'checkbox', value: GU.acik() },
     { type: 'head', label: 'Yapay zekâ ve gizlilik' }, { type: 'body', body: h('div.row', {}, btn('sparkles', 'Yapay zekâ anahtarı', async () => (await import('./yz.js')).options(), 'sm'), btn('eraser', 'Geçmişi temizle', async () => { if (await ask({ title: 'Geçmiş temizlensin mi?', text: 'Son açılanlar listesi, kaldığın sayfalar ve son aramalar silinir. Belgelerine dokunulmaz.', ok: 'Temizle' })) { await forget(); toast('Geçmiş temizlendi.'); } }, 'sm')) },
   ], ok: 'Kaydet' }); if (!r) return;
-  localStorage.author = r.a.trim(); localStorage.theme = r.t; localStorage.ocrLang = r.l; if (r.y) delete localStorage.yerAc; else { localStorage.yerAc = '0'; delete localStorage.yerler; } theme(); if (g && r.g !== g.sor) await run(() => native.gelenYer('sor', r.g))(); if (s.win && r.m !== s.menu) await run(() => native.system('menu', r.m), r.m ? 'Sağ tık seçenekleri eklendi. Windows 11\'de "Diğer seçenekleri göster"in içinde çıkar.' : 'Sağ tık seçenekleri kaldırıldı.')();
+  localStorage.author = r.a.trim(); localStorage.theme = r.t; localStorage.ocrLang = r.l; if (r.y) delete localStorage.yerAc; else { localStorage.yerAc = '0'; delete localStorage.yerler; } theme(); if (native) GU.ayarla(r.u); if (g && r.g !== g.sor) await run(() => native.gelenYer('sor', r.g))(); if (s.win && r.m !== s.menu) await run(() => native.system('menu', r.m), r.m ? 'Sağ tık seçenekleri eklendi. Windows 11\'de "Diğer seçenekleri göster"in içinde çıkar.' : 'Sağ tık seçenekleri kaldırıldı.')();
 }

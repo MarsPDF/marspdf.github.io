@@ -811,6 +811,7 @@ Section "MarsPDF"
   SetDetailsPrint textonly
   DetailPrint "Program dosyaları kopyalanıyor..."
   SetDetailsPrint none
+  RMDir /r "$INSTDIR\resources\guncelleme" ; programın yarıda kalmış kendi güncellemesi bu sürümün üzerine yazmasın
   ClearErrors
   !insertmacro DOSYALARI_KUR
   ${If} ${Errors}

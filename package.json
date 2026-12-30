@@ -14,6 +14,8 @@
   "start": "electron .",
   "paket": "node scripts/paket.mjs",
   "kurulum": "node scripts/kurulum.mjs",
+  "guncelleme": "node scripts/guncelleme.mjs",
+  "yayimla": "node scripts/yayimla.mjs",
   "site": "node scripts/site.mjs",
   "test": "node test/hepsi.mjs"
  },
