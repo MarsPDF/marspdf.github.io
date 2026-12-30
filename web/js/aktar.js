@@ -1,5 +1,5 @@
 // QR kodla aktarmanın ekrandaki yüzü (altyapısı kopru.js): ilerleme çubuğu, bilgisayardaki "Telefonu bağla" penceresi, telefondan gelen belge ve "Telefona gönder". Telefonun ekranları telaktar.js'te
-import { $, h, icon, iconBtn, ask, toast, native, tel } from './ui.js';
+import { $, h, icon, iconBtn, ask, toast, kapaDug, native, tel } from './ui.js';
 import { K, hat, bagli, basla, gonder, karekod, kaldir, temizle, tazele } from './kopru.js';
 import { erisim } from './depo.js';
 
@@ -7,7 +7,7 @@ export const al = (k, v) => { try { return JSON.parse(localStorage[k]) ?? v; } c
 const cubuklar = new Map();
 export function ilerleme(id, yazi, oran, dur) { // altta duran ilerleme çubuğu; yazi null ise kalkar. Çok kısa süren işlerde hiç görünmez
   let c = cubuklar.get(id); if (yazi == null) { if (c) { clearTimeout(c.t); c.el.remove(); cubuklar.delete(id); } return; }
-  if (!c) { const s = h('span'), d = h('i'), el = h('div.toast.ilr', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100 }, s, dur && h('button', { type: 'button', onclick: () => { ilerleme(id, null); dur(); } }, 'Durdur'), h('div.ilc', {}, d)); c = { el, s, d, t: setTimeout(() => { if (cubuklar.has(id)) $('#toasts').append(el); }, 400) }; cubuklar.set(id, c); }
+  if (!c) { const s = h('span'), d = h('i'), el = h('div.toast.ilr', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100 }, s, dur && h('button', { type: 'button', onclick: () => { ilerleme(id, null); dur(); } }, 'Durdur'), kapaDug(() => el.remove()), h('div.ilc', {}, d)); c = { el, s, d, t: setTimeout(() => { if (cubuklar.has(id)) $('#toasts').append(el); }, 400) }; cubuklar.set(id, c); }
   const y = Math.max(0, Math.min(100, Math.round((oran || 0) * 100))); c.s.textContent = yazi; c.d.style.width = Math.max(3, y) + '%'; c.el.setAttribute('aria-valuenow', y); c.el.setAttribute('aria-label', yazi);
 }
 export const zaman = t => { if (!t) return ''; const d = new Date(t), b = new Date(); b.setHours(0, 0, 0, 0); const s = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); return t >= +b ? 'bugün ' + s : t >= b - 864e5 ? 'dün ' + s : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); };

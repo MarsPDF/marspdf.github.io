@@ -12,6 +12,7 @@ import { startScan, yarimTarama } from './scan.js';
 import * as store from './store.js';
 import * as L from './belgelik.js';
 import * as G from './geri.js';
+import { siteSabit } from './yakin.js';
 import * as AK from './aktar.js';
 const T = tel ? await import('./tel.js') : null, TD = tel ? await import('./telduzen.js') : null, TA = tel ? await import('./telaktar.js') : null; // telefon uygulamasının ekranları; TA: QR kodla bilgisayara aktarma
 
@@ -263,7 +264,7 @@ setup(start);
 })();
 async function kisayol(k) { if (scanning || !k) return; while (cur) if (await close(cur) === false) return; if (k === 'tara' || k === 'kimlik') scan({ camera: true, tur: k === 'kimlik' ? 'kimlik' : undefined }); else if (k === 'ac') T.git('belgeler'); }
 async function telBasla(dondu) { // dondu: Google'ın giriş sayfasından yeni gelindi
-  const is = new URLSearchParams(location.search).get('is'), h0 = location.hash; if (is || h0) history.replaceState(history.state, '', location.pathname);
+  siteSabit(); const is = new URLSearchParams(location.search).get('is'), h0 = location.hash; if (is || h0) history.replaceState(history.state, '', location.pathname);
   T.kur({ tara: scan, dosyaAc, galeriden, yarim: () => yarim, yarimSil: async () => { if (!await ask({ title: 'Yarım kalan tarama silinsin mi?', text: 'Çektiğin sayfalar kalıcı olarak silinir.', ok: 'Sil', danger: true })) return; await store.clear('scan'); yarimYaz(); }, ac: belgeAc, paylas, resimYap, yeniden, gonder, okunan: () => okunan, uzak: () => (files || []).filter(f => !L.B.belge.some(b => b.bulut?.id === f.id)), uzakAc, bulutHata: () => err && !err.auth ? err.message : '', giris: signIn, cikis, tema: theme, palette, arac: start, pcye: TA.pcye, adDegisti: b => { for (const d of docs) if (d.bid === b.id) d.name = pdfName(b.ad); tabs(); if (b.bulut && cloud.signedIn) cloud.rename(b.bulut.id, pdfName(b.ad)).catch(console.warn); } });
   TD.kur({ palette, okunan: () => okunan, yeniden, indir: indirTel, kopya, pcye: async () => { const d = cur; if (d && (!d.dirty || await telKaydet(d))) await TA.pcye([L.bul(d.bid)]); }, drive: async () => { const d = cur; if (d && (!d.dirty || await telKaydet(d))) await gonder(L.bul(d.bid)); } });
   try { await L.yukle(); } catch (e) { console.error(e); toast('Telefonun deposu açılamadı. Gizli sekmede açtıysan normal sekmede dene.', { error: true, ms: 12000 }); } await yarimYaz(); view(); navigator.storage?.persist?.(); L.kapaklar();

@@ -109,6 +109,11 @@ export const KEYS = [
   ['Görünüm', [['Ctrl+artı / eksi', 'Büyüt, küçült'], ['Ctrl+0', 'Tam sayfa'], ['Ctrl+1', 'Gerçek boyut'], ['Ctrl+2', 'Genişliğe sığdır'], ['F11', 'Tam ekran']]],
 ];
 export const NEWS = [
+  ['0.6.4', 'Aralık 2026', [
+    ['Telefonun geri hareketi', 'Telefonda ekranın kenarından geri kaydırınca ya da geri tuşuna basınca uygulama kapanmıyor, her ekranda bir adım geri gidiyor.'],
+    ['Yalnızca sayfa yakınlaşıyor', 'Telefonda iki parmakla yakınlaştırınca düğmeler ve menüler yerinde kalıyor. Tarama ve kırpma ekranında da sayfanın kendisi büyüyor, iki kez dokunmak da yakınlaştırıyor.'],
+    ['Bildirimi kapatma', 'Telefonda her bildirimin yanında kapatma işareti var.'],
+  ]],
   ['0.6.3', 'Aralık 2026', [
     ['Düğmeler hep görünüyor', 'Yazdırma penceresinde ve uzun olan bütün pencerelerde düğmeler altta sabit duruyor. Ekran küçükse yalnızca ortadaki ayarlar kayıyor.'],
     ['Yazdırma önizlemesi', 'Daha büyük ve net, ayarları kaydırınca da yerinde kalıyor. Ayar değiştirmeyeceksen Ctrl+P\'den sonra Enter\'a basman yeterli.'],
