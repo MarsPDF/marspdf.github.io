@@ -76,7 +76,7 @@ async function paint(p) {
 }
 export const repaint = p => { const v = views.get(p); if (v) { v._painted = null; if (v._vis) paint(p); } };
 function unpaint(p) { const v = views.get(p); if (!v || !v._painted || v.contains(document.activeElement)) return; v._task?.cancel(); v._painted = null; for (const c of ['canvas', '.textLayer', '.forms']) v.querySelector(c)?.remove(); }
-const formsOk = p => p.src != null && p.src === ed.doc.main && !ed.doc.readOnly;
+const formsOk = p => !!ed.doc && p.src != null && p.src === ed.doc.main && !ed.doc.readOnly; // çizim sürerken belge kapanabilir
 
 export async function pageItems(p) { // yazı parçaları, sayfanın 1x görünüm koordinatında
   const c = itemsOf.get(p); if (c && c.rot === p.rot && c.pdf === p.pdf) return c; if (!p.pdf) return { items: [], notes: [], content: { items: [], styles: {} } };
@@ -95,7 +95,7 @@ function formYerinde(p, v) { // alanlar duruyorsa yalnızca yerleri değişir: y
   const f = v.querySelector('.forms'); if (!f) return false; if (!formsOk(p) || f._pdf !== p.pdf || f._d !== ed.doc) { f.remove(); return false; } for (const i of f.children) i._yer(); return true;
 }
 async function formLayer(p, v, key) {
-  if (formYerinde(p, v) || !formsOk(p)) return; const an = (await p.pdf.getAnnotations()).filter(a => a.subtype === 'Widget' && a.fieldName && !a.hidden); if (!an.length || v._key !== key) return; const d = ed.doc, F = await formInfo(d); if (v._key !== key || ed.doc !== d) return;
+  if (formYerinde(p, v) || !formsOk(p)) return; const an = (await p.pdf.getAnnotations()).filter(a => a.subtype === 'Widget' && a.fieldName && !a.hidden); if (!an.length || v._key !== key || !ed.doc) return; const d = ed.doc, F = await formInfo(d); if (v._key !== key || ed.doc !== d) return;
   const box = Object.assign(h('div.forms'), { _pdf: p.pdf, _d: d }), set = (n, val) => { if (d.forms[n] === val) return; d.push(d.snap()); d.forms[n] = val; if (F?.calcs.length) settle(F.calcs, F.names, q => d.forms[q] ?? F.vals[q], (q, x) => { d.forms[q] = x; syncForms(q); }); quick(); syncForms(n); };
   for (const a of an) {
     const n = a.fieldName, val = d.forms[n] ?? a.fieldValue, S = a.fieldType === 'Tx' ? specOf(a.actions) : null, com = { title: a.alternativeText || n, 'aria-label': a.alternativeText || n, disabled: a.readOnly }; let i;
