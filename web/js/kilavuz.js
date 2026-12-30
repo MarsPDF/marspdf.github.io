@@ -40,7 +40,7 @@ export const GUIDE = [
     { q: 'Dosya çok büyük, nasıl küçültürüm?', c: 'compress', k: 'sıkıştır boyut mb mail sınır', s: ['"Dönüştür › Dosyayı küçült"e bas.', 'Ne kadar küçüleceğini seç. Sonuç yeni sekmede açılır, elindeki belge değişmez.'] },
   ] },
   { id: 'tara', t: 'Tarama ve yazı tanıma', ic: 'scan-line', l: [
-    { q: 'Bilgisayara bağlı tarayıcıdan tarama', c: 'scanner', pc: 1, k: 'yazıcı tarayıcı besleyici wia', s: ['"Dönüştür › Tarayıcıdan"a bas ve tarayıcını seç.', 'Besleyici, iki yüz, netlik ve kâğıt boyutunu ayarla, "Tara"ya bas.', 'Sayfaları gözden geçirip PDF yap ya da açık belgeye ekle.'], n: 'Eğri sayfalar düzeltilir, boş sayfalar atılır. İstemezsen aynı pencereden kapat.' },
+    { q: 'Bilgisayara bağlı tarayıcıdan tarama', c: 'scanner', pc: 1, k: 'yazıcı tarayıcı besleyici wia', s: ['"Dönüştür › Tarayıcıdan"a bas ve tarayıcını seç.', 'Besleyici, iki yüz, netlik ve kâğıt boyutunu ayarla, "Tara"ya bas.', 'Sayfaları gözden geçirip PDF yap ya da açık belgeye ekle.'], n: 'Eğri ve yan duran sayfalar düzeltilir, boş sayfalar atılır. İstemezsen aynı pencereden kapat.' },
     { q: 'Telefonla kâğıt tarama', c: 'fromimg', tel: 1, k: 'kamera fotoğraf çek', s: ['Ana ekranda "Tara"ya dokun ve telefonu kâğıdın üstünde tut.', 'Kâğıt bulununca çevresi çizilir, sabit durunca kendisi çeker. Sayfayı değiştir, sıradakini de kendisi çeker.', '"Bitti"ye dokun. Sayfaları kırp, döndür, sırala ya da üstündeki lekeyi sil.', '"Kaydet"e dokun ve PDF ya da resim seç.'], n: 'Kendisi çekmesin istersen üstteki "Otomatik çekim"i kapat.' },
     { q: 'Telefonla kitap, kimlik kartı, beyaz tahta ve kartvizit tarama', tel: 1, k: 'kamera çift sayfa ön arka yüz rehber kişi', s: ['Kamera açıkken altta türünü seç.', 'Kitap: açık kitabı ortala, iki sayfa ayrı kaydedilir. Kimlik kartı: önce ön, sonra arka yüzü göster, ikisi tek A4 sayfaya gerçek boyunda yerleşir.', 'Beyaz tahta: tahtayı kareye al ve düğmeye bas, parlama ve gölge silinir. Kartvizit: çektikten sonra "Kişi ekle"ye dokun, bilgiler okunur.'] },
     { q: 'Kayıtlı taramaya sayfa ekleme', tel: 1, k: 'yeniden düzenle ek sayfa devam', s: ['Listede belgenin yanındaki üç noktaya dokun.', '"Sayfa ekle, düzenle"yi seç, yeni sayfaları çek ve kaydet.'] },
@@ -104,7 +104,7 @@ export const NEWS = [
   ['0.5', 'Aralık 2026', [
     ['Telefon uygulaması yayında', 'marspdf.github.io/telefon adresinden açılıyor. Bilgisayarda "Telefonda aç"a tıklayıp kodu okutman yeterli.'],
     ['Telefonda tarama baştan yapıldı', 'Kamera belgeyi kendisi buluyor, sabit durunca çekiyor, sonra sıradaki sayfayı bekliyor. Kitap, kimlik kartı, beyaz tahta ve kartvizit için ayrı seçenek var.'],
-    ['Taranan sayfaları düzenleme', 'Kırpma, süzgeç, parlaklık, leke silme, sayfa boyutu ve sıralama. Kıvrık sayfalar düzleşiyor, gölgeler siliniyor.'],
+    ['Taranan sayfaları düzenleme', 'Kırpma, süzgeç, parlaklık, leke silme, sayfa boyutu ve sıralama. Kıvrık sayfalar düzleşiyor, yan duranlar çevriliyor, gölgeler siliniyor.'],
     ['Taramaların telefonda duruyor', 'Taradığın belgeler listede kalıyor. Aç, düzenle, paylaş, telefonuna kaydet ya da sonradan sayfa ekle.'],
     ['Excel\'de tutarlar', '1.200 TL gibi tutarlar doğru sayıya dönüşüyor, saatler saat olarak geliyor.'],
     ['Kaynak kod açıldı', 'Programın bütün kodu GitHub\'da. Bağlantısı Yardım › Hakkında\'da.'],

@@ -1,5 +1,5 @@
 // PDF'ten her biçime: seçenek pencereleri, taranmış sayfaları tanıma, durdurma, kaydetme
-import { h, ask, busy, toast, native, downloadBytes } from './ui.js';
+import { h, ask, busy, toast, native, downloadBytes, tel } from './ui.js';
 import { ed, targets, pageItems } from './editor.js';
 import { baked, parse } from './commands.js';
 import { bake, COMMENTS } from './bake.js';
@@ -70,7 +70,7 @@ const visible = (pages, com) => com ? pages : pages.map(p => p.objs.some(o => CO
 
 export async function saveFiles(files, { target, base, what }) { // hazır dosyaları yaz ve sonucu göster
   if (native) { let last; if (target.file) { await native.save(target.file, files[0].bytes); last = target.file; } else for (const f of files) last = await native.saveIn(target.dir, f.name, f.bytes, files.length > 1 ? target.sub : ''); toast(files.length > 1 ? `${files.length} dosya hazır.` : `${what} hazır: ${last.split(/[\\/]/).pop()}`, { ms: 15000, actions: [...(files.length === 1 ? [['Aç', () => native.openPath(last).catch(e => toast(e.message, { error: true }))]] : []), ['Klasörü göster', () => native.showPath(last)]] }); return last; }
-  if (files.length === 1) downloadBytes(files[0].name, files[0].bytes, MIME[files[0].name.split('.').pop()] || 'application/octet-stream'); else { const { zipSync } = await import('../vendor/office.js'); downloadBytes(base + '.zip', zipSync(Object.fromEntries(files.map(f => [f.name, [f.bytes, { level: 0 }]]))), 'application/zip'); } toast(`${what} indirildi.`); }
+  if (files.length === 1) downloadBytes(files[0].name, files[0].bytes, MIME[files[0].name.split('.').pop()] || 'application/octet-stream'); else { const { zipSync } = await import('../vendor/office.js'); downloadBytes(base + '.zip', zipSync(Object.fromEntries(files.map(f => [f.name, [f.bytes, { level: 0 }]]))), 'application/zip'); } if (!tel) toast(`${what} indirildi.`); }
 const MIME = { ...Object.fromEntries(Object.entries(FMT).map(([k, v]) => [k, v.mime])), png: 'image/png', jpg: 'image/jpeg', tif: 'image/tiff', webp: 'image/webp', bmp: 'image/bmp', zip: 'application/zip', pdf: 'application/pdf' };
 
 export async function convert(k) { // menüdeki düğmeler

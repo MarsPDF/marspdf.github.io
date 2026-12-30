@@ -1,6 +1,6 @@
 // Kartvizitten kişi: yazıyı oku, alanlara ayır, telefon rehberinin anladığı dosyaya (vCard) yaz
 import { engine } from './ocr.js';
-import { downloadBytes, toast } from './ui.js';
+import { downloadBytes, toast, tel, indir } from './ui.js';
 export const ALAN = [['ad', 'Ad soyad'], ['unvan', 'Görev'], ['firma', 'Şirket'], ['tel', 'Telefon'], ['tel2', 'İkinci telefon'], ['eposta', 'E-posta'], ['web', 'İnternet sitesi'], ['adres', 'Adres']];
 export async function oku(resim) { const E = await engine('tur+eng'); try { return (await E.read(resim, '3')).flatMap(b => b.paragraphs || []).flatMap(p => p.lines || []).map(l => ({ t: l.text.replace(/\s+/g, ' ').trim(), b: l.bbox.y1 - l.bbox.y0 })).filter(l => l.t); } finally { E.close(); } }
 const UNVAN = /\b(müdür|uzman|mühendis|avukat|av\.|doktor|dr\.|direktör|manager|engineer|satış|kurucu|ceo|cto|danışman|yönetici|koordinatör|temsilci|öğretmen|mimar|başkan|sorumlu|asistan|teknisyen|tasarımcı|designer|developer|partner|ortak)/i, FIRMA = /\b(a\.?\s?ş\.?|ltd|şti|san\.|tic\.|holding|grup|group|inc|llc|gmbh|mimarlık|hukuk|büro|otel|hastane|klinik|üniversite|belediye|bank|sigorta|yazılım|mühendislik|inşaat|gıda|tekstil|turizm|logic|studio|ajans)/i, ADRES = /\b(mah|mahalle|cad|cadde|sok|sokak|sk|blv|bulvar|no|kat|daire|apt|plaza|han|osb|bina|blok)\b[.:]?|\/\s?(istanbul|ankara|izmir|türkiye)|\b\d{5}\b/i;
@@ -15,4 +15,5 @@ export function ayikla(l) {
   if (aday[0]) { o.ad = aday[0].s.t; kal.splice(kal.indexOf(aday[0].s), 1); } o.firma ||= kal.sort((a, b) => b.b - a.b)[0]?.t; return o;
 }
 export function vcard(k) { const c = s => (s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'), p = k.ad.trim().split(/\s+/), soy = p.length > 1 ? p.pop() : ''; return ['BEGIN:VCARD', 'VERSION:3.0', `N:${c(soy)};${c(p.join(' '))};;;`, `FN:${c(k.ad.trim() || k.firma || k.tel)}`, k.firma && `ORG:${c(k.firma)}`, k.unvan && `TITLE:${c(k.unvan)}`, k.tel && `TEL;TYPE=CELL:${k.tel.replace(/[^\d+]/g, '')}`, k.tel2 && `TEL;TYPE=WORK:${k.tel2.replace(/[^\d+]/g, '')}`, k.eposta && `EMAIL:${c(k.eposta)}`, k.web && `URL:${/^https?:/.test(k.web) ? k.web : 'https://' + k.web}`, k.adres && `ADR;TYPE=WORK:;;${c(k.adres)};;;;`, 'END:VCARD', ''].filter(s => s || s === '').join('\r\n'); }
-export async function kaydet(k) { downloadBytes((k.ad.trim() || k.firma || 'Kişi').replace(/[\\/:*?"<>|]/g, ' ') + '.vcf', new TextEncoder().encode(vcard(k)), 'text/vcard'); toast('Kişi dosyası indirildi. Açınca rehbere eklenir.', { ms: 8000 }); }
+export async function kaydet(k) {
+  const ad = (k.ad.trim() || k.firma || 'Kişi').replace(/[\\/:*?"<>|]/g, ' ') + '.vcf', b = new TextEncoder().encode(vcard(k)); (tel ? indir : downloadBytes)(ad, b, 'text/vcard'); toast('Kişi dosyası indirildi. Açınca rehbere eklenir.', { ms: 8000 }); }

@@ -2,6 +2,7 @@ import ICONS from '../vendor/icons.js';
 export const $ = (s, r = document) => r.querySelector(s);
 export const native = window.native || null;
 export const isTouch = matchMedia('(pointer:coarse)').matches;
+export const tel = document.documentElement.classList.contains('tel'); // telefon uygulaması (giris.js belirler)
 
 export function icon(name, size = 20) {
   const t = document.createElement('template');
@@ -14,6 +15,7 @@ export function h(tag, props = {}, ...kids) {
   const el = document.createElement(name);
   if (cls.length) el.className = cls.join(' ');
   for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith('aria-') && typeof v === 'boolean') { el.setAttribute(k, v); continue; }
     if (v == null || v === false) continue;
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'style') Object.assign(el.style, v);
@@ -28,8 +30,14 @@ export const btn = (ic, label, onclick, cls = '') =>
 export const iconBtn = (ic, label, onclick, cls = '') =>
   h('button.ibtn' + (cls ? '.' + cls : ''), { type: 'button', title: label, 'aria-label': label, onclick }, icon(ic));
 
-export function toast(msg, { action, onaction, actions, error, ms = 5000 } = {}) { // actions: [[yazı, işlev], ...]
-  const t = h('div.toast' + (error ? '.err' : ''), {}, h('span', {}, msg),
+// Parmakla çizilen ya da sürüklenen yüzeyler: dokunuşu tarayıcıya bırakmaz. Bırakınca Android hızlı bir çizimden hemen sonraki ilk dokunuşu yutuyor
+export const cizilir = e => { if (isTouch) e.addEventListener('touchmove', x => { if (x.cancelable) x.preventDefault(); }, { passive: false }); return e; };
+// Telefonda fare, sekme ve yan panel yok: yazılar ona göre değişir ("tıkla" yerine "dokun" gibi)
+const SOZ = [['sonuç yeni (bir )?sekmede açılır, (eldeki|elindeki) belge değişmez', 'sonuç ayrı bir belge olarak belgelerine eklenir, eldeki belge değişmez'], ['beğendiysen kaydet', 'belgelerine eklendi'], ['yandaki sekmede duruyor', 'belgelerinde duruyor'], ['sırayı soldaki sayfalardan da değiştirebilirsin', 'sırayı "Sayfalar" menüsünden değiştirebilirsin'], ['yandaki içindekiler paneline', 'İçindekiler listesine'], ['yandaki paneldeki', 'listedeki'], ['yan panelde', 'listede'], ['bu bilgisayarda', 'bu telefonda'],
+  ['çift tıklay', 'iki kez dokun'], ['çift tıkla', 'iki kez dokun'], ['sağ tıkla', 'basılı tut'], ['tıklayınca', 'dokununca'], ['tıklayıp', 'dokunup'], ['tıklayarak', 'dokunarak'], ['tıklayabil', 'dokunabil'], ['tıkladığın', 'dokunduğun'], ['tıkla(?![a-zçğıöşü])', 'dokun'], ["ya da Enter'a bas", ''], ['fareyle ', '']].map(([a, b]) => [new RegExp(a, 'gi'), b]);
+export const soz = tel ? t => typeof t === 'string' ? SOZ.reduce((s, [a, b]) => s.replace(a, m => /^[A-ZÇĞİÖŞÜ]/.test(m) ? b.charAt(0).toLocaleUpperCase('tr') + b.slice(1) : b), t) : t : t => t;
+export function toast(msg, { action, onaction, actions, error, ms = tel && !action && !actions ? 3500 : 5000 } = {}) { // actions: [[yazı, işlev], ...]
+  msg = soz(msg); const t = h('div.toast' + (error ? '.err' : ''), {}, h('span', {}, msg),
     (actions || (action ? [[action, onaction]] : [])).map(([l, f]) => h('button', { type: 'button', onclick: () => { t.remove(); f(); } }, l)));
   const box = $('#toasts'); for (const o of [...box.children]) if (o.firstChild.textContent === msg) o.remove(); while (box.children.length > 2) box.firstChild.remove(); box.append(t);
   if (ms) setTimeout(() => t.remove(), error ? Math.max(9000, ms) : ms);
@@ -44,29 +52,29 @@ export function tip(b, title, text, key) { // düğmenin ne işe yaradığını 
 export function ask({ title, text, body, fields = [], ok = 'Tamam', cancel = 'Vazgeç', extra = [], danger, wide, cls, check, onchange, onopen }) {
   return new Promise(res => {
     const inputs = {}, rows = new Map(), err = h('p.ferr', { role: 'alert', hidden: true }), read = () => Object.fromEntries(fields.filter(f => f.key).map(f => [f.key, inputs[f.key].get()]));
-    const d = h('dialog.dlg' + (wide ? '.wide' : '') + (cls ? '.' + cls : '')); hideTip(); let result = null; const close = v => { result = v; d.close(); };
+    const d = h('dialog.dlg' + (wide ? '.wide' : '') + (cls ? '.' + cls : '') + (fields.some(Boolean) || body ? '.form' : '.yalin')); hideTip(); let result = null; const close = v => { result = v; d.close(); };
     const sync = () => { const v = read(); for (const [f, el] of rows) if (f.show) el.hidden = !f.show(v); err.hidden = true; onchange?.(v, api); }, api = { set: (k, v) => { inputs[k].set(v); sync(); }, read, close, el: d, input: k => inputs[k].el };
     const make = f => {
       if (f.type === 'head') return h('h3.fhead', {}, f.label); if (f.type === 'note') return h('p.fnote', {}, f.label); if (f.type === 'body') return f.body;
-      const p = { id: 'f_' + f.key }, hint = f.hint && h('small.fhint', {}, f.hint), half = f.half ? '.half' : '';
-      if (f.type === 'cards') { const l = f.options.map(([v, t, s, ic]) => h('label.card', {}, h('input', { type: 'radio', name: 'f_' + f.key, value: v, checked: v === (f.value ?? f.options[0][0]), onchange: sync }), ic && icon(ic, 20), h('span', {}, h('b', {}, t), s && h('small', {}, s)))); inputs[f.key] = { el: l[0], get: () => l.map(x => x.firstChild).find(x => x.checked)?.value, set: v => l.forEach(x => { x.firstChild.checked = x.firstChild.value === v; }) }; return h('div.field' + half, { role: 'radiogroup', 'aria-label': f.label || title }, f.label && h('span', {}, f.label), h('div.cards' + (f.cols ? '.c' + f.cols : ''), {}, l), hint); }
+      const p = { id: 'f_' + f.key }, hint = f.hint && h('small.fhint', {}, soz(f.hint)), half = f.half ? '.half' : '';
+      if (f.type === 'cards') { const l = f.options.map(([v, t, s, ic]) => h('label.card', {}, h('input', { type: 'radio', name: 'f_' + f.key, value: v, checked: v === (f.value ?? f.options[0][0]), onchange: sync }), ic && icon(ic, 20), h('span', {}, h('b', {}, t), s && h('small', {}, soz(s))))); inputs[f.key] = { el: l[0], get: () => l.map(x => x.firstChild).find(x => x.checked)?.value, set: v => l.forEach(x => { x.firstChild.checked = x.firstChild.value === v; }) }; return h('div.field' + half, { role: 'radiogroup', 'aria-label': f.label || title }, f.label && h('span', {}, f.label), h('div.cards' + (f.cols ? '.c' + f.cols : ''), {}, l), hint); }
       if (f.type === 'multi') { const on = new Set(f.value || []), l = f.options.map(([v, t]) => h('label.chip', {}, h('input', { type: 'checkbox', value: v, checked: on.has(v), onchange: sync }), h('span', {}, t))); inputs[f.key] = { el: l[0], get: () => l.map(x => x.firstChild).filter(x => x.checked).map(x => x.value), set: v => l.forEach(x => { x.firstChild.checked = v.includes(x.firstChild.value); }) }; return h('div.field' + half, { role: 'group', 'aria-label': f.label }, h('span', {}, f.label), h('div.chips', {}, l), hint); }
       const i = f.type === 'textarea' ? h('textarea', { ...p, rows: f.rows || 5, value: f.value ?? '', placeholder: f.placeholder || '' })
         : f.type === 'select' ? h('select', p, f.options.map(([v, l]) => h('option', { value: v, selected: v === f.value }, l)))
         : f.type === 'checkbox' ? h('input', { ...p, type: 'checkbox', checked: !!f.value })
-        : h('input', { ...p, type: f.type || 'text', value: f.value ?? '', min: f.min, max: f.max, step: f.step || (f.type === 'number' ? 'any' : null), placeholder: f.placeholder || '', autocomplete: f.type === 'password' ? 'new-password' : 'off', spellcheck: false });
+        : h('input', { ...p, ...(tel && (f.type || 'text') === 'text' ? { type: 'search', role: 'textbox', enterKeyHint: 'done' } : { type: f.type || 'text' }), /* arama kutusunda telefon, klavyenin üstüne parola ve kart çubuğu koymaz */ value: f.value ?? '', min: f.min, max: f.max, step: f.step || (f.type === 'number' ? 'any' : null), placeholder: f.placeholder || '', autocomplete: f.type === 'password' ? 'new-password' : 'off', spellcheck: false });
       i.addEventListener('input', sync); inputs[f.key] = f.type === 'checkbox' ? { el: i, get: () => i.checked, set: v => { i.checked = v; } } : { el: i, get: () => i.value, set: v => { i.value = v; } };
-      return h('label.field' + (f.type === 'checkbox' ? '.chk' : '') + half, {}, h('span', {}, f.label, f.type === 'checkbox' ? hint : null), i, f.type === 'checkbox' ? null : hint);
+      return h('label.field' + (f.type === 'checkbox' ? '.chk' : '') + half, {}, h('span', {}, soz(f.label), f.type === 'checkbox' ? hint : null), i, f.type === 'checkbox' ? null : hint);
     };
     const put = l => l.filter(Boolean).map(f => { const el = make(f); rows.set(f, el); return el; }); fields = fields.filter(Boolean); const main = put(fields.filter(f => !f.adv)), adv = put(fields.filter(f => f.adv)), done = async v => { const m = v && await check?.(v); if (m) { err.textContent = m; err.hidden = false; return; } close(v); };
     d.append(h('form', { onsubmit: e => { e.preventDefault(); done({ ...read(), button: 'ok' }); } },
-      h('h2', {}, title), text && h('p', {}, text), body, main.length ? h('div.fields', {}, main) : null, adv.length ? h('details.adv', { ontoggle: e => { localStorage.advOpen = e.target.open ? 1 : ''; }, open: !!localStorage.advOpen }, h('summary', {}, 'Daha fazla ayar'), h('div.fields', {}, adv)) : null, err,
+      h('h2', {}, title), text && h('p', {}, soz(text)), body, main.length ? h('div.fields', {}, main) : null, adv.length ? h('details.adv', { ontoggle: e => { localStorage.advOpen = e.target.open ? 1 : ''; }, open: !!localStorage.advOpen }, h('summary', {}, 'Daha fazla ayar'), h('div.fields', {}, adv)) : null, err,
       h('div.row.end', {},
         cancel && h('button.btn', { type: 'button', onclick: () => close(null) }, cancel),
         extra.map(([id, l, cls]) => h('button.btn' + (cls ? '.' + cls : ''), { type: 'button', onclick: () => close({ ...read(), button: id }) }, l)),
         ok && h('button.btn.primary' + (danger ? '.danger' : ''), { type: 'submit' }, ok))));
     d.addEventListener('close', () => { d.remove(); res(result); });
-    document.body.append(d); d.showModal(); sync(); onopen?.(api);
+    document.body.append(d); if (tel && (body || fields.length > 1 || !main.length)) Object.assign(d.querySelector('h2'), { tabIndex: -1, autofocus: true }); d.showModal(); sync(); onopen?.(api); // telefonda klavye yalnızca tek bir şey yazılacaksa kendiliğinden açılır
   });
 }
 export function busy(msg, { stop } = {}) { // stop: durdurma düğmesi (işlevse basılınca çağrılır); set(yazı, oran) ilerleme çubuğunu doldurur
@@ -74,7 +82,16 @@ export function busy(msg, { stop } = {}) { // stop: durdurma düğmesi (işlevse
   const o = h('div.busy', {}, h('div.box', {}, h('i.spin'), h('div.btxt', {}, label, bar), b)); document.body.append(o);
   return { set: (m, r) => { if (quit) return; if (m) label.textContent = m; bar.hidden = r == null; if (r != null) fill.style.width = Math.max(2, Math.min(100, r * 100)) + '%'; }, stop: () => quit, done: () => o.remove() };
 }
-export function menu(anchor, items) {
+// Telefonda alttan açılan sayfa: tutamağı aşağı çekince, dışına dokununca ya da geri tuşuyla kapanır -> {el, kapat}
+export function yaprak({ baslik, bas, cls, kapaninca } = {}, ...ic) {
+  const d = h('dialog.dlg.yap' + (cls ? '.' + cls : ''), { 'aria-label': baslik || 'Seçenekler' }), kapat = () => d.close(), ust = h('div.yust', {}, h('i.tut'), bas || baslik && h('h2', {}, baslik)); let y0 = null, dy = 0;
+  cizilir(ust).onpointerdown = e => { if (e.target.closest('button,input')) return; y0 = e.clientY; dy = 0; ust.setPointerCapture(e.pointerId); d.classList.add('cekiliyor'); }; ust.onpointermove = e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); d.style.translate = `0 ${dy}px`; };
+  ust.onpointerup = ust.onpointercancel = () => { if (y0 == null) return; y0 = null; d.classList.remove('cekiliyor'); if (dy > 80) kapat(); else d.style.translate = ''; };
+  d.append(ust, h('div.yic', {}, ...ic)); d.onclick = e => { if (e.target === d) kapat(); }; d.addEventListener('close', () => { d.remove(); kapaninca?.(); }); document.body.append(d); d.showModal(); d.focus(); return { el: d, kapat };
+}
+export const satir = (ic, ad, alt, fn, cls = '') => h('button.satir' + (cls ? '.' + cls : ''), { type: 'button', onclick: fn }, icon(ic, 22), h('span', {}, h('b', {}, ad), alt && h('small', {}, alt)));
+export function menu(anchor, items, baslik) {
+  if (tel) { const y = yaprak({ baslik }, items.filter(Boolean).map(([ic, l, fn, cls]) => satir(ic, l, null, () => { y.kapat(); fn(); }, cls))); return; }
   document.querySelectorAll('.menu').forEach(m => m.remove());
   const m = h('div.menu', { role: 'menu' }, items.filter(Boolean).map(([ic, l, fn, cls]) =>
     h('button' + (cls ? '.' + cls : ''), { type: 'button', role: 'menuitem', onclick: () => { m.remove(); fn(); } }, icon(ic, 17), h('span', {}, l))));
@@ -84,7 +101,8 @@ export function menu(anchor, items) {
   m.style.top = (r.bottom + b.height + 6 > innerHeight ? Math.max(6, r.top - b.height - 4) : r.bottom + 4) + 'px';
   setTimeout(() => addEventListener('pointerdown', function f(e) { if (!m.contains(e.target)) m.remove(); if (!m.isConnected) removeEventListener('pointerdown', f, true); }, true));
 }
-export function pickFiles({ accept, multiple, capture } = {}) {
+export function pickFiles({ accept, multiple, capture, telefondan } = {}) { // telefonda PDF istenince önce uygulamadaki belgeler gösterilir
+  if (tel && !telefondan && /pdf/.test(accept || '')) return import('./tel.js').then(t => t.dosyaSec({ accept, multiple }));
   return new Promise(res => {
     const i = h('input', { type: 'file', accept, multiple, style: { display: 'none' } });
     if (capture) i.setAttribute('capture', 'environment');
@@ -93,12 +111,16 @@ export function pickFiles({ accept, multiple, capture } = {}) {
     document.body.append(i); i.click();
   });
 }
+const cikan = []; let cikT; // telefonda üretilen dosyalar: birlikte çıkanlar tek pencerede gösterilir, oradan paylaşılır ya da kaydedilir
 export function downloadBytes(name, bytes, type = 'application/pdf') {
+  if (!tel) return indir(name, bytes, type); cikan.push([name, bytes, type]); clearTimeout(cikT); cikT = setTimeout(async () => (await import('./posta.js')).cikti(cikan.splice(0)), 450);
+}
+export function indir(name, bytes, type = 'application/pdf') {
   const u = URL.createObjectURL(new Blob([bytes], { type }));
   const a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
-export const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+export const fmtSize = n => n > 1073741824 ? (n / 1073741824).toFixed(1).replace('.', ',') + ' GB' : n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 export const fmtDate = d => new Date(d).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 export const pdfName = n => { n = (n || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim() || 'Belge'; return /\.pdf$/i.test(n) ? n : n + '.pdf'; };
 export async function toImage(blob) { // EXIF yönü uygulanmış bitmap
