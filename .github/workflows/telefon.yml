@@ -3,7 +3,7 @@ name: Telefon
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', '.github/workflows/telefon.yml']
+    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', 'test/kopru.mjs', 'test/gercek.mjs', '.github/workflows/telefon.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,8 @@ jobs:
       - run: node test/telefon.mjs
       - run: node test/form.mjs
       - run: node test/google.mjs
+      - run: node test/kopru.mjs
+      - run: node test/gercek.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android, path: test/out/*.png, if-no-files-found: ignore }
@@ -36,6 +38,9 @@ jobs:
       - run: npm ci --ignore-scripts && npm run vendor
       - run: npx playwright install webkit
       - run: node test/telefon.mjs
+        env: { MOTOR: webkit }
+      - run: node test/gercek.mjs
+        if: always()
         env: { MOTOR: webkit }
       - run: node test/resimyaz.mjs test/out/tf-ana-dolu.png test/out/tf-belge.png test/out/tf-belgeler.png test/out/tf-menu.png test/out/tf-paylas.png test/out/tf-metin.png test/out/tf-sayfalar.png test/out/tf-hata.png
         if: always()

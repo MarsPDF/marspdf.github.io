@@ -20,12 +20,13 @@ Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla
 - **Düzenle:** var olan metni, resmi ve çizimi değiştirme; bul ve değiştir; bağlantı, numara, filigran, arka plan
 - **Dönüştür:** PDF'ten Word, Excel, PowerPoint, web sayfası, e-kitap, RTF, Markdown, CSV, XML, resim ve PDF/A; bunlardan ve web sayfasından PDF
 - **Tara:** telefonla ya da masaüstü tarayıcıyla; belgeyi kendisi bulup çekme, kenar ve kıvrım düzeltme, gölge silme, Türkçe dahil 8 dilde yazı tanıma
+- **Telefondan bilgisayara:** QR kodu bir kez okut, taradığın belge bilgisayarda açılsın; hesap ve aynı Wi-Fi gerekmez, uçtan uca şifreli
 - **Telefonda:** belge listesi ve klasörler, önizleme, bütün düzenleme araçları, WhatsApp ve e-posta ile paylaşma; internetsiz de çalışır
 - **İmzala ve koru:** sertifikalı e-imza (PAdES), imza denetleme, parola, içeriği gerçekten silen karartma
 - **Formlar:** alan bulma, alan ekleme, denetim ve hesaplama
 - **Yapay zekâ (isteğe bağlı):** kendi Google Gemini anahtarınla özet, çeviri, soru sorma
 
-Belgeler bilgisayarda işlenir. İnternete yalnızca Google Drive eşitlemesi ya da yapay zekâ açılırsa bir şey gider.
+Belgeler cihazında işlenir. İnternete yalnızca telefon bağlantısı, Google Drive eşitlemesi ya da yapay zekâ kullanılırsa bir şey gider.
 
 ## Kaynaktan çalıştırma
 
@@ -62,9 +63,19 @@ Başka bir işletim sisteminde, Windows için indirilmiş Electron klasörünü 
 
 "Kurulum" iş akışının hazırladığı dosya yalnızca deneme içindir: masaüstü istemci kimliği depoda olmadığından Google girişi kapalıdır.
 
+## QR kodla telefon bağlantısı
+
+Bilgisayardaki QR kodun içinde bir kez kullanılan gizli bir sayı vardır. Telefon kodu okutunca iki cihaz ortak bir anahtar belirler. Kod `web/js/kopru.js` dosyasındadır.
+
+- İki cihaz birbirini görüyorsa belge doğrudan gider (WebRTC).
+- Görmüyorsa ya da karşı taraf kapalıysa AES-256-GCM ile şifrelenmiş parçaları Firebase Realtime Database'e konur. Karşı taraf alınca silinir. Alınmayanları uygulamalar ve haftada bir çalışan "Temizlik" iş akışı iki ay sonra siler.
+- Anahtar hiçbir sunucuya gitmez. QR koddaki sayı adresin `#` bölümünde olduğu için siteye de gönderilmez.
+
+Kendi kopyanı yayımlayacaksan Firebase'de bir Realtime Database aç, `firebase/kurallar.json` içindeki kuralları yayımla, adresini `web/js/config.js` içindeki `KOPRU`'ya ve `web/index.html` içindeki `connect-src` listesine yaz. Ücretsiz plan yeterlidir.
+
 ## Google Drive eşitlemesi
 
-Telefonda taranan belge, aynı Google hesabıyla girilen bilgisayarda kendiliğinden görünür. Yalnızca `drive.file` izni istenir: MarsPDF Drive'da sadece kendi yüklediği dosyaları görür. Arada başka bir sunucu yoktur.
+İsteğe bağlıdır, QR kodla bağlantı bunsuz da çalışır. Telefonda taranan belge, aynı Google hesabıyla girilen bilgisayarda kendiliğinden görünür. Yalnızca `drive.file` izni istenir: MarsPDF Drive'da sadece kendi yüklediği dosyaları görür. Arada başka bir sunucu yoktur.
 
 Kendi kopyanı yayımlayacaksan Google Cloud'da kendi istemci kimliklerini aç:
 
@@ -85,6 +96,7 @@ Chrome kurulu bir bilgisayarda `npm test`. Kurulum denemesi (`test/kurulum.mjs`)
 | `web/` | arayüz ve bütün PDF işlemleri; bilgisayar ile telefon aynı kodu kullanır |
 | `electron/` | Windows programı: pencere, dosyalar, yazıcı, tarayıcı, Office, e-imza kartı |
 | `site/` | tanıtım ve gizlilik sayfaları; `npm run site` telefon uygulamasıyla birleştirir, `main` dalına itilince GitHub Actions yayımlar |
+| `firebase/` | QR kodla aktarmanın kullandığı veritabanının kuralları |
 | `scripts/` | kütüphaneleri hazırlama, paketleme ve kurulum dosyası |
 | `test/` | denemeler |
 
@@ -92,4 +104,4 @@ Kullanılan kütüphaneler ve lisansları: `web/LICENSES.txt`
 
 ## English
 
-MarsPDF is an open-source (MIT) PDF reader, editor and converter for Windows, with a phone web app that scans, previews and edits documents. The interface is in Turkish. Scans reach the PC through the user's own Google Drive (`drive.file` scope only). Run it with `npm install`, `npm run vendor`, `npm start`; build the Windows folder with `npm run paket` and the installer with `npm run kurulum` (needs NSIS 3). Made by SE Logic, contact theselogic@gmail.com.
+MarsPDF is an open-source (MIT) PDF reader, editor and converter for Windows, with a phone web app that scans, previews and edits documents. The interface is in Turkish. Pair the phone by scanning a QR code: scans then open on the PC over a direct WebRTC link, or through an end-to-end encrypted temporary store (Firebase) when the devices cannot see each other. Syncing through the user's own Google Drive (`drive.file` scope only) is optional. Run it with `npm install`, `npm run vendor`, `npm start`; build the Windows folder with `npm run paket` and the installer with `npm run kurulum` (needs NSIS 3). Made by SE Logic, contact theselogic@gmail.com.

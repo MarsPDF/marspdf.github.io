@@ -1,0 +1,25 @@
+// Firebase veritabanının kullanılan kısmını taklit eder (yalnızca test): okuma, yazma, silme, canlı izleme ve firebase/kurallar.json'daki kurallar.
+// Gerçek adresle konuşulsun diye https sunar; tarayıcı --host-resolver-rules ile buraya yönlenir.
+import https from 'https'; import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync } from 'child_process';
+export const EV = 'marspdf-default-rtdb.europe-west1.firebasedatabase.app', GUN = 864e5;
+export function mock({ saat = () => Date.now() } = {}) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rtdb-')); execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', d + '/k.pem', '-out', d + '/c.pem', '-days', '2', '-subj', '/CN=' + EV], { stdio: 'ignore' });
+  const S = { kok: {}, istek: [], akis: new Set(), red: 0, inen: 0, kapali: false, gecik: 0 };
+  const al = y => y.reduce((o, k) => o && typeof o === 'object' ? o[k] : undefined, S.kok) ?? null, H32 = /^[0-9a-f]{32}$/;
+  const okunur = y => y[0] === 'k' && y.length > 1 && H32.test(y[1]) || y[0] === 'd' && y.length > 1 && H32.test(y[1]) || y[0] === 'z' && y.length > 1 && /^\d{13}$/.test(y[1]) && y[1] < '' + (saat() - 5184000000);
+  const metin = (v, n) => typeof v === 'string' && v.length <= n;
+  const yazilir = (y, v) => { const sil = v === null; if (y[0] === 'k' && y.length > 1 && H32.test(y[1])) { if (sil) return true; if (y.length === 3 && ['p', 't'].includes(y[2])) return metin(v, 12000); if (y.length === 4 && ['a', 'b'].includes(y[2]) && H32.test(y[3])) return metin(v, 3000); return false; }
+    if (y[0] === 'd' && y.length > 1 && H32.test(y[1])) return sil || y.length === 3 && /^\d{1,2}$/.test(y[2]) && metin(v, 800000);
+    if (y[0] === 'z' && y.length === 3 && /^\d{13}$/.test(y[1]) && H32.test(y[2])) return sil || v === true && y[1] <= '' + saat() && y[1] > '' + (saat() - 691200000); if (y[0] === 'z' && y.length === 2 && /^\d{13}$/.test(y[1])) return sil && y[1] < '' + (saat() - 5184000000); return false; };
+  const koy = (y, v) => { const iz = []; let o = S.kok; for (const k of y.slice(0, -1)) { iz.push([o, k]); if (typeof o[k] !== 'object' || !o[k]) { if (v === null) return; o[k] = {}; } o = o[k]; } if (v === null) delete o[y.at(-1)]; else o[y.at(-1)] = v; for (const [p, k] of iz.reverse()) if (!Object.keys(p[k]).length) delete p[k]; };
+  const duyur = (y, v) => { for (const a of S.akis) { const n = a.y.length; if (a.y.every((k, i) => y[i] === undefined || y[i] === k)) { const yol = y.length >= n ? '/' + y.slice(n).join('/') : '/', veri = y.length >= n ? v : al(a.y); a.r.write(`event: put\ndata: ${JSON.stringify({ path: yol, data: veri })}\n\n`); } } };
+  const srv = https.createServer({ key: fs.readFileSync(d + '/k.pem'), cert: fs.readFileSync(d + '/c.pem') }, async (q, r) => {
+    const H = { 'Access-Control-Allow-Origin': q.headers.origin || '*', 'Access-Control-Allow-Methods': 'GET, PUT, POST, PATCH, DELETE', 'Access-Control-Allow-Headers': 'content-type', 'Cache-Control': 'no-cache' }; if (q.method === 'OPTIONS') return r.writeHead(200, H).end();
+    const u = new URL(q.url, 'https://x'), y = u.pathname.replace(/\.json$/, '').split('/').filter(Boolean), js = (o, s = 200) => { const b = JSON.stringify(o); if (q.method === 'GET') S.inen += b.length; r.writeHead(s, { ...H, 'Content-Type': 'application/json' }).end(b); }, ret = () => { S.red++; console.log('REDDEDİLDİ', q.method, u.pathname.slice(0, 90)); js({ error: 'Permission denied' }, 401); };
+    if (S.kapali) return q.socket.destroy(); const c = []; for await (const x of q) c.push(x); if (S.gecik) await new Promise(k => setTimeout(k, S.gecik)); S.istek.push([q.method, u.pathname, Buffer.concat(c).length]);
+    if (q.method === 'GET') { if (!okunur(y)) return ret(); if (!/event-stream/.test(q.headers.accept || '')) return js(al(y)); r.writeHead(200, { ...H, 'Content-Type': 'text/event-stream' }); const a = { y, r }; S.akis.add(a); const t = setInterval(() => r.write('event: keep-alive\ndata: null\n\n'), 30000); q.on('close', () => { clearInterval(t); S.akis.delete(a); }); return r.write(`event: put\ndata: ${JSON.stringify({ path: '/', data: al(y) })}\n\n`); }
+    const v = q.method === 'DELETE' ? null : JSON.parse(Buffer.concat(c).toString()); if (!yazilir(y, v)) return ret(); koy(y, v); duyur(y, v); if (u.searchParams.get('print') === 'silent') return r.writeHead(204, H).end(); js(v);
+  });
+  S.yaprak = () => { let n = 0; const g = o => { for (const v of Object.values(o)) if (v && typeof v === 'object') g(v); else n++; }; g(S.kok); return n; }; S.kes = () => { for (const a of S.akis) a.r.destroy(); }; // bütün canlı bağlantıları kopar
+  return new Promise(k => srv.listen(0, '127.0.0.1', () => k(Object.assign(S, { port: srv.address().port, arg: [`--host-resolver-rules=MAP ${EV} 127.0.0.1:${srv.address().port}`, '--ignore-certificate-errors', '--no-proxy-server'], kapat: () => { S.kes(); srv.closeAllConnections?.(); srv.close(); fs.rmSync(d, { recursive: true, force: true }); } }))));
+}

@@ -9,6 +9,6 @@ cp(J + 'legacy/build/pdf.min.mjs', 'pdfjs/pdf.mjs'); cp(J + 'legacy/build/pdf.wo
 cp(N + '@cantoo/pdf-lib/dist/pdf-lib.esm.min.js', 'pdf-lib.js');
 for (const f of ['tesseract.esm.min.js', 'worker.min.js']) cp(`${T}/dist/${f}`, 'tess/' + f); for (const f of ['', '-simd', '-relaxedsimd']) cp(`${T}-core/tesseract-core${f}-lstm.wasm.js`, `tess/tesseract-core${f}-lstm.wasm.js`);
 for (const l of ['tur', 'eng', 'deu', 'fra', 'spa', 'ita', 'rus', 'ara']) cp(`${N}@tesseract.js-data/${l}/4.0.0_best_int/${l}.traineddata.gz`, `tess/${l}.traineddata.gz`);
-for (const f of ['fontkit', 'office', 'belge', 'tiff', 'forge', 'qr']) await build({ entryPoints: [`scripts/${f}.js`], outfile: `${V}${f}.js`, bundle: true, minify: true, format: 'esm', platform: 'browser', define: { global: 'globalThis' }, legalComments: 'eof', logLevel: 'error' });
+for (const f of ['fontkit', 'office', 'belge', 'tiff', 'forge', 'qr', 'qroku']) await build({ entryPoints: [`scripts/${f}.js`], outfile: `${V}${f}.js`, bundle: true, minify: true, format: 'esm', platform: 'browser', define: { global: 'globalThis' }, legalComments: 'eof', logLevel: 'error' });
 for (const f of ['pdf-lib.js', 'fontkit.js']) fs.writeFileSync(V + f, fs.readFileSync(V + f, 'utf8').replace(/^.*sourceMappingURL.*$/gm, ''));
 for (const s of ['icons', 'lisans', 'liste']) execFileSync(process.execPath, [`scripts/${s}.mjs`], { stdio: 'inherit' });
