@@ -105,7 +105,8 @@ function fail(e, pre = '') { console.error(e); if (e.auth) { files = null; if (!
 async function signedIn() { if (await cloud.hazirla()) return true; if (!cloud.configured) { toast('Google bağlantısı bu kurulumda henüz tanımlanmadı.', { error: true }); return false; } return signIn(); }
 async function signIn() { // telefonda sayfa Google'a gider, dönünce telBasla sürdürür
   if (tel) { if (!navigator.onLine) { toast('İnternet bağlantısı yok.', { error: true }); return false; } await backup(); localStorage.gyer = JSON.stringify([cur?.bid ?? null, T.ekran()]); gidiyor = true; }
-  const b = busy(native ? 'Tarayıcıda Google ile giriş yap…' : 'Google açılıyor…'); try { await cloud.signIn(); err = null; b.done(); await refresh(); if (!cur) home(); return true; } catch (e) { toast(e.message, { error: true }); return false; } finally { gidiyor = false; b.done(); }
+  const b = native ? busy('Tarayıcında devam et', { alt: 'Google\'ın giriş sayfası tarayıcında açıldı. Orada hesabını seç, sonra izin ver. Giriş bitince MarsPDF kendiliğinden öne gelir.', ek: ['Sayfayı yeniden aç', () => native.google('reopen')], stop: () => native.google('cancel'), dur: 'Vazgeç' }) : busy('Google açılıyor…');
+  try { if (await cloud.signIn() === false) return false; err = null; b.done(); await refresh(); if (!cur) home(); return true; } catch (e) { toast(e.message, { error: true }); return false; } finally { gidiyor = false; b.done(); }
 }
 const skey = () => { try { return JSON.parse(localStorage.seen || 'null'); } catch { return null; } };
 function markSeen(f) { seen ||= {}; seen[f.id] = f.md5Checksum; localStorage.seen = JSON.stringify(seen); }

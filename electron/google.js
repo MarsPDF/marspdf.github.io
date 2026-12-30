@@ -16,7 +16,7 @@ async function post(body) {
   return j;
 }
 function signOutLocal() { refresh = access = null; fs.rmSync(file(), { force: true }); }
-function signIn() {
+function signIn(hesap) { // hesap: oturumu bitmiş hesabı yeniden seçtirmemek için; vazgeçilirse false döner
   pending?.cancel();
   return new Promise((res, rej) => {
     const verifier = crypto.randomBytes(48).toString('base64url'), state = crypto.randomBytes(16).toString('hex'), scope = 'https://www.googleapis.com/auth/drive.file';
@@ -25,20 +25,20 @@ function signIn() {
       const say = (b, m) => r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`<!doctype html><html lang="tr"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MarsPDF</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f3f1;color:#241b19;font:17px/1.5 'Segoe UI',system-ui,sans-serif}main{text-align:center;padding:32px}svg{width:76px;height:76px;border-radius:18px}h1{font-size:25px;margin:18px 0 6px}p{margin:0;color:#6b5d58}@media(prefers-color-scheme:dark){body{background:#1d1614;color:#f3ebe8}p{color:#b6a7a1}}</style><main>${LOGO}<h1>${b}</h1><p>${m}</p></main></html>`);
       try {
         if (!u.searchParams.get('code')) throw new Error('Google izni verilmedi.');
-        const j = await post({ grant_type: 'authorization_code', code: u.searchParams.get('code'), code_verifier: verifier, redirect_uri: redirect });
+        const j = await post({ grant_type: 'authorization_code', code: u.searchParams.get('code'), code_verifier: verifier, redirect_uri: redirect }); if (bitti) { signOutLocal(); return say('Giriş iptal edildi', 'Bu sekmeyi kapatabilirsin.'); }
         if (!String(j.scope || '').includes(scope)) { signOutLocal(); throw new Error('Drive izni verilmedi. Tekrar girip kutuyu işaretle.'); }
         say('Giriş tamam', 'Bu sekmeyi kapatıp MarsPDF\'e dönebilirsin.'); end(res);
       } catch (e) { say('Giriş tamamlanamadı', 'MarsPDF\'e dönüp tekrar dene.'); end(() => rej(e)); }
     });
-    const end = f => { clearTimeout(t); pending = null; srv.close(); f(true); }, t = setTimeout(() => end(() => rej(new Error('Giriş süresi doldu, tekrar dene.'))), 180000);
-    pending = { cancel: () => end(() => rej(new Error('Giriş yeniden başlatıldı.'))) };
+    let bitti = false; const end = f => { if (bitti) return; bitti = true; clearTimeout(t); if (pending === ben) pending = null; srv.close(); f(true); }, t = setTimeout(() => end(() => rej(new Error('Giriş süresi doldu, tekrar dene.'))), 600000), ac = () => shell.openExternal(ben.url).catch(() => end(() => rej(new Error('Tarayıcın açılamadı. Windows\'ta varsayılan bir tarayıcı seçip tekrar dene.'))));
+    const ben = pending = { cancel: () => end(() => res(false)), ac };
     srv.on('error', e => end(() => rej(e)));
-    srv.listen(0, '127.0.0.1', () => { redirect = `http://127.0.0.1:${srv.address().port}`;
-      shell.openExternal(AUTH + '?' + new URLSearchParams({ client_id: cfg.client_id, redirect_uri: redirect, response_type: 'code', scope, state, access_type: 'offline', prompt: 'consent', code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' })); });
+    srv.listen(0, '127.0.0.1', () => { if (bitti) return; redirect = `http://127.0.0.1:${srv.address().port}`;
+      ben.url = AUTH + '?' + new URLSearchParams({ client_id: cfg.client_id, redirect_uri: redirect, response_type: 'code', scope, state, access_type: 'offline', ...(hesap ? { login_hint: hesap, prompt: 'consent' } : { prompt: 'select_account consent' }), code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' }); ac(); });
   });
 }
 module.exports = {
-  configured: () => !!cfg.client_id, signedIn: () => !!cfg.client_id && !!load(), signIn,
+  configured: () => !!cfg.client_id, signedIn: () => !!cfg.client_id && !!load(), signIn, cancel: () => pending?.cancel(), reopen: () => { if (pending?.url) pending.ac(); },
   async token(force) { if (!load()) throw new Error('Google ile giriş yap.'); if (force || !access || access.exp < Date.now()) await post({ grant_type: 'refresh_token', refresh_token: refresh }); return access.t; },
   signOut: async () => signOutLocal(), // izin Google hesabında kalır: geri alınsa telefondaki oturum da kapanırdı
 };

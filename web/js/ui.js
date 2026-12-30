@@ -77,9 +77,9 @@ export function ask({ title, text, body, fields = [], ok = 'Tamam', cancel = 'Va
     document.body.append(d); if (tel && (body || fields.length > 1 || !main.length)) Object.assign(d.querySelector('h2'), { tabIndex: -1, autofocus: true }); d.showModal(); sync(); onopen?.(api); // telefonda klavye yalnızca tek bir şey yazılacaksa kendiliğinden açılır
   });
 }
-export function busy(msg, { stop } = {}) { // stop: durdurma düğmesi (işlevse basılınca çağrılır); set(yazı, oran) ilerleme çubuğunu doldurur
-  let quit = false; const label = h('span', {}, msg), fill = h('b'), bar = h('div.pbar', { hidden: true }, fill), b = stop && h('button.btn.sm', { type: 'button', onclick: () => { quit = true; b.disabled = true; label.textContent = 'Durduruluyor…'; if (typeof stop === 'function') stop(); } }, 'Durdur');
-  const o = h('div.busy', {}, h('div.box', {}, h('i.spin'), h('div.btxt', {}, label, bar), b)); document.body.append(o);
+export function busy(msg, { stop, alt, ek, dur = 'Durdur' } = {}) { // stop: durdurma düğmesi (işlevse basılınca çağrılır); alt: başlığın altına açıklama; ek: [yazı, işlev] ikinci düğme; set(yazı, oran) ilerleme çubuğunu doldurur
+  let quit = false; const label = h('span', {}, msg), fill = h('b'), bar = h('div.pbar', { hidden: true }, fill), b = stop && h('button.btn.sm', { type: 'button', onclick: () => { quit = true; b.disabled = true; if (!alt) label.textContent = 'Durduruluyor…'; if (typeof stop === 'function') stop(); } }, dur);
+  const o = h('div.busy', {}, alt ? h('div.box.anlat', { role: 'alertdialog', onkeydown: e => { if (e.key === 'Escape') b?.click(); } }, h('i.spin'), h('div.btxt', {}, label, h('p', {}, alt), bar, h('div.bdug', {}, b, ek && h('button.btn.sm', { type: 'button', onclick: ek[1] }, ek[0])))) : h('div.box', {}, h('i.spin'), h('div.btxt', {}, label, bar), b)); document.body.append(o); if (alt) o.querySelector('button:last-child')?.focus();
   return { set: (m, r) => { if (quit) return; if (m) label.textContent = m; bar.hidden = r == null; if (r != null) fill.style.width = Math.max(2, Math.min(100, r * 100)) + '%'; }, stop: () => quit, done: () => o.remove() };
 }
 // Telefonda alttan açılan sayfa: tutamağı aşağı çekince, dışına dokununca ya da geri tuşuyla kapanır -> {el, kapat}
