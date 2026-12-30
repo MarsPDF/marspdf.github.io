@@ -1,8 +1,11 @@
 // Çevrimdışı açılış ve Android "Paylaş" menüsünden dosya alma
 importScripts('sw-liste.js'); // dosya listesi ve sürüm: scripts/liste.mjs
 const C = 'marspdf-' + self.SURUM;
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(self.LISTE)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(self.LISTE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => e.waitUntil((async () => { // eski sürümle açık kalan sayfa bir kez yenilenir, yoksa yenisi ancak ikinci açılışta görünür
+  const k = await caches.keys(), eski = k.some(x => x !== C && x.startsWith('marspdf-')); await Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))); await self.clients.claim();
+  if (eski) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});
+})()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (u.origin !== location.origin) return;
   if (e.request.method === 'POST' && u.pathname.endsWith('/paylas')) { e.respondWith((async () => {
