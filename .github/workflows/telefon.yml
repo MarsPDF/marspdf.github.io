@@ -3,7 +3,7 @@ name: Telefon
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', 'test/kopru.mjs', 'test/gercek.mjs', '.github/workflows/telefon.yml']
+    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', 'test/kopru.mjs', 'test/gercek.mjs', 'test/pencere.mjs', '.github/workflows/telefon.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,13 +42,16 @@ jobs:
       - run: npx playwright install webkit
       - run: node test/telefon.mjs
         env: { MOTOR: webkit }
+      - run: node test/pencere.mjs 390x664 test/out/pen
+        if: always()
+        env: { MOTOR: webkit }
       - run: node test/gercek.mjs b
         if: always()
         env: { MOTOR: webkit }
       - run: node test/gercek.mjs a
         if: always()
         env: { MOTOR: webkit }
-      - run: node test/resimyaz.mjs test/out/tf-ana-dolu.png test/out/tf-belge.png test/out/tf-belgeler.png test/out/tf-menu.png test/out/tf-paylas.png test/out/tf-metin.png test/out/tf-sayfalar.png test/out/tf-hata.png
+      - run: node test/resimyaz.mjs test/out/tf-ana-dolu.png test/out/tf-belge.png test/out/tf-belgeler.png test/out/tf-menu.png test/out/tf-paylas.png test/out/tf-metin.png test/out/tf-sayfalar.png test/out/tf-hata.png test/out/pen/print.png test/out/pen/headfoot.png test/out/pen/clean.png
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()

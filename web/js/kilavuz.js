@@ -70,7 +70,7 @@ export const GUIDE = [
     { q: 'Belgeyi göndermeden önce iz bırakmama', c: 'clean', k: 'yazar üst veri gizli bilgi temizle', s: ['"Koru ve imzala › Gizli bilgileri sil"e bas.', 'Yazar adı, ekler ve görünmeyen kayıtlar belgeden temizlenir.'] },
   ] },
   { id: 'gonder', t: 'Yazdırma ve gönderme', ic: 'printer', l: [
-    { q: 'Yazdırma', st: ['Belgenin sağ üstündeki üç noktaya dokun ve "Yazdır"ı seç.', 'Telefonun yazdırma ekranı açılır. Yazıcıyı, sayfaları ve kopya sayısını orada seç.'], c: 'print', k: 'yazıcı çıktı iki yüz siyah beyaz', s: ['Ctrl+P\'ye bas.', 'Yazıcıyı, sayfaları ve kopya sayısını seç. Önizleme kâğıtta nasıl çıkacağını gösterir.'] },
+    { q: 'Yazdırma', st: ['Belgenin sağ üstündeki üç noktaya dokun ve "Yazdır"ı seç.', 'Telefonun yazdırma ekranı açılır. Yazıcıyı, sayfaları ve kopya sayısını orada seç.'], c: 'print', k: 'yazıcı çıktı iki yüz siyah beyaz', s: ['Ctrl+P\'ye bas.', 'Yazıcıyı, sayfaları ve kopya sayısını seç. Önizleme kâğıtta nasıl çıkacağını gösterir.', 'Sağ alttaki "Yazdır"a bas. Hiçbir ayarı değiştirmeyeceksen Ctrl+P\'den sonra Enter\'a basman yeter.'] },
     { q: 'Bir kâğıda birkaç sayfa, kitapçık, poster', c: 'nup', k: 'tasarruf 2 li 4 lü katla büyük', s: ['"Sayfalar › Yan yana diz"e bas.', 'Düzeni seç: bir kâğıda birkaç sayfa, ortadan katlanan kitapçık ya da birçok kâğıda bölünen poster.', 'Yazdır ya da PDF olarak al.'] },
     { q: 'E-posta ile gönderme', qt: 'WhatsApp ya da e-posta ile gönderme', st: ['Belgenin sağ üstündeki paylaş simgesine dokun.', '"PDF gönder"i seç. Açılan listeden WhatsApp, Gmail ya da başka bir uygulamayı seç.'], nt: 'Dosya büyükse aynı yerden "Küçültüp gönder"i seç.', c: 'mail', k: 'mail gmail outlook paylaş whatsapp', s: ['"Giriş › E-posta gönder"e bas.', 'Belgenin tamamını, küçültülmüşünü ya da yalnızca bulunduğun sayfayı seç.'], n: 'Program belgeyi e-posta programındaki yeni iletiye ekler, göndermeyi sana bırakır.' },
   ] },
@@ -109,6 +109,10 @@ export const KEYS = [
   ['Görünüm', [['Ctrl+artı / eksi', 'Büyüt, küçült'], ['Ctrl+0', 'Tam sayfa'], ['Ctrl+1', 'Gerçek boyut'], ['Ctrl+2', 'Genişliğe sığdır'], ['F11', 'Tam ekran']]],
 ];
 export const NEWS = [
+  ['0.6.3', 'Aralık 2026', [
+    ['Düğmeler hep görünüyor', 'Yazdırma penceresinde ve uzun olan bütün pencerelerde düğmeler altta sabit duruyor. Ekran küçükse yalnızca ortadaki ayarlar kayıyor.'],
+    ['Yazdırma önizlemesi', 'Daha büyük ve net, ayarları kaydırınca da yerinde kalıyor. Ayar değiştirmeyeceksen Ctrl+P\'den sonra Enter\'a basman yeterli.'],
+  ]],
   ['0.6.2', 'Aralık 2026', [
     ['Gelenlerin klasörünü sen seçiyorsun', 'Telefondan gelen belgelerin kaydedileceği klasörü "Telefonu bağla" penceresinden ya da Ayarlar\'dan değiştir. İstersen her belgede ayrı sorar.'],
     ['Taşı', 'Belge gelince çıkan bildirimdeki "Taşı" ile yalnızca o belgeyi başka bir yere koyabilirsin.'],

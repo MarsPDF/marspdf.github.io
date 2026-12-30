@@ -1,7 +1,7 @@
 {
  "name": "marspdf",
  "productName": "MarsPDF",
- "version": "0.6.2",
+ "version": "0.6.3",
  "description": "PDF okuyucu, düzenleyici, dönüştürücü ve telefonla tarama",
  "author": "SE Logic <theselogic@gmail.com>",
  "homepage": "https://marspdf.github.io",
