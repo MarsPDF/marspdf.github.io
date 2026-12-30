@@ -1,0 +1,82 @@
+# Windows kurulum dosyasını hazırlar ve gerçek Windows'ta dener. "yayimla" işaretlenirse ya da v0.5.0 gibi bir etiket gelirse GitHub'da sürüm olarak yayımlar.
+name: Kurulum
+on:
+  push:
+    branches: [main]
+    paths: ['electron/**', 'scripts/kurulum/**', 'scripts/kurulum.mjs', 'scripts/paket.mjs', 'package.json', 'package-lock.json', 'test/windows.mjs', 'test/pencere.ps1', '.github/workflows/kurulum.yml']
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      yayimla:
+        description: Denemeler geçerse sürüm olarak yayımla
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: kurulum-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  hazirla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run vendor
+      - name: Windows için Electron'u ve NSIS'i al
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q nsis
+          S=$(node -p "require('./package-lock.json').packages['node_modules/electron'].version") && Z=electron-v$S-win32-x64.zip && A=https://github.com/electron/electron/releases/download/v$S
+          curl -fsSLO "$A/$Z" && curl -fsSL "$A/SHASUMS256.txt" | tr -d '*' | grep " $Z\$" | sha256sum -c && unzip -q "$Z" -d /tmp/electron-win
+      - run: npm run paket -- /tmp/electron-win dist/MarsPDF
+      - run: npm run kurulum -- dist/MarsPDF dist/MarsPDF-Kurulum.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kurulum
+          path: dist/MarsPDF-Kurulum.exe
+          compression-level: 0
+  dene:
+    needs: hazirla
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: kurulum
+          path: indirilen
+      - run: node test/windows.mjs indirilen/MarsPDF-Kurulum.exe resimler
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resimler
+          path: resimler
+  yayimla:
+    needs: dene
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.yayimla
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: kurulum
+      - name: Sürümü yayımla, sonra siteyi yenile (indirme düğmesi için)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          S=$(node -p "require('./package.json').version")
+          node scripts/yenilik.mjs > yenilik.md
+          gh release create "v$S" MarsPDF-Kurulum.exe --target "$GITHUB_SHA" --title "MarsPDF ${S%.0}" --notes-file yenilik.md
+          gh workflow run site.yml
