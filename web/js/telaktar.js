@@ -8,10 +8,10 @@ import { WEB_URL } from './config.js';
 import * as L from './belgelik.js';
 
 let A, calisiyor = false, gizli = null, gizZaman = 0, tek = null, son = 0; const oran = new Map(), bekle = ms => new Promise(r => setTimeout(r, ms)), esi = id => K.es.find(e => e.id === id);
-export const pcler = () => K.es, bagliMi = () => K.es.some(acikMi), oto = () => localStorage.pcOto === '1' && K.es.length > 0;
+export const pcler = () => K.es, bagliMi = () => K.es.some(acikMi), oto = () => localStorage.pcKendi === '1' && K.es.length > 0; // kapalı gelir: kullanıcı açmadıkça tarama yalnızca "Bilgisayara gönder"le gider
 
 export async function kur(a) {
-  A = a; Object.assign(K, { geldi, ulasti, degisti: () => A.yenile(), kaldirildi: es => toast(`${es.ad} bu telefonu listesinden çıkardı.`), durum: d => { if (d.hata) return toast(`"${d.ad}" eksik geldi. Bilgisayarından yeniden gönder.`, { error: true }); ilerleme(d.id, d.bitti ? null : `Bilgisayarından geliyor: ${d.ad}`, d.oran); } }); K.ad = await cihaz();
+  A = a; delete localStorage.pcOto; Object.assign(K, { geldi, ulasti, degisti: () => A.yenile(), kaldirildi: es => toast(`${es.ad} bu telefonu listesinden çıkardı.`), durum: d => { if (d.hata) return toast(`"${d.ad}" eksik geldi. Bilgisayarından yeniden gönder.`, { error: true }); ilerleme(d.id, d.bitti ? null : `Bilgisayarından geliyor: ${d.ad}`, d.oran); } }); K.ad = await cihaz();
   document.addEventListener('visibilitychange', () => { clearTimeout(gizli); if (document.hidden) { gizZaman = Date.now(); gizli = setTimeout(() => { if (!calisiyor) dur(); }, 20000); } else if (K.es.length) { if (Date.now() - gizZaman > 30000) tazele(); basla(); sira(); } });
   const agDegisti = () => { if (!K.es.length || document.hidden) return; tazele(); basla(); sira(); }; addEventListener('online', agDegisti); let ag = navigator.connection?.type; navigator.connection?.addEventListener?.('change', () => { const y = navigator.connection.type; if (y !== ag && y !== 'none') setTimeout(agDegisti, 1200); ag = y; }); if (K.es.length) { basla(); sira(); } gunluk();
 }
@@ -21,10 +21,10 @@ async function cihaz() { const u = navigator.userAgent; if (/iPhone|iPod/.test(u
 export async function bagla(s, { sessiz } = {}) { // s: karekoddaki sayı -> bağlanan bilgisayar ya da null
   if (!navigator.onLine) { toast('Bağlanmak için internet gerekiyor. Telefonun çevrimdışı görünüyor.', { error: true }); return null; } const b = busy('Bilgisayara bağlanılıyor…'), eski = new Map(K.es.map(e => [e.id, e.yol])); let es;
   try { es = await esles(s); } catch (e) { console.warn(e); toast(e.message, { error: true, ms: 14000, action: 'Kodu okut', onaction: () => okut() }); return null; } finally { b.done(); }
-  if (localStorage.pcOto == null) localStorage.pcOto = '1'; basla(); A.yenile(); if (eski.has(es.id) && eski.get(es.id) !== es.yol) { const l = L.B.belge.filter(b => b.pc?.es === es.id && b.pc.d === 'depo'); if (l.length) sirala(es, l); } // bilgisayar artık öteki adresi dinliyor, bekleyenler oradan yeniden gider
+  basla(); A.yenile(); if (eski.has(es.id) && eski.get(es.id) !== es.yol) { const l = L.B.belge.filter(b => b.pc?.es === es.id && b.pc.d === 'depo'); if (l.length) sirala(es, l); } // bilgisayar artık öteki adresi dinliyor, bekleyenler oradan yeniden gider
   if (!sessiz) baglandi(es); return es;
 }
-const otoSatir = () => { const e = h('button.satir', { type: 'button', role: 'switch', 'aria-checked': oto(), onclick: () => { localStorage.pcOto = oto() ? '0' : '1'; e.setAttribute('aria-checked', oto()); A.yenile(); } }, icon('monitor-up', 22), h('span', {}, h('b', {}, 'Taradıklarım kendiliğinden gitsin'), h('small', {}, 'Kaydettiğin her tarama bilgisayarına da gönderilir')), h('i.anahtar')); return e; };
+const otoSatir = () => { const alt = h('small'), e = h('button.satir', { type: 'button', role: 'switch', onclick: () => { localStorage.pcKendi = oto() ? '0' : '1'; yaz(); A.yenile(); } }, icon('monitor-up', 22), h('span', {}, h('b', {}, 'Taradıklarım kendiliğinden gitsin'), alt), h('i.anahtar')), yaz = () => { e.setAttribute('aria-checked', oto()); alt.textContent = oto() ? 'Kaydettiğin her tarama bilgisayarında açılır' : 'Kapalı. Yalnızca senin gönderdiklerin gider.'; }; yaz(); return e; };
 const isler = (es, kapat) => { const is = (ic, ad, alt, fn, cls) => satir(ic, ad, alt, () => { kapat(); fn(); }, cls); return [is('camera', 'Kâğıt tara ve gönder', 'Kaydedince bilgisayarında açılır', () => { tek = es.id; A.tara({ camera: true }); }), is('file-up', 'Telefondan dosya gönder', 'PDF, resim, Word, Excel ve diğerleri', () => dosyaGonder(es)), L.B.belge.length > 0 && is('files', 'MarsPDF\'teki belgelerden gönder', null, () => secGonder(es))]; };
 function baglandi(es) { const y = yaprak({ bas: h('div.bagbas', {}, icon('circle-check', 36), h('div', {}, h('h2', {}, `${es.ad} bağlandı`), h('small', {}, 'Bundan sonra kod okutman gerekmez.'))) }, ...isler(es, () => y.kapat()).filter(Boolean), h('hr'), otoSatir()); }
 export function bilgisayar(es) { // bağlı bilgisayarın sayfası
@@ -51,16 +51,19 @@ const okuyucu = () => new Promise(ok => { // -> bağlantı kodu ya da null
   })();
 });
 export async function okut(o) { const s = await okuyucu(); return s ? bagla(s, o) : null; }
-export async function kameradan(s) { const es = await bagla(s, { sessiz: true }); if (es) { tek = es.id; toast(`${es.ad} bağlandı. Bu tarama kaydedince bilgisayarına da gider.`, { ms: 6000 }); } return es; } // tarama ekranı açıkken görülen bağlantı kodu
+export async function kameradan(s) { const es = await bagla(s, { sessiz: true }); if (es) toast(`${es.ad} bağlandı. Kaydedince "Bilgisayara gönder" seçeneği çıkar.`, { ms: 6000 }); return es; } // tarama ekranı açıkken görülen bağlantı kodu
 
 // ---------- belge gönderme ----------
 function hangi() { // -> bilgisayar | 'drive' | null; bağlı bir yer yoksa bağlanmayı önerir
-  const l = K.es, d = cloud.known; if (l.length === 1 && !d) return l[0]; if (!l.length && d) return 'drive';
-  return new Promise(ok => { let s = null; const sec = v => () => { s = v; y.kapat(); }, y = yaprak({ baslik: l.length || d ? 'Hangi yolla gönderilsin?' : 'Bilgisayarına nasıl gitsin?', kapaninca: async () => ok(s === 'okut' ? await okut({ sessiz: true }) : s === 'giris' ? (A.giris(), null) : s) }, l.map(e => satir('monitor', e.ad, hal(e), sec(e))), d && satir('cloud', 'Google Drive', 'Bilgisayarında "Drive belgelerim"in altında çıkar', sec('drive')), !l.length && satir('scan-qr-code', 'QR kod okut', 'Bilgisayarındaki MarsPDF\'te "Telefonu bağla"ya tıkla. Google hesabı gerekmez.', sec('okut')), !d && !l.length && cloud.configured && satir('cloud', 'Google ile giriş yap', 'İki cihazda aynı hesap açıksa taradıkların kendiliğinden gider', sec('giris'))); });
+  if (K.es.length) return hangiPc(); if (cloud.known) return 'drive';
+  return new Promise(ok => { let s = null; const sec = v => () => { s = v; y.kapat(); }, y = yaprak({ baslik: 'Bilgisayarına nasıl gitsin?', kapaninca: async () => ok(s === 'okut' ? await okut({ sessiz: true }) : s === 'giris' ? (A.giris(), null) : null) }, satir('scan-qr-code', 'QR kod okut', 'Bilgisayarındaki MarsPDF\'te "Telefonu bağla"ya tıkla. Google hesabı gerekmez.', sec('okut')), cloud.configured && satir('cloud', 'Google ile giriş yap', 'İki cihazda aynı hesap açıksa belgelerin bilgisayarında da görünür', sec('giris'))); });
 }
 export async function pcye(l) { l = l.filter(Boolean); if (!l.length) return; const y = await hangi(); if (!y) return; if (y === 'drive') { for (const b of l) await A.drive(b); return; } await sirala(y, l); }
 export async function sirala(es, l) { for (const b of l) { if (b.pc?.d === 'depo') await geriAl(b.pc.id); await L.degis(b.id, { pc: { id: yeniKimlik(), es: es.id, d: 'sira' } }); } sira(); }
-export function tarandi(b) { const es = esi(tek) || oto() && K.es[0]; tek = null; if (!b || !es) return; if (b.pc && ['depo', 'tamam'].includes(b.pc.d)) return yenilendi(b); return sirala(es, [b]); } // tarama kaydedildi; b yoksa vazgeçildi
+export function tarandi(b) { // tarama kaydedildi; b yoksa vazgeçildi. -> bilgisayara gidiyorsa true
+  const es = esi(tek) || oto() && K.es[0], d = b?.pc?.d; tek = null; if (!b) return false; if (d === 'depo' || d === 'tamam' && es) { yenilendi(b); return true; } if (es) { sirala(es, [b]); return true; }
+  if (d === 'tamam') L.degis(b.id, { pc: null }); return d === 'sira'; // bilgisayarda artık eski hâli var
+}
 export async function yenilendi(b) { // gönderilmiş taramanın yazısı tanındı ya da kendisi düzeltildi: bilgisayardaki kopya da yenilensin
   const p = b?.pc; if (!p || !['depo', 'tamam'].includes(p.d) || !esi(p.es)) return; const geri = p.d === 'depo' && await geriAl(p.id); await L.degis(b.id, { pc: { id: yeniKimlik(), es: p.es, d: 'sira', onceki: geri ? p.onceki : p.id, sessiz: 1 } }); sira();
 }

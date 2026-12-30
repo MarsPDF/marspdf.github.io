@@ -23,24 +23,38 @@ export async function kur(a) { // a: main.js'in verdiği işler
 export const telefonlar = () => K.es, bagliMi = () => K.es.some(bagli), geldiMi = f => al('kopruBoy', []).some(([boy, z]) => boy === +f.size && Date.now() - z < 864e5); // telefon hem QR hem Drive ile gönderiyorsa aynı belge ikinci kez haber verilmez
 async function geldi({ id, ad, bytes, es, onceki }) { // telefondan gelen belge önce diske yazılır, sonra gösterilir
   const yer = al('kopruYer', []), e = onceki && yer.find(x => x[0] === onceki), r = await native.gelen(ad, bytes, e ? { yol: e[1], boy: e[2], zaman: e[3] } : null); localStorage.kopruYer = JSON.stringify([[id, r.path, r.boy, r.zaman], ...yer.filter(x => x !== e)].slice(0, 100)); es.son = Date.now(); localStorage.kopruBoy = JSON.stringify([[r.boy, Date.now()], ...al('kopruBoy', [])].slice(0, 60));
-  setTimeout(() => r.yerine ? A.tazele(r.path, bytes) : goster(r).catch(console.error));
+  setTimeout(() => r.yerine ? A.tazele(r.path, bytes) : goster(r));
 }
-async function goster(r) {
-  const pdf = /\.pdf$/i.test(r.name), pencere = $('dialog[open]:not(.bagla)'); native.notify('MarsPDF', `Telefonundan geldi: ${r.name}`); if (acik) acik.kapat();
-  if (pdf && !A.belgeAcik() && !pencere) { await A.ac(r.path); return toast('Telefonundan geldi. Belgeler\\MarsPDF klasörüne kaydedildi.', { action: 'Klasörde göster', onaction: () => native.showPath(r.path), ms: 9000 }); }
-  toast(`Telefonundan geldi: ${r.name}`, { ms: 20000, actions: [pdf ? ['Aç', () => A.ac(r.path)] : A.cevrilir(r.name) && ['PDF yap', () => A.cevir(r)], ['Klasörde göster', () => native.showPath(r.path)]].filter(Boolean) });
+const kisalt = s => { const l = s.split('\\'); return s.length > 52 && l.length > 4 ? [l[0], '…', ...l.slice(-2)].join('\\') : s; };
+export async function klasorSec() { try { return await native.gelenYer('sec'); } catch (e) { toast(e.message, { error: true }); return null; } }
+export function yerSatiri({ hepsi } = {}) { // "Gelenler şuraya kaydedilir: … Değiştir". hepsi: Ayarlar'da klasörü açma ve ilk hâline dönme de olsun
+  const ad = h('b'), ek = h('button.link', { type: 'button', hidden: true, onclick: async () => bas(await native.gelenYer('asil')) }, 'Belgeler\\MarsPDF olsun'), bas = y => { if (!y) return; ad.textContent = kisalt(y.ad); ad.title = y.yol; ek.hidden = !hepsi || y.asil; };
+  const el = h('div.yers', {}, icon('folder-open', 18), h('div', {}, 'Gelenler şuraya kaydedilir: ', ad, ' ', h('button.link', { type: 'button', onclick: async () => bas(await klasorSec()) }, 'Değiştir'), ' ', hepsi && h('button.link', { type: 'button', onclick: () => native.gelenYer('ac').catch(e => toast(e.message, { error: true })) }, 'Klasörü aç'), ' ', ek)); native.gelenYer('durum').then(bas).catch(() => el.remove()); return el;
+}
+async function tasi(r) { // gelmiş belgeyi başka yere koyma; vazgeçilirse yerinde kalır
+  let y; try { y = await native.gelenYer('tasi', r.path); } catch (e) { toast(e.message, { error: true }); } if (!y || y.path === r.path) return r;
+  localStorage.kopruYer = JSON.stringify(al('kopruYer', []).map(x => x[1] === r.path ? [x[0], y.path, y.boy, y.zaman] : x)); await A.tasindi(r.path, y.path); return { ...r, ...y, yedek: false };
+}
+const yanlar = r => [['Klasörde göster', () => native.showPath(r.path)], ['Taşı', async () => { const y = await tasi(r); if (y !== r) toast(`Taşındı: ${kisalt(y.yer)}`, { actions: yanlar(y), ms: 9000 }); }]];
+let sira = Promise.resolve(); // birkaç belge birden gelirse "Nereye kaydedilsin?" pencereleri üst üste binmesin
+const goster = r => sira = sira.then(() => goster1(r)).catch(console.error);
+async function goster1(r) {
+  native.notify('MarsPDF', `Telefonundan geldi: ${r.name}`); if (acik) acik.kapat(); if (r.sor) r = await tasi(r); const pdf = /\.pdf$/i.test(r.name), pencere = $('dialog[open]:not(.bagla)');
+  if (r.yedek) toast(`Seçtiğin klasöre ulaşılamadı. ${r.name} şuraya kaydedildi: ${r.yer}`, { error: true, ms: 30000, actions: [['Klasör seç', klasorSec], ['Klasörde göster', () => native.showPath(r.path)]] });
+  if (pdf && !A.belgeAcik() && !pencere) { await A.ac(r.path); return r.yedek || toast(`Telefonundan geldi. Kaydedildiği yer: ${kisalt(r.yer)}`, { actions: yanlar(r), ms: 9000 }); }
+  if (!r.yedek) toast(`Telefonundan geldi: ${r.name}`, { ms: 20000, actions: [pdf ? ['Aç', () => A.ac(r.path)] : A.cevrilir(r.name) && ['PDF yap', () => A.cevir(r)], ...yanlar(r)].filter(Boolean) });
 }
 const satirlar = () => K.es.map(es => h('div.es', {}, icon('smartphone', 22), h('span', {}, h('b', {}, es.ad), h('small', {}, bagli(es) ? 'Şu an doğrudan bağlı' : 'Kayıtlı. Telefonda MarsPDF açılınca belgeler gelir.')), bagli(es) && h('i.yesil', { title: 'Şu an bağlı' }), iconBtn('trash-2', `${es.ad} bağlantısını kaldır`, async () => { if (await ask({ title: 'Telefon kaldırılsın mı?', text: `"${es.ad}" artık bu bilgisayara belge gönderemez. Yeniden bağlamak için kodu okutman yeterli.`, ok: 'Kaldır', danger: true })) { await kaldir(es); acik?.ciz(); } })));
 export async function pencere({ sonra } = {}) { // sonra(eş): telefon bağlanınca yapılacak iş (gönderilmeyi bekleyen belge gibi)
-  if (acik) return; const kare = h('div.kodk', {}, h('i.spin')), sag = h('div'), durum = h('p.kodd', { role: 'status' }), liste = h('div.esler'), kok = h('div.baglak', {}, h('div.baglau', {}, kare, sag), durum, liste); let kod = null, bitti = false, api = null, gec = false;
+  if (acik) return; const kare = h('div.kodk', {}, h('i.spin')), sag = h('div'), durum = h('p.kodd', { role: 'status' }), liste = h('div.esler'), kok = h('div.baglak', {}, h('div.baglau', {}, kare, sag), durum, !sonra && yerSatiri(), liste); let kod = null, bitti = false, api = null, gec = false;
   const adim = l => sag.replaceChildren(h('ol', {}, l.map(x => h('li', {}, x)))), ciz = () => { const l = satirlar(); liste.replaceChildren(...(l.length ? [h('h3', {}, 'Bağlı telefonlar'), ...l] : [])); };
   const hal = () => { // kodun altındaki yazı: bu ağdan Google'a ulaşılıyor mu
     if (bitti) return; const kapali = navigator.onLine && !erisim.a && !erisim.b && (gec || erisim.a === false && erisim.b === false); kare.classList.toggle('kapali', kapali || !navigator.onLine); if (durum.dataset.kapali && kapali) return; durum.dataset.kapali = kapali ? 1 : '';
     durum.replaceChildren(...!navigator.onLine ? ['İnternet bağlantısı yok. Bağlanınca kod çalışır.'] : kapali ? [h('b', {}, 'Bu ağ telefonla bağlantıyı engelliyor.'), ' Kod başka bir ağda çalışır. Bu ağda da çalışması için ağı yöneten kişiden firestore.googleapis.com adresine izin vermesini isteyebilirsin. ', h('button.link', { type: 'button', onclick: () => { gec = false; durum.dataset.kapali = ''; durum.replaceChildren('Yeniden deneniyor…'); kod?.tazele(); setTimeout(() => { gec = true; hal(); }, 8000); } }, 'Yeniden dene')] : [erisim.a || erisim.b ? 'Telefon bekleniyor. Google hesabı ve aynı Wi-Fi gerekmez.' : 'Bağlantı hazırlanıyor…']);
   };
   const yeni = async () => {
-    adim(sonra ? ['Telefonunun kamerasını bu koda tut.', 'Çıkan bağlantıya dokun.', 'Belge telefonuna gider.'] : ['Telefonunun kamerasını bu koda tut.', 'Çıkan bağlantıya dokun, MarsPDF telefonunda açılsın.', 'Kâğıdı tara ya da bir dosya seç. Belge burada açılır.']); hal();
-    const { drawCode } = await import('./ekle.js'); kod?.kapat(); kod = await karekod(es => { bitti = true; ciz(); kare.replaceChildren(h('i.tamam', {}, icon('circle-check', 72))); sag.replaceChildren(h('b.bas', {}, `${es.ad} bağlandı`), h('p', {}, sonra ? 'Belge gönderiliyor.' : 'Şimdi telefonunda kâğıdı tara ya da bir dosya seç. Belge burada kendiliğinden açılır.'), h('p.muted', {}, 'Bundan sonra kodu yeniden okutman gerekmez.')); durum.replaceChildren(); if (sonra) { const f = sonra; sonra = null; setTimeout(() => { api?.close(); f(es); }, 900); } });
+    adim(sonra ? ['Telefonunun kamerasını bu koda tut.', 'Çıkan bağlantıya dokun.', 'Belge telefonuna gider.'] : ['Telefonunun kamerasını bu koda tut.', 'Çıkan bağlantıya dokun, MarsPDF telefonunda açılsın.', 'Belgeyi telefonundan "Bilgisayara gönder" ile yolla, burada açılır.']); hal();
+    const { drawCode } = await import('./ekle.js'); kod?.kapat(); kod = await karekod(es => { bitti = true; ciz(); kare.replaceChildren(h('i.tamam', {}, icon('circle-check', 72))); sag.replaceChildren(h('b.bas', {}, `${es.ad} bağlandı`), h('p', {}, sonra ? 'Belge gönderiliyor.' : 'Şimdi telefonunda "Kâğıt tara ve gönder"i ya da bir dosyayı seç. Gönderdiğin belge burada açılır.'), h('p.muted', {}, 'Bundan sonra kodu yeniden okutman gerekmez.')); durum.replaceChildren(); if (sonra) { const f = sonra; sonra = null; setTimeout(() => { api?.close(); f(es); }, 900); } });
     if (!api?.el.isConnected && api) return kod.kapat(); const c = await drawCode({ k: 'yazi', yazi: kod.url }); if (!bitti) kare.replaceChildren(h('img.qr', { src: c.toDataURL(), alt: 'QR kod' }));
   };
   acik = { ciz, kapat: () => api?.close() }; ciz(); const p = ask({ title: sonra ? 'Telefona gönder' : 'Telefonu bağla', cls: 'bagla', body: kok, cancel: null, ok: 'Kapat', onopen: a => { api = a; yeni().catch(e => { console.error(e); durum.textContent = 'QR kod hazırlanamadı: ' + e.message; }); } }); addEventListener('online', hal); addEventListener('offline', hal); erisim.degisti = hal; const zam = setTimeout(() => { gec = true; hal(); }, 15000); // yanıt da ret de gelmiyorsa

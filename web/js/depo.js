@@ -57,7 +57,7 @@ export const B = {
           for (const [i, m] of l) { son = i; for (const o of m) { const t = o.targetChange; if (o.documentChange) { v = odaCoz(o.documentChange.document.fields); degisti = true; } else if (o.documentDelete || o.documentRemove) { v = {}; degisti = true; } else if (t?.targetChangeType === 'CURRENT') { if (!tam) { tam = true; degisti = false; n = 0; gel(v, true); } } else if (o === 'close' || o === 'stop' || o.error || t && ['REMOVE', 'RESET'].includes(t.targetChangeType)) throw Object.assign(new Error('dinleme kesildi ' + JSON.stringify(o).slice(0, 200)), { yanit: 1 }); } }
           if (degisti && tam) gel(v, false);
         }
-      } catch (e) { if (kapali || kes !== ben) return; if (!e.yanit) ulasti('b', false); else console.warn('köprü', e.message); yeniden(); } finally { clearTimeout(nobet); }
+      } catch (e) { if (kapali || kes !== ben) return; if (e.yanit) console.warn('köprü', e.message); else if (!tam) ulasti('b', false); yeniden(); /* çalışan bir dinleme kesildiyse ağ engelli sayılmaz: bazı vekil sunucular uzun süren isteği keser */ } finally { clearTimeout(nobet); }
     };
     baslat(); return { bak, kapat() { kapali = true; clearTimeout(zam); kes?.abort(); }, tazele() { n = 0; baslat(); } };
   },

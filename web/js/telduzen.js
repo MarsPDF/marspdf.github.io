@@ -3,7 +3,7 @@ import { $, h, icon, iconBtn, ask, toast, yaprak, satir, soz } from './ui.js';
 import { ed, el, kanca, views, fit, setScale, setTool, run, goto, undo, setPanel, setNight, commitText, markSel, editing, closeFind, deselect, svgFor, drag } from './editor.js';
 import { CMD, TOOLNAME, movePages, contextFor } from './commands.js';
 import { KAT, katOf } from './telkat.js';
-import { pcAlt } from './tel.js';
+import { pcAlt, drive } from './tel.js';
 import { bul } from './belgelik.js';
 import { siralanir } from './surukle.js';
 import * as G from './geri.js';
@@ -81,7 +81,7 @@ function panel(k) { if (k && !G.acik('panel')) G.ac('panel', () => setPanel(null
 
 // ---------- menüler ----------
 export function paylasMenusu() {
-  const d = ed.doc, n = d.pages.length, P = () => import('./posta.js'), y = yaprak({ baslik: 'Paylaş' }, ...[['share-2', 'PDF gönder', 'WhatsApp, e-posta ve diğerleri', async () => (await P()).gonder('pdf')], ['monitor-up', 'Bilgisayara gönder', pcAlt(), () => A.pcye()], !d.readOnly && ['shrink', 'Küçültüp gönder', 'Resimler sıkışır, e-posta sınırına takılmaz', async () => (await P()).gonder('small')], ['image', 'Resim olarak gönder', n > 1 ? 'Her sayfa ayrı bir JPEG olur' : 'Sayfa JPEG olur', async () => (await P()).gonder('resim')], n > 1 && !d.readOnly && ['file', 'Yalnızca bu sayfayı gönder', `Sayfa ${ed.cur + 1}`, async () => (await P()).gonder('page')], null, ['download', 'Telefona kaydet', 'İndirilenler klasörüne PDF olarak', () => A.indir()], ['printer', 'Yazdır', null, () => run('print')]].filter(x => x !== false && x !== undefined).map(x => x ? satir(x[0], x[1], x[2], () => { y.kapat(); x[3](); }) : h('hr')));
+  const d = ed.doc, n = d.pages.length, P = () => import('./posta.js'), y = yaprak({ baslik: 'Paylaş' }, ...[['share-2', 'PDF gönder', 'WhatsApp, e-posta ve diğerleri', async () => (await P()).gonder('pdf')], ['monitor-up', 'Bilgisayara gönder', pcAlt(), () => A.pcye()], drive([belge()]) && ['cloud-upload', 'Google Drive\'a yükle', null, () => A.drive()], !d.readOnly && ['shrink', 'Küçültüp gönder', 'Resimler sıkışır, e-posta sınırına takılmaz', async () => (await P()).gonder('small')], ['image', 'Resim olarak gönder', n > 1 ? 'Her sayfa ayrı bir JPEG olur' : 'Sayfa JPEG olur', async () => (await P()).gonder('resim')], n > 1 && !d.readOnly && ['file', 'Yalnızca bu sayfayı gönder', `Sayfa ${ed.cur + 1}`, async () => (await P()).gonder('page')], null, ['download', 'Telefona kaydet', 'İndirilenler klasörüne PDF olarak', () => A.indir()], ['printer', 'Yazdır', null, () => run('print')]].filter(x => x !== false && x !== undefined).map(x => x ? satir(x[0], x[1], x[2], () => { y.kapat(); x[3](); }) : h('hr')));
 }
 function digerMenu() {
   const d = ed.doc, b = belge(), is = (ic, adi, alt, fn, cls) => satir(ic, adi, alt, () => { y.kapat(); fn(); }, cls), pn = [['marks', 'table-of-contents', 'İçindekiler'], ['notes', 'message-square-text', 'Yorumlar'], ['clips', 'paperclip', 'Ekler'], (d.signed || ed.panel === 'signs') && ['signs', 'badge-check', 'İmzalar'], d._layers && ['layers', 'layers', 'Katmanlar']].filter(Boolean);
