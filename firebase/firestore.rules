@@ -21,5 +21,20 @@ service cloud.firestore {
         && int(hafta) > request.time.toMillis() - 691200000 && request.resource.data.keys().hasOnly(['o']) && yazi(request.resource.data, 'o', 32);
       allow delete: if hafta.matches('^[0-9]{13}$') && kimlik(belge);
     }
+    // Programın yeni sürümleri: herkes okur. Yazmak tek kullanımlık bir anahtar ister. g/kilit sıradaki anahtarın özetini tutar; anahtarı açıklayan yazma yerine yenisinin
+    // özetini koyar, açıklanan anahtar bir daha işe yaramaz. Öteki belgeler yalnızca bununla aynı anda yazılabilir. Dosyalar ayrıca imzalıdır, program imzayı kendisi denetler
+    function anahtar(d, ozet) {
+      return d.keys().hasOnly(['acar', 'kilit']) && d.acar is string && d.acar.size() == 64 && hashing.sha256(d.acar).toHexString().lower() == ozet
+        && d.kilit is string && d.kilit.matches('^[0-9a-f]{64}$') && d.kilit != ozet;
+    }
+    match /g/kilit {
+      allow create: if anahtar(request.resource.data, 'fde5117c72b800cedfdba48b96b709e5a1630cd6a02c2f9d5a765218847ade2b');
+      allow update: if anahtar(request.resource.data, resource.data.kilit);
+    }
+    match /g/{ad} {
+      allow get: if true;
+      allow create, update, delete: if ad != 'kilit'
+        && getAfter(/databases/$(db)/documents/g/kilit).data.kilit != get(/databases/$(db)/documents/g/kilit).data.kilit;
+    }
   }
 }

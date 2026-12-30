@@ -9,5 +9,5 @@ contextBridge.exposeInMainWorld('native', {
   officePdf: (l, o) => call('officePdf', l, o), officeBytes: (n, b, o) => call('officeBytes', n, b, o), officeHas: () => call('officeHas'), onOffice: cb => on('officeDone', cb), onAct: cb => on('act', cb),
   printers: () => call('printers'), printerCaps: () => call('printerCaps'), print: o => call('print', o),
   scanners: () => call('scanners'), scanCaps: id => call('scanCaps', id), scan: o => call('scan', o), scanStop: () => call('scanStop'), onScan: cb => on('scanned', cb), cert: (op, a) => call('cert', op, a), mail: (n, b, o) => call('mail', n, b, o), secret: (k, v) => call('secret', k, v), system: (op, v) => call('system', op, v), clip: () => call('clip'),
-  onOpen: cb => { ipcRenderer.on('open', (_, l) => cb(l)); }, google: (a, x) => call('google', a, x), notify: (t, b) => ipcRenderer.send('notify', t, b),
+  onOpen: cb => { ipcRenderer.on('open', (_, l) => cb(l)); }, google: (a, x) => call('google', a, x), notify: (t, b) => ipcRenderer.send('notify', t, b), guncel: (op, v) => call('guncel', op, v),
 });

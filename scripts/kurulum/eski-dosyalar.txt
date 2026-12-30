@@ -15,6 +15,7 @@ MarsPDF.exe
 resources.pak
 resources/app/electron/google-config.json
 resources/app/electron/google.js
+resources/app/electron/guncel.js
 resources/app/electron/kayit.js
 resources/app/electron/main.js
 resources/app/electron/preload.js
@@ -60,6 +61,7 @@ resources/app/web/js/formduz.js
 resources/app/web/js/geri.js
 resources/app/web/js/gezin.js
 resources/app/web/js/giris.js
+resources/app/web/js/guncelle.js
 resources/app/web/js/hesap.js
 resources/app/web/js/htmlyaz.js
 resources/app/web/js/icindekiler.js
@@ -102,6 +104,7 @@ resources/app/web/js/textops.js
 resources/app/web/js/toplu.js
 resources/app/web/js/ui.js
 resources/app/web/js/word.js
+resources/app/web/js/yakin.js
 resources/app/web/js/yapi.js
 resources/app/web/js/yardim.js
 resources/app/web/js/yazdir.js

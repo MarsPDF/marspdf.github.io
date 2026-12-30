@@ -14,6 +14,7 @@ import * as L from './belgelik.js';
 import * as G from './geri.js';
 import { siteSabit } from './yakin.js';
 import * as AK from './aktar.js';
+import * as GU from './guncelle.js';
 const T = tel ? await import('./tel.js') : null, TD = tel ? await import('./telduzen.js') : null, TA = tel ? await import('./telaktar.js') : null; // telefon uygulamasının ekranları; TA: QR kodla bilgisayara aktarma
 
 let docs = [], cur = null, files = null, err = null, seen = null, filter = '', scanning = false, recents = [], saving = false, yarim = null, okunan = null; // yarim: bitmemiş tarama, okunan: yazısı arka planda tanınan belge
@@ -24,7 +25,7 @@ function view() { $('#home').hidden = !!cur || scanning; $('#editor').hidden = !
 function tabs() {
   if (tel) { document.title = cur ? adi(cur) + ' - MarsPDF' : 'MarsPDF'; return TD.baslik(); }
   $('#tabs').replaceChildren(h('button.tab.home' + (cur ? '' : '.on'), { type: 'button', onclick: () => select(null) }, h('img.logo', { src: 'icon.svg', alt: '' }), h('span', {}, 'Belgeler')),
-    ...docs.map(d => h('div.tab' + (d === cur ? '.on' : ''), {}, h('button', { type: 'button', title: d.name, onclick: () => select(d) }, d.cloud && icon('cloud', 14), h('span', {}, d.name.replace(/\.pdf$/i, '')), d.dirty && h('i.dirty', { title: 'Kaydedilmedi' })), iconBtn('x', 'Kapat', () => close(d)))), ...(cur ? [] : [h('span.grow'), h('button.top', { type: 'button', title: 'Ayarlar', onclick: settings }, icon('settings', 17), h('span', {}, 'Ayarlar')), h('button.top', { type: 'button', title: 'Yardım', onclick: () => CMD.help.fn() }, icon('circle-question-mark', 17), h('span', {}, 'Yardım'))]));
+    ...docs.map(d => h('div.tab' + (d === cur ? '.on' : ''), {}, h('button', { type: 'button', title: d.name, onclick: () => select(d) }, d.cloud && icon('cloud', 14), h('span', {}, d.name.replace(/\.pdf$/i, '')), d.dirty && h('i.dirty', { title: 'Kaydedilmedi' })), iconBtn('x', 'Kapat', () => close(d)))), ...(cur ? [] : [h('span.grow'), ...(GU.durum.yeni ? [h('button.top.gun', { type: 'button', title: GU.durum.tam ? 'Yeni sürüm çıktı' : 'Yeni sürüm hazır, program birkaç saniye kapanıp açılır', onclick: GU.guncelle }, icon('download', 17), h('span', {}, 'Güncelle'))] : []), h('button.top', { type: 'button', title: 'Ayarlar', onclick: settings }, icon('settings', 17), h('span', {}, 'Ayarlar')), h('button.top', { type: 'button', title: 'Yardım', onclick: () => CMD.help.fn() }, icon('circle-question-mark', 17), h('span', {}, 'Yardım'))]));
   document.title = cur ? cur.name + ' - MarsPDF' : 'MarsPDF';
 }
 async function select(d) { if (d === cur && !scanning) return; await commitText(); cur = d; view(); show(d); }
@@ -258,7 +259,7 @@ setup(start);
   if (native) document.body.classList.add('pc'); registerFonts('vendor/fonts/'); await loadFamilies(['sans'], true);
   initEditor(app); seen = skey(); const dondu = await cloud.init().catch(console.error); if (tel) return telBasla(dondu); addEventListener('ghesap', home);
   if (native) { native.onClose(closing); recents = await native.recents(); native.onOpen(openLocal); native.onAct(called); AK.kur({ yenile: () => { if (!cur && !scanning && !$('dialog[open]')) home(); }, belgeAcik: () => !!cur || scanning, ac: gelenAc, tazele: gelenTazele, cevrilir: ad => !!kindOf(ad), cevir: r => openOther([fromPath(r)]), tasindi: async (eski, yeni) => { const d = docs.find(d => d.path === eski); if (d) { d.path = yeni; d.name = yeni.split(/[\\/]/).pop(); tabs(); } recents = await native.recents(); if (!cur && !scanning && !$('dialog[open]')) home(); } }).catch(e => console.error('aktarma', e)); }
-  view(); if (native) await openLocal(await native.initial()); setInterval(backup, 15000); recover();
+  view(); if (native) { await openLocal(await native.initial()); GU.kur({ yenile: tabs, yollar: () => [...docs.filter(d => d !== cur), cur].filter(d => d?.path).map(d => d.path), yenilikler: async y => (await import('./yardim.js')).help('news', y) }).catch(e => console.error('güncelleme', e)); } setInterval(backup, 15000); recover();
   addEventListener('keydown', e => { if (cur || scanning || $('dialog[open]')) return; if (e.key === 'F1' || ((e.ctrlKey || e.metaKey) && e.key === 'k')) { e.preventDefault(); palette(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'o') { e.preventDefault(); openDialog(); } });
   await refresh(); setInterval(() => { if (!document.hidden || native) refresh(); }, native ? 8000 : 20000); addEventListener('online', refresh); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 })();

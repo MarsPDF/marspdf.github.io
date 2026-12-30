@@ -60,7 +60,10 @@ Başka bir işletim sisteminde, Windows için indirilmiş Electron klasörünü 
 2. `GOOGLE_PC=<dosya> npm run paket` ve `npm run kurulum` çalıştır.
 3. GitHub'da `v<sürüm>` etiketiyle sürüm aç, `dist` içindeki kurulum dosyasını ekle. Açıklamasını `node scripts/yenilik.mjs <kurulum dosyası>` yazar.
 4. Sürüm yayımlanınca site kendiliğinden yenilenir ve indirme düğmesi yeni dosyayı gösterir.
-5. İstersen küçük bir güncelleme dosyası da hazırla: `npm run kurulum -- dist/MarsPDF site/guncelleme/MarsPDF-<sürüm>-Guncelleme.exe <önceki sürümün program klasörü>`. Yalnızca değişen dosyaları taşır (Electron aynı kaldıysa), sitede bağlantısı çıkar. GitHub'ı açamayan bir bilgisayara elden taşımak için kullanışlıdır.
+5. Kurulu programların kendini güncellemesi için: `YAYIN=<gizli json> npm run guncelleme -- dist/MarsPDF <0.6.4 program klasörü>`, sonra `YAYIN=<gizli json> npm run yayimla`. İlki imzalı paketi `site/guncelleme/` içine yazar, ikincisi aynı paketi Google'daki depoya (Firestore, `g/`) koyar. 0.6.4 ve sonrası yeni sürümü oradan, ulaşamazsa siteden bulur. Electron'un değiştiği sürümler böyle dağıtılamaz; program o zaman kurulum dosyasına yönlendirir.
+6. İstersen elden taşımak için küçük bir güncelleme dosyası da hazırla: `npm run kurulum -- dist/MarsPDF site/guncelleme/MarsPDF-<sürüm>-Guncelleme.exe <önceki sürümün program klasörü>`. Yalnızca değişen dosyaları taşır (Electron aynı kaldıysa), sitede bağlantısı çıkar.
+
+Güncellemenin imza anahtarı ve depoya yazma anahtarlarının tohumu depoda durmaz (`YAYIN` dosyası: `{ "imza": "<Ed25519 özel anahtarı, PEM>", "tohum": "<64 onaltılık basamak>" }`). Kendi kopyanı dağıtacaksan `electron/guncel.js` içindeki açık anahtarı ve adresleri değiştir.
 
 "Kurulum" iş akışının hazırladığı dosya yalnızca deneme içindir: masaüstü istemci kimliği depoda olmadığından Google girişi kapalıdır.
 
@@ -99,7 +102,7 @@ Chrome kurulu bir bilgisayarda `npm test`. Kurulum denemesi (`test/kurulum.mjs`)
 | `web/` | arayüz ve bütün PDF işlemleri; bilgisayar ile telefon aynı kodu kullanır |
 | `electron/` | Windows programı: pencere, dosyalar, yazıcı, tarayıcı, Office, e-imza kartı |
 | `site/` | tanıtım ve gizlilik sayfaları; `npm run site` telefon uygulamasıyla birleştirir, `main` dalına itilince GitHub Actions yayımlar |
-| `firebase/` | QR kodla aktarmanın kullandığı veritabanlarının kuralları |
+| `firebase/` | QR kodla aktarmanın ve güncellemenin kullandığı veritabanlarının kuralları |
 | `scripts/` | kütüphaneleri hazırlama, paketleme ve kurulum dosyası |
 | `test/` | denemeler |
 

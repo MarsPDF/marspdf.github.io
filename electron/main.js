@@ -2,9 +2,9 @@ const { app, BrowserWindow, dialog, ipcMain, protocol, net, shell, Notification,
 const path = require('path'), os = require('os'), fs = require('fs'), fsp = fs.promises, { pathToFileURL } = require('url');
 const WEB = path.join(__dirname, '..', 'web'), ORIGIN = 'app://marspdf';
 if (process.env.MARSPDF_USERDATA) app.setPath('userData', process.env.MARSPDF_USERDATA);
-const google = require('./google.js'), W = require('./windows.js');
+const google = require('./google.js'), W = require('./windows.js'), G = require('./guncel.js');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
-if (!app.requestSingleInstanceLock()) app.quit();
+if (!app.requestSingleInstanceLock()) app.quit(); else if (G.toparla()) { app.relaunch(); app.exit(0); return; } // yarıda kalmış bir güncelleme varsa önce o tamamlanır
 app.setAppUserModelId('com.marspdf.app'); app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns'); // telefon aynı ağdaysa bilgisayarı doğrudan bulsun; ağa yayın yapıp güvenlik duvarı sorusu çıkarmasın
 let win, quitOk = false, asked = 0, acked = false; const allowed = new Set(); // arayüz yalnızca kullanıcının seçtiği dosyalara yazabilir
 const recFile = () => path.join(app.getPath('userData'), 'son-acilanlar.json');
@@ -29,6 +29,12 @@ function create() {
 const one = () => { if (win.isMinimized()) win.restore(); win.setAlwaysOnTop(true); win.show(); win.focus(); win.setAlwaysOnTop(false); }; // Windows odağı tarayıcıdan almaya izin vermese de pencere üste çıkar
 app.on('second-instance', async (_, argv) => { if (!win) return; if (win.isMinimized()) win.restore(); win.focus(); if (act(argv)) return called(argv); const l = await readAll(fromArgs(argv)); if (l.length) send('open', l); });
 app.on('window-all-closed', () => app.quit());
+// güncelleme: hazir inmiş ve denetlenmiş sürüm, kurulacak kapanırken yerine konacak olan. Sonuç guncelleme.json'a yazılır, yeniden açılan program oradan okuyup söyler
+let hazir = null, kurulacak = null; const IZ = () => path.join(app.getPath('userData'), 'guncelleme.json');
+app.on('will-quit', () => {
+  if (!kurulacak) return; const { is, ac } = kurulacak, iz = { eski: is.eski, yeni: is.surum }; kurulacak = null; try { G.uygula(is); iz.kayit = is.yaz.has('electron/kayit.js'); } catch (e) { console.error('güncelleme', e); iz.hata = e.code === 'ENOSPC' ? 'Diskte yer kalmadı.' : 'Program klasörüne yazılamadı.'; }
+  try { fs.writeFileSync(IZ(), JSON.stringify(iz)); } catch {} app.relaunch({ args: [...process.defaultApp ? [app.getAppPath()] : [], ...ac] });
+});
 
 const SIZES = { A3: 'A3', A4: 'A4', A5: 'A5', Letter: 'Letter', Legal: 'Legal' }, MM = 1 / 25.4;
 function printOpts(o = {}) { // o: {size, landscape, margin (mm), scale, bg, head, foot, css}
@@ -82,7 +88,13 @@ handle('recents', () => recents().map(p => ({ path: p, name: path.basename(p) })
 handle('openRecent', p => { if (!recents().includes(p)) throw new Error('Bulunamadı'); return read(p); });
 handle('initial', async () => { ready = true; setTimeout(() => { for (const x of held.splice(0)) win?.webContents.send(...x); }, 50); if (act(process.argv)) { called(process.argv); return []; } return readAll(fromArgs(process.argv)); });
 handle('google', async (a, x) => { if (!['configured', 'signedIn', 'signIn', 'signOut', 'token', 'cancel', 'reopen'].includes(a)) throw new Error('?'); const r = await google[a](x); if (a === 'signIn' && r) one(); return r; });
-ipcMain.on('closing', (_, ok) => { acked = true; if (ok === true) { quitOk = true; win.close(); } else if (ok === false) asked = 0; });
+ipcMain.on('closing', (_, ok) => { acked = true; if (ok === true) { quitOk = true; win.close(); } else if (ok === false) { asked = 0; kurulacak = null; } });
+handle('guncel', async (op, v) => {
+  if (op === 'bak') { const r = await G.bak(); if (r.yeni && !r.tam) { if (!G.yazilirMi()) r.tam = true; else if (hazir?.surum !== r.yeni.surum) try { hazir = await G.indir(r.yeni); } catch (e) { if (!e.tam) throw e; r.tam = true; } } return { surum: r.surum, yeni: r.yeni && { surum: r.yeni.surum, notlar: r.yeni.notlar || [] }, tam: !!r.tam }; } // tam: bu sürüme ancak kurulum dosyasıyla geçilir
+  if (op === 'kur') { if (!hazir) throw new Error('Güncelleme henüz inmedi.'); kurulacak = { is: hazir, ac: (Array.isArray(v) ? v : []).map(p => path.resolve(String(p))).filter(p => allowed.has(p) && /\.pdf$/i.test(p) && fs.existsSync(p)) }; win.close(); return true; }
+  if (op === 'son') { let iz; try { iz = JSON.parse(fs.readFileSync(IZ(), 'utf8')); fs.rmSync(IZ(), { force: true }); } catch { return null; } one(); if (!iz.hata) W.guncellendi(app.getVersion(), iz.kayit).catch(e => console.warn('kayıt', e.message)); return iz; }
+  throw new Error('?');
+});
 handle('full', on => { win.setFullScreen(!!on); });
 const later = ms => new Promise(r => setTimeout(r, ms));
 handle('pdfFromHtml', (html, o) => toPdf(async w => { const f = path.join(app.getPath('temp'), `marspdf-${process.pid}-${Date.now()}.html`); await fsp.writeFile(f, html); try { await w.loadFile(f); return await w.webContents.printToPDF(printOpts(o)); } finally { fsp.rm(f, { force: true }); } }, false, 180000));

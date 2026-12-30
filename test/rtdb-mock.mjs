@@ -31,7 +31,7 @@ export function mock({ saat = () => Date.now(), yol = 'b' } = {}) {
   };
   const firestore = (q, r, u, govde) => {
     const H = basla(q), yol = decodeURIComponent(u.pathname), js = (o, s = 200) => { const b = JSON.stringify(o); if (q.method === 'GET') S.inen += b.length; r.writeHead(s, { ...H, 'Content-Type': 'application/json' }).end(b); }, hata = (s, status) => js({ error: { code: s, status, message: status } }, s), ret = () => { reddet(q, yol + ' ' + govde); hata(403, 'PERMISSION_DENIED'); };
-    if (yol.endsWith('/Listen/channel')) return kanal(q, r, u, govde); if (!yol.startsWith('/v1/' + VT.slice(0, -1))) return hata(404, 'NOT_FOUND');
+    if (yol.endsWith('/Listen/channel')) return kanal(q, r, u, govde); if (!yol.startsWith('/v1/' + VT.slice(0, -1)) || yol.startsWith(`/v1/${VT}g/`)) return hata(404, 'NOT_FOUND'); // g/: programın güncelleme bölümü, burada boş
     if (q.method === 'POST' && yol.endsWith('/documents:commit')) {
       const is = []; for (const w of JSON.parse(govde).writes) {
         const y = yer(w.delete || w.update.name); if (!y) return ret(); if (w.delete) { if (!uygun(y, null)) return ret(); is.push([y, null]); continue; }
