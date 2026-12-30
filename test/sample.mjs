@@ -1,0 +1,6 @@
+import { PDFDocument, rgb, degrees } from '@cantoo/pdf-lib'; import fk from '@cantoo/fontkit'; import fs from 'fs';
+const d = await PDFDocument.create(); d.registerFontkit(fk.default || fk); const f = await d.embedFont(fs.readFileSync('web/vendor/fonts/LiberationSans-Regular.ttf'), { subset: true });
+const p = d.addPage([595, 842]); p.drawText('Kira Sözleşmesi', { x: 60, y: 760, size: 24, font: f }); p.drawText('Kiracı: Örnek Şahıs, İstanbul Beyoğlu ilçesi', { x: 60, y: 700, size: 12, font: f }); p.drawText('Aylık bedel 12.500 TL olarak belirlenmiştir.', { x: 60, y: 680, size: 12, font: f, color: rgb(.1, .1, .5) });
+const form = d.getForm(), t = form.createTextField('adsoyad'); t.addToPage(p, { x: 60, y: 600, width: 220, height: 24, font: f }); const c = form.createCheckBox('kabul'); c.addToPage(p, { x: 60, y: 560, width: 18, height: 18 }); const dd = form.createDropdown('sehir'); dd.addOptions(['Ankara', 'Istanbul']); dd.addToPage(p, { x: 60, y: 520, width: 150, height: 22 });
+const q = d.addPage([595, 842]); q.setRotation(degrees(90)); q.drawText('GIZLISAYFA iki yan sayfa', { x: 60, y: 700, size: 18, font: f }); const s = d.addPage([595, 842]); s.drawText('Üçüncü sayfa ışık', { x: 60, y: 760, size: 18, font: f });
+fs.mkdirSync('test/out', { recursive: true }); fs.writeFileSync('test/out/ornek.pdf', await d.save());

@@ -1,0 +1,1 @@
+import forge from 'node-forge/lib/forge.js'; import 'node-forge/lib/pki.js'; import 'node-forge/lib/sha512.js'; import 'node-forge/lib/sha256.js'; import 'node-forge/lib/sha1.js'; import 'node-forge/lib/md5.js'; import 'node-forge/lib/random.js'; export default forge;

@@ -1,0 +1,47 @@
+{
+ "name": "marspdf",
+ "productName": "MarsPDF",
+ "version": "0.5.0",
+ "description": "PDF okuyucu, düzenleyici, dönüştürücü ve telefonla tarama",
+ "author": "SE Logic <theselogic@gmail.com>",
+ "homepage": "https://marspdf.github.io",
+ "repository": "github:MarsPDF/marspdf.github.io",
+ "license": "MIT",
+ "main": "electron/main.js",
+ "private": true,
+ "scripts": {
+  "vendor": "node scripts/vendor.mjs",
+  "start": "electron .",
+  "paket": "node scripts/paket.mjs",
+  "kurulum": "node scripts/kurulum.mjs",
+  "site": "node scripts/site.mjs",
+  "test": "node test/hepsi.mjs"
+ },
+ "dependencies": {
+  "@cantoo/fontkit": "^2.0.12",
+  "@cantoo/pdf-lib": "^2.11.1",
+  "@tesseract.js-data/ara": "^1.0.0",
+  "@tesseract.js-data/deu": "^1.0.0",
+  "@tesseract.js-data/eng": "^1.0.0",
+  "@tesseract.js-data/fra": "^1.0.0",
+  "@tesseract.js-data/ita": "^1.0.0",
+  "@tesseract.js-data/rus": "^1.0.0",
+  "@tesseract.js-data/spa": "^1.0.0",
+  "@tesseract.js-data/tur": "^1.0.0",
+  "docx-preview": "^0.4.1",
+  "electron": "^45.8.3",
+  "fflate": "^0.8.4",
+  "lucide-static": "^1.96.0",
+  "node-forge": "^1.6.0",
+  "pdfjs-dist": "^6.5.438",
+  "qrcode": "^1.5.4",
+  "tesseract.js": "^7.0.0",
+  "utif2": "^4.1.0"
+ },
+ "devDependencies": {
+  "dejavu-fonts-ttf": "^2.37.3",
+  "esbuild": "^0.28.2",
+  "playwright": "^1.66.1",
+  "resedit": "^3.1.1"
+ }
+}

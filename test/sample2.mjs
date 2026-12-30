@@ -1,0 +1,13 @@
+import { PDFDocument, rgb, StandardFonts } from '@cantoo/pdf-lib'; import fk from '@cantoo/fontkit'; import fs from 'fs';
+// Gerçek belgeye benzeyen örnek: iki yana yaslı paragraf, başlık, madde, tablo, iki yazı tipi
+const d = await PDFDocument.create(); d.registerFontkit(fk.default || fk); const L = n => d.embedFont(fs.readFileSync(`web/vendor/fonts/${n}.ttf`), { subset: true }); const s = await L('LiberationSerif-Regular'), sb = await L('LiberationSerif-Bold'), a = await L('Carlito-Regular'), ab = await L('Carlito-Bold'), hv = await d.embedFont(StandardFonts.Helvetica);
+const p = d.addPage([595, 842]); p.drawText('HİZMET SÖZLEŞMESİ', { x: 200, y: 770, size: 18, font: sb });
+const para = (p, t, x, y, w, f, size, lh, just, color = rgb(.1, .1, .1)) => { let line = []; const put = (l, last) => { const tw = l.reduce((q, i) => q + f.widthOfTextAtSize(i, size), 0), sp = f.widthOfTextAtSize(' ', size), gap = just && !last ? (w - tw) / (l.length - 1) : sp; let X = x; if (just) for (const i of l) { p.drawText(i, { x: X, y, size, font: f, color }); X += f.widthOfTextAtSize(i, size) + gap; } else p.drawText(l.join(' '), { x, y, size, font: f, color }); y -= lh; }; for (const i of t.split(' ')) { if (f.widthOfTextAtSize([...line, i].join(' '), size) > w) { put(line); line = []; } line.push(i); } put(line, true); return y; };
+let y = para(p, 'Bu sözleşme, İstanbul merkezli Örnek Danışmanlık ile müşteri arasında karşılıklı anlaşma sonucunda düzenlenmiştir. Taraflar aşağıdaki şartları okuduklarını, anladıklarını ve özgür iradeleriyle kabul ettiklerini beyan ederler.', 60, 730, 475, s, 12, 16, true);
+y = para(p, 'Hizmet bedeli aylık 12.500 TL olup her ayın beşinci gününe kadar ödenir. Geciken ödemeler için aylık yüzde iki faiz uygulanır ve bu durum müşteriye yazılı olarak bildirilir.', 60, y - 12, 475, a, 11, 14, false, rgb(.1, .15, .5));
+p.drawText('Önemli:', { x: 60, y: y - 14, size: 11, font: ab }); p.drawText('süre bir yıldır.', { x: 60 + ab.widthOfTextAtSize('Önemli: ', 11), y: y - 14, size: 11, font: a });
+p.drawText('Helvetica standard text line', { x: 60, y: y - 40, size: 11, font: hv });
+const rows = [['Ürün', 'Adet', 'Fiyat'], ['Kalem', '12', '1.250,50'], ['Defter', '3', '99,90'], ['Silgi', '40', '7,25']]; rows.forEach((r, i) => r.forEach((t, k) => p.drawText(t, { x: 60 + k * 150, y: y - 80 - i * 20, size: 11, font: i ? a : ab })));
+p.drawText('Tel: 0532 111 22 33 gizli bilgi', { x: 60, y: 300, size: 12, font: s });
+const q = d.addPage([595, 842]); para(q, 'İkinci sayfada Hizmet bedeli yeniden geçer ve hizmet kelimesi arama için tekrar eder.', 60, 760, 475, s, 12, 16, true);
+fs.writeFileSync('test/out/sozlesme.pdf', await d.save({ useObjectStreams: false }));
