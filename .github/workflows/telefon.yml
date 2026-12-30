@@ -1,0 +1,43 @@
+# Telefon uygulamasını Android (Chrome) ve iPhone (WebKit) tarayıcısıyla dener
+name: Telefon
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/google.mjs', '.github/workflows/telefon.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: telefon
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts && npm run vendor
+      - run: sudo apt-get install -y -q poppler-utils
+      - run: node test/telefon.mjs
+      - run: node test/google.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android, path: test/out/*.png, if-no-files-found: ignore }
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts && npm run vendor
+      - run: npx playwright install webkit
+      - run: node test/telefon.mjs
+        env: { MOTOR: webkit }
+      - run: node test/resimyaz.mjs test/out/tf-ana-dolu.png test/out/tf-belge.png test/out/tf-belgeler.png test/out/tf-menu.png test/out/tf-paylas.png test/out/tf-metin.png test/out/tf-sayfalar.png test/out/tf-hata.png
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone, path: test/out/*.png, if-no-files-found: ignore }
