@@ -1,6 +1,6 @@
 // Gezinme: geri ve ileri gitme, belgede kalınan yer, PDF katmanları
 import { ed, el, views, goto, repaint, quick } from './editor.js';
-import { h, icon, toast } from './ui.js';
+import { h, icon, toast, tel } from './ui.js';
 
 // ---------- geri ve ileri ----------
 const trail = new WeakMap(), way = d => { let t = trail.get(d); if (!t) trail.set(d, t = { back: [], next: [] }); return t; };
@@ -11,7 +11,7 @@ export function travel(back) { const t = way(ed.doc), from = back ? t.back : t.n
 // ---------- kalınan yer ----------
 const keyOf = d => d.path || (d.cloud?.id ? 'drive:' + d.cloud.id : d.main != null && d.sources[d.main] ? d.name + '|' + d.sources[d.main].bytes.length : ''), read = () => { try { return JSON.parse(localStorage.yerler || '{}'); } catch { return {}; } };
 export function remember() { const d = ed.doc, k = d?._seen && keyOf(d); if (!k || localStorage.yerAc === '0') return; const s = spot(), n = d.pages.indexOf(s.p), all = read(); delete all[k]; if (n > 0 || s.y > 150) all[k] = [n, s.y, Math.round(Date.now() / 1000)]; localStorage.yerler = JSON.stringify(Object.fromEntries(Object.entries(all).sort((a, b) => b[1][2] - a[1][2]).slice(0, 200))); }
-export function recall(d) { if (d._seen) return; d._seen = true; const r = localStorage.yerAc !== '0' && !d.scroll && read()[keyOf(d)], p = r && d.pages[r[0]]; if (!p) return; goto(p, r[1], true); toast(`Kaldığın yerden açıldı: sayfa ${r[0] + 1}`, { action: 'Başa dön', onaction: () => ed.doc === d && goto(d.pages[0]), ms: 4500 }); }
+export function recall(d) { if (d._seen) return; d._seen = true; const r = localStorage.yerAc !== '0' && !d.scroll && read()[keyOf(d)], p = r && d.pages[r[0]]; if (!p) return; goto(p, r[1], true); if (!tel || r[0]) toast(`Kaldığın yerden açıldı: sayfa ${r[0] + 1}`, { action: 'Başa dön', onaction: () => ed.doc === d && goto(d.pages[0]), ms: 4500 }); }
 
 // ---------- katmanlar ----------
 const cfgs = new WeakMap(), idsOf = c => [...c].map(([id]) => id), sets = d => [...new Set(d.pages.map(p => p.doc).filter(Boolean))];

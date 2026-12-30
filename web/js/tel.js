@@ -1,0 +1,152 @@
+// Telefon uygulamasının kabuğu: alt gezinme çubuğu, Ana sayfa, Belgeler, Araçlar ve Ayarlar ekranları
+import { $, h, icon, iconBtn, ask, toast, pickFiles, fmtSize, pdfName, yaprak, satir, indir } from './ui.js';
+import { B, bul, resim, icerik, degis, sil, klasorEkle, klasorAd, klasorSil, tasi, yer } from './belgelik.js';
+import * as G from './geri.js';
+import { cloud } from './cloud.js';
+import { CMD } from './commands.js';
+import { KAT, YAP } from './telkat.js';
+import { LANGS } from './ocr.js';
+import { WEB_URL, VERSION } from './config.js';
+
+let A, nav, ustunde = 0; // A: main.js'in verdiği işler
+const S = { ekran: 'ana', klasor: null, ara: null, sec: null, tur: 'hepsi', sira: localStorage.telSira || 'tarih', gor: localStorage.telGor || 'liste' };
+const EKRAN = [['ana', 'house', 'Ana sayfa'], ['belgeler', 'folder', 'Belgeler'], null, ['araclar', 'layout-grid', 'Araçlar'], ['ayarlar', 'settings', 'Ayarlar']];
+const kucukHarf = t => t.toLocaleLowerCase('tr'), uygulama = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+
+export function kur(a) {
+  A = a; nav = h('nav.altnav', { 'aria-label': 'Ana menü' }); document.body.append(nav); B.degisti = () => { if (!ustunde++) queueMicrotask(() => { ustunde = 0; yenile(); }); };
+  addEventListener('kurulabilir', yenile); addEventListener('appinstalled', () => { globalThis.kurulum = null; toast('MarsPDF yüklendi. Uygulamalarının arasında bulabilirsin.'); yenile(); });
+  const vv = globalThis.visualViewport; if (vv) { const boy = () => { document.documentElement.style.setProperty('--boy', Math.round(vv.height) + 'px'); document.body.classList.toggle('klavye', screen.height - vv.height > 260 && innerWidth < innerHeight * 1.4 && /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || !!document.activeElement?.isContentEditable); if (vv.offsetTop) scrollTo(0, 0); }; vv.addEventListener('resize', boy); boy(); }
+}
+export const gorunur = v => { nav.hidden = !v; }; // belge ya da tarama açıkken çubuk gizlenir
+
+// ---------- ekranlar arası geçiş ----------
+const temizle = () => { for (const k of ['sekme', 'klasor', 'ara', 'sec']) G.kapandi(k); Object.assign(S, { klasor: null, ara: null, sec: null }); };
+export function git(ekran) { const ayni = S.ekran === ekran && !S.klasor && S.ara == null && !S.sec; temizle(); S.ekran = ekran; if (ekran !== 'ana') G.ac('sekme', () => { S.ekran = 'ana'; ciz(); }); ciz(); if (ayni) $('#home .govde')?.scrollTo({ top: 0, behavior: 'smooth' }); }
+const klasoreGir = k => { S.klasor = k.id; G.ac('klasor', () => { S.klasor = null; ciz(); }); ciz(); };
+const araAc = () => { if (S.ekran !== 'belgeler') git('belgeler'); S.ara = ''; G.ac('ara', () => { S.ara = null; ciz(); }); ciz(); $('#home .arakutu input')?.focus(); };
+const secAc = id => { if (S.ekran === 'ana') git('belgeler'); S.sec = new Set(id ? [id] : []); G.ac('sec', () => { S.sec = null; ciz(); }); ciz(); };
+const secKapat = () => { S.sec = null; G.kapandi('sec'); ciz(); };
+export function yenile() { if (nav && !nav.hidden) ciz(true); }
+
+function ciz(ayniYer) {
+  const ev = $('#home'), once = ev.querySelector('.govde'), y = ayniYer && once ? once.scrollTop : 0, odak = document.activeElement?.closest?.('.arakutu') && document.activeElement, bas = odak?.selectionStart;
+  ev.replaceChildren(...{ ana, belgeler, araclar, ayarlar }[S.ekran]()); const g = ev.querySelector('.govde'); if (y) g.scrollTop = y; else if (!ayniYer) g.classList.add('gir');
+  if (odak) { const i = ev.querySelector('.arakutu input'); i?.focus(); i?.setSelectionRange(bas, bas); } g.addEventListener('scroll', () => ev.classList.toggle('kaydi', g.scrollTop > 4), { passive: true }); ev.classList.toggle('kaydi', g.scrollTop > 4); cubuk();
+}
+function cubuk() {
+  nav.classList.toggle('secimde', !!S.sec); if (S.sec) { const l = [...S.sec].map(bul).filter(Boolean), n = l.length, d = (ic, ad, fn, on = n > 0) => h('button', { type: 'button', disabled: !on, onclick: fn }, icon(ic, 23), h('span', {}, ad)); return nav.replaceChildren(d('share-2', 'Paylaş', () => paylasCok(l)), d('combine', 'Birleştir', () => birlestir(l), n > 1), d('folder-input', 'Taşı', () => tasiSor(l)), d('download', 'Kaydet', () => kaydetCok(l)), d('trash-2', 'Sil', () => silSor(l))); }
+  nav.replaceChildren(...EKRAN.map(e => e ? h('button' + (S.ekran === e[0] ? '.on' : ''), { type: 'button', 'aria-current': S.ekran === e[0] ? 'page' : null, onclick: () => git(e[0]) }, h('i', {}, icon(e[1], 23)), h('span', {}, e[2])) : h('button.tara', { type: 'button', 'aria-label': 'Tara', onclick: () => A.tara({ camera: true }) }, h('i', {}, icon('camera', 28)), h('span', {}, 'Tara'))));
+}
+
+// ---------- ortak parçalar ----------
+const dug = (ic, ad, fn, cls) => { const b = iconBtn(ic, ad, fn, cls); b.replaceChildren(icon(ic, 23)); return b; };
+const ust = ({ sol, baslik, logo }, ...sag) => h('header.ustbar', {}, sol, logo && h('img.logo', { src: 'icon.svg', alt: '' }), h('h1', {}, baslik), h('span.grow'), sag);
+const govde = (...k) => h('div.govde', {}, ...k), bolum = (ad, ...sag) => h('div.bolum', {}, h('h2', {}, ad), h('span.grow'), sag);
+const GUN = 864e5; export function gun(t) { const d = new Date(t), s = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), b = new Date(); b.setHours(0, 0, 0, 0); return t >= +b ? `Bugün ${s}` : t >= b - GUN ? `Dün ${s}` : d.toLocaleDateString('tr-TR', d.getFullYear() === b.getFullYear() ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short', year: 'numeric' }); }
+const bilgi = (b, kisa) => [gun(b.zaman), b.n && `${b.n} sayfa`, !kisa && fmtSize(b.boy)].filter(Boolean).join(' · ');
+const durum = b => A.okunan() === b.id ? ['scan-text', 'Yazılar tanınıyor'] : b.gonder ? ['cloud-upload', 'Gönderilmeyi bekliyor'] : b.bulut ? ['cloud', 'Drive\'da'] : null;
+function kapak(b) { const u = resim(b); return h('span.kapak' + (u ? '' : '.bos'), {}, u ? h('img', { src: u, alt: '', loading: 'lazy', draggable: false }) : icon(b.kilit ? 'lock' : 'file-text', 26)); }
+const yazi = (b, kisa) => { const d = durum(b); return h('span.bb', {}, h('b', {}, b.ad), h('small', {}, bilgi(b, kisa)), d && h('small.dur', {}, icon(d[0], 13), d[1])); };
+export function basili(e, fn) { // basılı tutma
+  let t, x, y, oldu = false; const dur = () => clearTimeout(t); e.addEventListener('pointerdown', q => { if (q.button) return; oldu = false; x = q.clientX; y = q.clientY; dur(); t = setTimeout(() => { oldu = true; navigator.vibrate?.(18); fn(); }, 460); }); e.addEventListener('pointermove', q => { if (Math.hypot(q.clientX - x, q.clientY - y) > 10) dur(); });
+  for (const k of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(k, dur); e.addEventListener('contextmenu', q => q.preventDefault()); e.addEventListener('click', q => { if (oldu) { oldu = false; q.stopImmediatePropagation(); q.preventDefault(); } }, true); return e;
+}
+
+// ---------- Ana sayfa ----------
+function ana() {
+  const son = B.belge.slice(0, 8), Y = A.yarim(), hizli = [['folder-open', 'PDF aç', A.dosyaAc], ['images', 'Galeriden', A.galeriden], ['id-card', 'Kimlik tara', () => A.tara({ camera: true, tur: 'kimlik' })], ['combine', 'Birleştir', () => birlestir([])]];
+  return [ust({ logo: true, baslik: 'MarsPDF' }, dug('search', 'Belge ara', araAc)), govde(kurKarti(),
+    Y && h('section.yarim', {}, Y.resim ? h('img', { src: Y.resim, alt: '' }) : icon('scan-line', 26), h('div', {}, h('b', {}, 'Yarım kalan tarama'), h('small', {}, `${Y.n} sayfa bekliyor`), h('div.row', {}, h('button.btn.primary.sm', { type: 'button', onclick: () => A.tara() }, 'Devam et'), h('button.btn.sm', { type: 'button', onclick: () => A.tara({ hemen: true }) }, 'PDF yap'), h('button.btn.sm.duz', { type: 'button', onclick: A.yarimSil }, 'Sil')))),
+    h('div.hizli', {}, hizli.map(([ic, ad, fn]) => h('button', { type: 'button', onclick: fn }, h('i', {}, icon(ic, 24)), h('span', {}, ad)))),
+    bolum('Son belgeler', B.belge.length > 8 && h('button.tumu', { type: 'button', onclick: () => git('belgeler') }, 'Tümü')), son.length ? h('div.kartlar', {}, son.map(kart)) : bosluk('file-scan', 'Henüz belge yok', 'Ortadaki kameraya dokun ve telefonu kâğıdın üstünde tut. MarsPDF belgeyi kendisi bulup çeker.'))];
+}
+const bosluk = (ic, bas, alt, ...k) => h('div.bosluk', {}, h('i', {}, icon(ic, 34)), h('b', {}, bas), h('p', {}, alt), ...k);
+const kart = b => h('article.kart', {}, basili(h('button.kust', { type: 'button', 'aria-label': `${b.ad} aç`, onclick: () => A.ac(b) }, kapak(b), yazi(b)), () => secAc(b.id)), h('div.kalt', {}, h('button', { type: 'button', onclick: () => A.paylas(b) }, icon('share-2', 18), 'Paylaş'), h('button', { type: 'button', onclick: () => A.ac(b, { kat: 'duzenle' }) }, icon('square-pen', 18), 'Düzenle'), dug('ellipsis-vertical', `${b.ad} seçenekleri`, () => belgeSayfasi(b))));
+const ARA = [['1', '1 saniye'], ['2', '2 saniye'], ['3', '3 saniye'], ['5', '5 saniye'], ['8', '8 saniye']]; // iki otomatik çekim arasında kâğıdı değiştirme süresi
+function kurKarti() { // tarayıcıda açıldıysa uygulama olarak yüklemeyi önerir
+  if (uygulama() || localStorage.kurGec === '1') return null; const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.standalone === false; if (!globalThis.kurulum && !ios) return null;
+  return h('section.kurk', {}, h('img', { src: 'icon.svg', alt: '' }), h('div', {}, h('b', {}, 'Uygulama olarak yükle'), h('small', {}, ios ? 'Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokun. Tam ekran açılır, internetsiz de çalışır.' : 'Tam ekran ve internetsiz açılır. WhatsApp\'ta ya da e-postada bir PDF\'i paylaşırken listede MarsPDF de çıkar.'), h('div.row', {}, !ios && h('button.btn.primary.sm', { type: 'button', onclick: yukle }, 'Yükle'), h('button.btn.sm.duz', { type: 'button', onclick: () => { localStorage.kurGec = '1'; ciz(true); } }, 'Şimdi değil'))));
+}
+async function yukle() { const k = globalThis.kurulum; if (!k) return toast('Tarayıcının menüsünden "Ana ekrana ekle"yi seç.', { ms: 8000 }); k.prompt(); await k.userChoice.catch(() => {}); globalThis.kurulum = null; ciz(true); }
+
+// ---------- Belgeler ----------
+function liste() {
+  const q = S.ara == null ? '' : kucukHarf(S.ara.trim()), sz = { ad: (a, b) => a.ad.localeCompare(b.ad, 'tr', { numeric: true }), boy: (a, b) => b.boy - a.boy, tarih: (a, b) => b.zaman - a.zaman }[S.sira];
+  return B.belge.filter(b => (q ? q.split(/\s+/).every(w => kucukHarf(b.ad).includes(w)) : (b.klasor || null) === S.klasor || S.tur !== 'hepsi' && !S.klasor) && (S.tur === 'hepsi' || (S.tur === 'tarama' ? b.tur === 'tarama' : b.tur !== 'tarama'))).sort(sz);
+}
+function belgeler() {
+  const l = liste(), K = S.klasor && B.klasor.find(k => k.id === S.klasor), uzak = S.klasor ? [] : A.uzak().filter(f => !S.ara?.trim() || kucukHarf(f.name).includes(kucukHarf(S.ara.trim()))), kl = !S.klasor && S.ara == null && S.tur === 'hepsi' ? B.klasor : [], cip = (k, ad) => h('button' + (S.tur === k ? '.on' : ''), { type: 'button', 'aria-pressed': S.tur === k, onclick: () => { S.tur = k; ciz(); } }, ad);
+  const bas = S.sec ? ust({ sol: dug('x', 'Seçimi bırak', secKapat), baslik: S.sec.size ? `${S.sec.size} belge seçildi` : 'Belge seç' }, h('button.metin', { type: 'button', onclick: () => { S.sec = S.sec.size === l.length ? new Set() : new Set(l.map(b => b.id)); ciz(true); } }, S.sec.size === l.length && l.length ? 'Hiçbiri' : 'Hepsi'))
+    : S.ara != null ? h('header.ustbar.arakutu', {}, dug('arrow-left', 'Aramayı kapat', G.geri), h('input', { type: 'search', placeholder: 'Belge ara', 'aria-label': 'Belge ara', value: S.ara, enterKeyHint: 'search', oninput: e => { S.ara = e.target.value; ciz(true); } }), S.ara && dug('x', 'Temizle', () => { S.ara = ''; ciz(); $('.arakutu input').focus(); }))
+      : ust({ sol: K && dug('arrow-left', 'Geri', G.geri), baslik: K ? K.ad : 'Belgeler' }, dug('search', 'Belge ara', araAc), dug(S.gor === 'kutu' ? 'layout-list' : 'grid-2x2', S.gor === 'kutu' ? 'Liste görünümü' : 'Kutucuk görünümü', () => { S.gor = localStorage.telGor = S.gor === 'kutu' ? 'liste' : 'kutu'; ciz(true); }), dug('ellipsis-vertical', 'Diğer', () => listeMenusu(K)));
+  const bosD = S.ara ? bosluk('search', 'Eşleşen belge yok', 'Adının başka bir parçasıyla dene.') : K ? bosluk('folder', 'Bu klasör boş', 'Belgeye basılı tut, sonra "Taşı"ya dokunup bu klasörü seç.') : bosluk('file-scan', S.tur === 'tarama' ? 'Henüz tarama yok' : 'Henüz belge yok', 'Tara ile kâğıt çekebilir ya da telefonundaki PDF\'leri buraya alabilirsin.', h('button.btn', { type: 'button', onclick: A.dosyaAc }, icon('folder-open', 18), h('span', {}, 'PDF aç')));
+  return [bas, govde(S.ara == null && !S.klasor && h('div.cipler', { role: 'group', 'aria-label': 'Göster' }, cip('hepsi', 'Tümü'), cip('tarama', 'Taramalar'), cip('pdf', 'PDF\'ler')), kl.length ? h('div.klasorler', {}, kl.map(k => basili(h('button', { type: 'button', disabled: !!S.sec, onclick: () => klasoreGir(k) }, icon('folder', 24), h('span', {}, h('b', {}, k.ad), h('small', {}, `${B.belge.filter(b => b.klasor === k.id).length} belge`))), () => klasorSayfasi(k)))) : null,
+    l.length || uzak.length ? h('div.belgeler' + (S.gor === 'kutu' ? '.kutu' : ''), {}, l.map(belge), uzak.map(uzakBelge)) : !kl.length && bosD, A.bulutHata() && h('p.not', {}, A.bulutHata()))];
+}
+function belge(b) {
+  const s = S.sec, on = !!s?.has(b.id), isaretle = () => { on ? s.delete(b.id) : s.add(b.id); ciz(true); };
+  return h('div.belge' + (on ? '.on' : ''), {}, basili(h('button.bac', { type: 'button', 'aria-label': s ? `${b.ad} seç` : `${b.ad} aç`, 'aria-pressed': s ? on : null, onclick: s ? isaretle : () => A.ac(b) }, kapak(b), s && h('i.tik', {}, on && icon('check', 16)), yazi(b, S.gor === 'kutu')), () => s ? isaretle() : secAc(b.id)), !s && dug('ellipsis-vertical', `${b.ad} seçenekleri`, () => belgeSayfasi(b)));
+}
+const uzakBelge = f => h('div.belge.uzak', {}, h('button.bac', { type: 'button', disabled: !!S.sec, onclick: () => A.uzakAc(f) }, h('span.kapak.bos', {}, icon('cloud', 24)), h('span.bb', {}, h('b', {}, f.name.replace(/\.pdf$/i, '')), h('small', {}, `${gun(+new Date(f.modifiedTime))} · ${fmtSize(+f.size || 0)}`), h('small.dur', {}, icon('cloud', 13), 'Drive\'da, dokununca iner'))));
+function listeMenusu(K) {
+  const sec = (k, ad) => satir({ tarih: 'clock', ad: 'arrow-down-a-z', boy: 'database' }[k], ad, null, () => { S.sira = localStorage.telSira = k; y.kapat(); ciz(); }, S.sira === k ? 'secili' : ''); const y = yaprak({ baslik: K ? K.ad : 'Belgeler' }, sec('tarih', 'Yeniden eskiye'), sec('ad', 'Ada göre'), sec('boy', 'Boyuta göre'), h('hr'), satir('list-checks', 'Birden çok seç', null, () => { y.kapat(); secAc(); }), satir('folder-open', 'Telefondan PDF al', null, () => { y.kapat(); A.dosyaAc(); }),
+    K ? [satir('pencil', 'Klasörün adını değiştir', null, () => { y.kapat(); klasorAdSor(K); }), satir('trash-2', 'Klasörü sil', 'İçindeki belgeler silinmez', () => { y.kapat(); klasorSilSor(K); }, 'danger')] : satir('folder-plus', 'Yeni klasör', null, () => { y.kapat(); yeniKlasor(); }));
+}
+const klasorSayfasi = k => { const y = yaprak({ baslik: k.ad }, satir('pencil', 'Adını değiştir', null, () => { y.kapat(); klasorAdSor(k); }), satir('trash-2', 'Sil', 'İçindeki belgeler silinmez', () => { y.kapat(); klasorSilSor(k); }, 'danger')); };
+async function yeniKlasor() { const r = await ask({ title: 'Yeni klasör', fields: [{ key: 'n', label: 'Klasörün adı' }], ok: 'Oluştur', check: v => v.n.trim() ? null : 'Bir ad yaz.' }); return r ? klasorEkle(r.n) : null; }
+const klasorAdSor = async k => { const r = await ask({ title: 'Klasörün adı', fields: [{ key: 'n', label: 'Ad', value: k.ad }], ok: 'Kaydet', check: v => v.n.trim() ? null : 'Bir ad yaz.' }); if (r) klasorAd(k.id, r.n); };
+const klasorSilSor = async k => { if (!await ask({ title: 'Klasör silinsin mi?', text: `"${k.ad}" klasörü silinir. İçindeki belgeler Belgeler listesinde kalır.`, ok: 'Sil', danger: true })) return; if (S.klasor === k.id) { S.klasor = null; G.kapandi('klasor'); } klasorSil(k.id); };
+async function tasiSor(l) {
+  const y = yaprak({ baslik: 'Nereye taşınsın?' }, l.some(b => b.klasor) && satir('house', 'Klasör dışına', null, () => tamam(null)), B.klasor.map(k => satir('folder', k.ad, `${B.belge.filter(b => b.klasor === k.id).length} belge`, () => tamam(k))), satir('folder-plus', 'Yeni klasör', null, async () => { y.kapat(); const k = await yeniKlasor(); if (k) tamam(k); }));
+  const tamam = async k => { y.kapat(); await tasi(l.map(b => b.id), k?.id ?? null); if (S.sec) secKapat(); toast(k ? `${l.length > 1 ? l.length + ' belge' : 'Belge'} "${k.ad}" klasörüne taşındı.` : 'Klasörden çıkarıldı.'); };
+}
+async function silSor(l) {
+  if (!l.length || !await ask({ title: l.length > 1 ? `${l.length} belge silinsin mi?` : 'Belge silinsin mi?', text: `${l.length > 1 ? 'Seçtiğin belgeler' : `"${l[0].ad}"`} bu telefondan kalıcı olarak silinir.${l.some(b => b.bulut) ? ' Drive\'daki kopyası kalır.' : ''}`, ok: 'Sil', danger: true })) return;
+  await sil(l.map(b => b.id)); if (S.sec) secKapat(); toast(l.length > 1 ? `${l.length} belge silindi.` : 'Belge silindi.', { ms: 2500 });
+}
+const dosyalar = async l => { const o = []; for (const b of l) o.push(new File([await icerik(b.id)], pdfName(b.ad), { type: 'application/pdf' })); return o; };
+async function paylasCok(l) { const f = await dosyalar(l); if (S.sec) secKapat(); await (await import('./posta.js')).shareFiles(f, l.length > 1 ? `${l.length} belge` : l[0].ad); }
+async function kaydetCok(l) { for (const f of await dosyalar(l)) { indir(f.name, f, f.type); await new Promise(r => setTimeout(r, 350)); } if (S.sec) secKapat(); toast(l.length > 1 ? 'Belgeler telefonunun İndirilenler klasörüne kaydedildi.' : 'Telefonunun İndirilenler klasörüne kaydedildi.'); }
+async function birlestir(l) { const o = l.map(b => ({ name: pdfName(b.ad), size: b.boy, get: () => icerik(b.id) })); if (S.sec) secKapat(); (await import('./toplu.js')).combine(o); }
+
+// ---------- bir belgenin bütün işlemleri ----------
+export function belgeSayfasi(b) {
+  const y = yaprak({ bas: h('div.ybelge', {}, kapak(b), yazi(b)) }), is = (ic, ad, alt, fn, cls) => satir(ic, ad, alt, () => { y.kapat(); fn(); }, cls), ac = o => () => A.ac(b, o);
+  y.el.querySelector('.yic').append(...[is('share-2', 'Paylaş', 'WhatsApp, e-posta ve diğerleri', () => A.paylas(b)), is('download', 'Telefona kaydet', null, () => kaydetCok([b])), is('image', 'Resim olarak kaydet', 'Her sayfa ayrı JPEG olur', () => A.resimYap(b)), b.sayfa && is('scan-line', 'Taramayı düzenle', 'Sayfa ekle, kırp, sırala', () => A.yeniden(b)), h('hr'),
+    is('pencil', 'Yeniden adlandır', null, () => adSor(b)), is('folder-input', 'Klasöre taşı', null, () => tasiSor([b])), h('hr'), is('signature', 'Doldur ve imzala', null, ac({ kat: 'imzala' })), is('files', 'Sayfaları düzenle', 'Sırala, döndür, sil, ayır', ac({ kat: 'sayfa' })), is('combine', 'Başka belgeyle birleştir', null, () => birlestir([b])), is('shrink', 'Dosyayı küçült', null, ac({ is: 'compress' })), is('lock', 'Parola koy', null, ac({ is: 'lock' })), is('scan-text', 'Yazıyı tanı', 'Aranabilir ve kopyalanabilir yapar', ac({ is: 'ocr' })), is('printer', 'Yazdır', null, ac({ is: 'print' })),
+    cloud.configured && !b.bulut && is('cloud-upload', "PC'ye gönder", 'Google Drive ile', () => A.gonder(b)), h('hr'), is('trash-2', 'Sil', null, () => silSor([b]), 'danger')].filter(Boolean));
+}
+export async function adSor(b) { const r = await ask({ title: 'Yeniden adlandır', fields: [{ key: 'n', label: 'Ad', value: b.ad }], ok: 'Kaydet', check: v => v.n.trim() ? null : 'Bir ad yaz.' }); if (!r) return null; const y = await degis(b.id, { ad: r.n }); A.adDegisti(y); return y.ad; }
+
+// ---------- belge seçtirme: araç önce belge isteyince, dosya eklerken ----------
+export function secici({ baslik = 'Hangi belge?', cok, haric } = {}) { // -> [belge] | 'telefon' | null
+  return new Promise(ok => {
+    let sonuc = null; const sec = new Set(), l = B.belge.filter(b => b.id !== haric), tamam = h('button.btn.primary.genis', { type: 'button', hidden: !cok, disabled: true, onclick: () => { sonuc = l.filter(b => sec.has(b.id)); y.kapat(); } }, 'Ekle');
+    const sat = b => { const e = h('button.satir.bsec', { type: 'button', 'aria-pressed': cok ? false : null, onclick: () => { if (!cok) { sonuc = [b]; return y.kapat(); } sec.has(b.id) ? sec.delete(b.id) : sec.add(b.id); e.setAttribute('aria-pressed', sec.has(b.id)); tamam.disabled = !sec.size; tamam.textContent = sec.size ? `${sec.size} belge ekle` : 'Ekle'; } }, kapak(b), yazi(b), cok && h('i.tik', {}, icon('check', 16))); return e; };
+    const y = yaprak({ baslik, cls: 'uzun', kapaninca: () => ok(sonuc) }, satir('folder-open', 'Telefondan seç', 'İndirilenler, Drive ve diğer klasörler', () => { sonuc = 'telefon'; y.kapat(); }), l.length ? h('h3', {}, 'MarsPDF\'teki belgeler') : null, l.map(sat), tamam);
+  });
+}
+export async function dosyaSec({ accept, multiple }) { // pickFiles yerine: uygulamadaki belgeler ya da telefonun dosya penceresi
+  const s = B.belge.length ? await secici({ baslik: multiple ? 'Belge seç' : 'Hangi belge?', cok: multiple }) : 'telefon'; if (!s) return []; return s === 'telefon' ? pickFiles({ accept, multiple, telefondan: true }) : dosyalar(s);
+}
+
+// ---------- Araçlar ----------
+function araclar() {
+  const kutu = id => { const c = CMD[id]; return h('button', { type: 'button', onclick: () => A.arac(id) }, h('i', {}, icon(c.ic, 23)), h('span', {}, c.l)); };
+  return [ust({ baslik: 'Araçlar' }, dug('search', 'Araç ara', A.palette)), govde(...[['PDF yap', YAP], ...Object.values(KAT).map(k => [k.uzun || k.ad, k.is])].map(([ad, l]) => h('section.arb', {}, h('h2', {}, ad), h('div.arg', {}, l.filter(id => CMD[id] && !CMD[id].hide?.()).map(kutu)))))];
+}
+export async function aracSec(id) { const s = await secici({ baslik: CMD[id].l }); if (!s) return; if (s === 'telefon') return A.dosyaAc({ is: id }); A.ac(s[0], { is: id }); }
+
+// ---------- Ayarlar ----------
+function ayarlar() {
+  const ac = (ic, ad, alt, k, v = false, degisti) => { const on = localStorage[k] == null ? v : localStorage[k] === '1'; return h('button.satir', { type: 'button', role: 'switch', 'aria-checked': on, onclick: () => { localStorage[k] = on ? '0' : '1'; degisti?.(!on); ciz(true); } }, icon(ic, 22), h('span', {}, h('b', {}, ad), alt && h('small', {}, alt)), h('i.anahtar')); }, is = (ic, ad, alt, fn) => satir(ic, ad, alt, fn), sec = async (baslik, l, k, v, fn) => { const y = yaprak({ baslik }, l.map(([d, ad]) => satir(d === v ? 'check' : 'circle', ad, null, () => { localStorage[k] = d; y.kapat(); fn?.(); ciz(true); }, d === v ? 'secili' : ''))); };
+  const T = [['auto', 'Telefonun ayarı'], ['light', 'Açık'], ['dark', 'Koyu']], t = localStorage.theme || 'auto', dil = localStorage.ocrLang || 'tur', y = h('small', {}, ' '); yer().then(v => { y.textContent = `${B.belge.length} belge, ${fmtSize(v.belge)}${v.kalan ? `. Boş yer: ${fmtSize(v.kalan)}` : ''}`; });
+  const kume = (ad, ...l) => h('section.kume', {}, h('h2', {}, ad), h('div', {}, l.filter(Boolean)));
+  return [ust({ baslik: 'Ayarlar' }), govde(
+    cloud.configured && kume('Google hesabı', cloud.signedIn ? is('log-out', 'Hesaptan çık', 'Belgelerin Google Drive\'ında kalır', A.cikis) : is('cloud', cloud.known ? 'Oturumu yenile' : 'Google ile giriş yap', 'Taradıkların bilgisayarında kendiliğinden görünür', A.giris)),
+    kume('Görünüm', is('sun-moon', 'Tema', T.find(x => x[0] === t)[1], () => sec('Tema', T, 'theme', t, A.tema))),
+    kume('Tarama', ac('scan-line', 'Otomatik çekim', 'Belge sabit durunca kendisi çeker', 'scanOto', true), is('timer', 'Çekimler arası bekleme', ARA.find(x => x[0] === (localStorage.scanAra ?? '3'))?.[1] || '3 saniye', () => sec('Çekimler arası bekleme', ARA, 'scanAra', localStorage.scanAra ?? '3')), ac('crop', 'Çekince kenarları göster', 'Her çekimden sonra köşeleri düzeltebilirsin', 'scanKenar'), ac('scan-text', 'Yazıları kendiliğinden tanı', 'Kaydettiğin taramalarda arama ve kopyalama çalışır', 'scanOcr', true), is('languages', 'Belgelerin dili', LANGS.find(x => x[0] === dil)?.[1] || dil, () => sec('Belgelerin dili', LANGS, 'ocrLang', dil)), is('file-pen', 'Yeni taramaların adı', localStorage.scanAd || 'Tarama', async () => { const r = await ask({ title: 'Yeni taramaların adı', text: 'Bu adın yanına tarih eklenir.', fields: [{ key: 'n', label: 'Ad', value: localStorage.scanAd || 'Tarama' }], ok: 'Kaydet' }); if (r) { localStorage.scanAd = r.n.trim(); ciz(true); } })),
+    kume('Belgeler', ac('book-open', 'Kaldığım sayfadan aç', null, 'yerAc', true), is('pencil', 'Yorumlarda görünen ad', localStorage.author || 'Yazılmadı', async () => { const r = await ask({ title: 'Yorumlarda görünen ad', fields: [{ key: 'n', label: 'Adın', value: localStorage.author || '' }], ok: 'Kaydet' }); if (r) { localStorage.author = r.n.trim(); ciz(true); } }), is('sparkles', 'Yapay zekâ anahtarı', 'Belge özetleme ve çeviri için', async () => (await import('./yz.js')).options()), h('div.satir', {}, icon('database', 22), h('span', {}, h('b', {}, 'Kullanılan yer'), y))),
+    kume('Uygulama', !uygulama() && is('smartphone', 'Uygulama olarak yükle', 'Diğer uygulamaların Paylaş listesinde de çıkar', yukle), is('share-2', 'Uygulamayı paylaş', WEB_URL.replace(/^https:\/\/|\/$/g, ''), () => navigator.share?.({ title: 'MarsPDF', text: 'Ücretsiz PDF tarayıcı ve düzenleyici', url: WEB_URL }).catch(() => {})), is('book-open-text', 'Nasıl kullanılır?', null, () => CMD.help.fn()), is('wand-sparkles', 'Yenilikler', null, () => CMD.news.fn()), is('send', 'Bize yaz', null, () => CMD.feedback.fn()), is('badge-info', 'Hakkında', `Sürüm ${VERSION}, açık kaynak`, () => CMD.about.fn())))];
+}

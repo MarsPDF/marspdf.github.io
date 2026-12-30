@@ -1,0 +1,17 @@
+// Parmakla sıralama: basılı tutulan öğe kalkar, bırakıldığı öğenin önüne ya da arkasına geçer. Sayfa ızgaraları ve dosya listeleri kullanır.
+import { h } from './ui.js';
+// kap: kaydırılan alan, sec: öğelerin seçicisi, olur(): şu an sıralanabilir mi, grup(öğe) -> birlikte taşınanlar, birak(öğeler, hedef, sonra)
+export function siralanir(kap, { sec, olur = () => true, grup = e => [e], birak, dikey = false, tutamak }) {
+  let zam, x0, y0, tasi = null; const dur = () => clearTimeout(zam);
+  kap.addEventListener('pointerdown', e => { const t = e.target.closest(sec); if (!t || e.button || tasi || !olur() || tutamak && !e.target.closest(tutamak)) return; x0 = e.clientX; y0 = e.clientY; dur(); const tut = () => { navigator.vibrate?.(18); basla(t, e.pointerId); }; if (tutamak) tut(); else zam = setTimeout(tut, 400); });
+  kap.addEventListener('pointermove', e => { if (!tasi && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) dur(); }); for (const k of ['pointerup', 'pointercancel']) kap.addEventListener(k, dur);
+  kap.addEventListener('touchmove', e => { if (tasi || tutamak && e.target.closest(tutamak)) e.preventDefault(); }, { passive: false }); kap.addEventListener('contextmenu', e => { if (e.target.closest(sec)) e.preventDefault(); });
+  function basla(t, id) {
+    const l = grup(t), r0 = t.getBoundingClientRect(), g = t.cloneNode(true); t.querySelectorAll('canvas').forEach((c, i) => { const k = g.querySelectorAll('canvas')[i]; k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); }); g.className += ' tasinan'; g.style.width = r0.width + 'px'; if (l.length > 1) g.append(h('b.kac', {}, l.length)); (kap.closest('dialog') || document.body).append(g); l.forEach(q => q.classList.add('kalkti'));
+    let x = x0, y = y0, hedef = null, sonra = false, akis; tasi = g; const temiz = () => kap.querySelectorAll('.once,.arka').forEach(q => q.classList.remove('once', 'arka'));
+    const koy = () => { g.style.translate = dikey ? `${r0.left}px ${y - r0.height / 2}px` : `${x - r0.width / 2}px ${y - r0.height * .6}px`; temiz(); const q = [...kap.querySelectorAll(sec)].filter(k => !l.includes(k)).map(k => { const r = k.getBoundingClientRect(); return [k, r, Math.hypot(Math.max(r.left - x, x - r.right, 0) * (dikey ? 0 : 1), Math.max(r.top - y, y - r.bottom, 0))]; }).sort((a, b) => a[2] - b[2])[0]; hedef = q && q[2] < 60 ? q[0] : null; if (hedef) { sonra = dikey ? y > q[1].top + q[1].height / 2 : x > q[1].left + q[1].width / 2; hedef.classList.add(sonra ? 'arka' : 'once'); } };
+    const ak = () => { const r = kap.getBoundingClientRect(), d = y < r.top + 70 ? -9 : y > r.bottom - 70 ? 9 : 0; if (d && kap.scrollHeight > kap.clientHeight) { const s = kap.scrollTop; kap.scrollTop += d; if (kap.scrollTop !== s) koy(); } akis = requestAnimationFrame(ak); }, git = e => { if (e.pointerId === id) { x = e.clientX; y = e.clientY; koy(); } };
+    const bit = e => { if (e.pointerId !== id) return; for (const [k, f] of [['pointermove', git], ['pointerup', bit], ['pointercancel', bit]]) removeEventListener(k, f); cancelAnimationFrame(akis); g.remove(); tasi = null; l.forEach(q => q.classList.remove('kalkti')); temiz(); const yut = q => { q.stopPropagation(); q.preventDefault(); }; addEventListener('click', yut, { capture: true, once: true }); setTimeout(() => removeEventListener('click', yut, true), 80); if (e.type === 'pointerup' && hedef) birak(l, hedef, sonra); };
+    addEventListener('pointermove', git); addEventListener('pointerup', bit); addEventListener('pointercancel', bit); koy(); ak();
+  }
+}
