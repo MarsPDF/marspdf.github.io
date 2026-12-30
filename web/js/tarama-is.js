@@ -1,0 +1,42 @@
+// Taramanın ağır işleri. İşçide (worker) çalışır; tarayıcı desteklemiyorsa aynı işlevler sayfada çağrılır.
+import { bul, imza, benzer } from './bul.js';
+import { kagit, incelt, kucult, veri, ortala, bolKitap, process, don, kimlikSayfa, netlik, TAM } from './imgproc.js';
+const yaz = async (c, tip = 'image/jpeg', q = .86) => { const b = c.convertToBlob ? await c.convertToBlob({ type: tip, quality: q }) : await new Promise(r => c.toBlob(r, tip, q)); if (!b) throw new Error('Resim işlenemedi'); return b; };
+const ac = async (x, uzun = 3600) => { if (!(x instanceof Blob)) { const c = kucult(x, uzun); x.close?.(); return c; } let b; try { b = await createImageBitmap(x, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(x)); } catch (e) { if (typeof Image === 'undefined') throw e; b = new Image(); b.src = URL.createObjectURL(x); await b.decode(); } const c = kucult(b, uzun, b.naturalWidth || b.width, b.naturalHeight || b.height); b.close?.(); return c; };
+const ORAN = { kimlik: 1.586, kart: 1.6 };
+const izi = (c, q) => { const k = kucult(c, 320); return imza(veri(k), k.width, k.height, q); };
+function sec(c, k, y, { tur, ipucu, iz }) { // fotoğraf çekilirken sayfa çevrildiyse ya da el titrediyse çekim anındaki görüntü daha iyidir
+  const uyar = k.found && (!iz || benzer(iz, izi(c, k.corners)) > .6); let t = null; const bak = () => t ||= kagit(y, { tur, ipucu }); if (uyar) { const a = kucult(c, 1200), b = kucult(y, 1200), n = netlik(veri(a), a.width, a.height, k.corners); if (n > 260) return null; const m = netlik(veri(b), b.width, b.height, bak().corners); return t.found && n < m * .35 ? t : null; }
+  return bak().found && (!iz || benzer(iz, izi(y, t.corners)) > .6) ? t : null;
+}
+const icerle = (q, W, H, sabit) => { // kitap sayfasının dış kenarları kıl payı içeri alınır, cilt kenarı kalır
+  const P = q.map(([x, y]) => [x * W, y * H]), pay = .003 * Math.max(W, H), mx = P.reduce((a, p) => a + p[0], 0) / 4, my = P.reduce((a, p) => a + p[1], 0) / 4, k = [0, 1, 2, 3].map(i => { const a = P[i], b = P[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; if ((mx - a[0]) * nx + (my - a[1]) * ny < 0) { nx = -nx; ny = -ny; } const s = i === sabit ? 0 : pay; return [[a[0] + nx * s, a[1] + ny * s], [b[0] + nx * s, b[1] + ny * s]]; });
+  return [0, 1, 2, 3].map(i => { const [a, b] = k[(i + 3) % 4], [c, d] = k[i], z = (a[0] - b[0]) * (c[1] - d[1]) - (a[1] - b[1]) * (c[0] - d[0]); if (Math.abs(z) < 1e-6) return q[i]; const p = a[0] * b[1] - a[1] * b[0], r = c[0] * d[1] - c[1] * d[0]; return [Math.min(1, Math.max(0, (p * (c[0] - d[0]) - (a[0] - b[0]) * r) / z / W)), Math.min(1, Math.max(0, (p * (c[1] - d[1]) - (a[1] - b[1]) * r) / z / H))]; });
+};
+
+async function cikti(p, uzun) { // sayfa kaydı -> bitmiş resim
+  let o; if (p.tur === 'kimlik') { const yuz = []; for (const f of [p, p.arka].filter(Boolean)) { let c = process(await ac(f.orig), { corners: f.corners, filter: p.filter, par: p.par, kon: p.kon, uzun: 1500, yuvarlak: f.found ? .055 : 0 }); c = don(c, (f.yon || 0) + (c.height > c.width * 1.1 ? 90 : 0)); yuz.push(c); } o = don(kimlikSayfa(yuz, uzun ? 300 * uzun / 3508 : 300), p.rot || 0); }
+  else o = process(await ac(p.orig, p.dpi ? 1e5 : uzun ? Math.max(1400, uzun * 1.5) : 3600), { ...p, uzun: uzun || 2800 });
+  return o;
+}
+async function bitir(p) { const o = await cikti(p), bw = p.mono || p.filter === 'bw', out = bw ? await yaz(o, 'image/png') : await yaz(o, 'image/jpeg', p.dpi ? .9 : .86); return { out, w: o.width, h: o.height, kucuk: await yaz(kucult(o, 420), 'image/jpeg', .8) }; }
+
+export const ISLER = {
+  canli({ d, w, h, once, tur, ref }) { // kameradan küçük kare: belge nerede, sayfa aynı mı
+    d = new Uint8ClampedArray(d); const r = bul(d, w, h, { once, oran: ORAN[tur] || 0, alan: ORAN[tur] ? .025 : .05, K: 36 }); let iz = null, ayni = 0; if (r.q && r.puan > 0) { iz = imza(d, w, h, r.q); if (ref) ayni = benzer(ref, iz); } return { q: r.q, puan: r.puan, alan: r.alan, kiyi: r.kiyi, isik: r.isik, net: r.net, iz, ayni };
+  },
+  async cek({ resim, yedek, iz, tur = 'belge', ipucu, filter = 'doc' }) { // çekilen fotoğraf -> bir ya da iki sayfa. yedek: çekim anındaki kamera görüntüsü, iz: o görüntüdeki sayfanın izi
+    let c = await ac(resim), k = tur === 'tahta' ? null : kagit(c, { tur, ipucu }); if (yedek) { const y = await ac(yedek), t = k && sec(c, k, y, { tur, ipucu, iz }); if (t) { c = y; k = t; } } const orig = await yaz(c, 'image/jpeg', .9), W = c.width, H = c.height, ortak = { orig, tur, rot: 0, par: 0, kon: 0, duz: true }; let l;
+    if (tur === 'tahta') l = [{ corners: TAM, found: true, filter: 'tahta' }];
+    else { let q = k.corners;
+      if (tur === 'kitap') { const Q = q.map(([x, y]) => [x * W, y * H]), u = (a, b) => Math.hypot(Q[a][0] - Q[b][0], Q[a][1] - Q[b][1]); if (u(0, 1) + u(3, 2) < (u(0, 3) + u(1, 2)) * .85) q = [q[3], q[0], q[1], q[2]]; // kitap yan duruyor
+        const b = kucult(c, 1500), d = veri(b); l = bolKitap(q, W, H, ortala(c, q)).map((s, i) => { const r = k.found ? incelt(d, b.width, b.height, s, { sabit: i ? 3 : 1 }) : { q: s, egri: null }; return { corners: k.found ? icerle(r.q, W, H, i ? 3 : 1) : r.q, egri: r.egri, found: k.found, filter, cilt: i ? 3 : 1 }; }); }
+      else l = [{ corners: q, egri: k.egri, found: k.found, filter: tur === 'kimlik' ? 'photo' : filter }]; }
+    const out = []; for (const s of l) { const p = { ...ortak, ...s }; out.push(tur === 'kimlik' ? p : { ...p, ...await bitir(p) }); } return out;
+  },
+  async isle({ p }) { return bitir(p); },
+  async onizle({ p, uzun = 1000 }) { const o = await cikti(p, uzun); return { resim: await yaz(o, 'image/jpeg', .85), w: o.width, h: o.height }; },
+  async suzgecler({ p, liste, uzun = 220 }) { const c = await ac(p.orig, 700), o = []; for (const filter of liste) o.push(await yaz(process(c, { ...p, dpi: 0, filter, uzun, leke: null }), 'image/jpeg', .8)); return o; },
+  async kenar({ orig, tur }) { return kagit(await ac(orig), { tur }); },
+};
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) { self.onmessage = async e => { const { no, is, veri: v } = e.data; try { postMessage({ no, r: await ISLER[is](v) }); } catch (x) { postMessage({ no, hata: x?.message || String(x) }); } }; postMessage({ hazir: 1 }); }

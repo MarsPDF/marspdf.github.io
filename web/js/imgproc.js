@@ -1,67 +1,121 @@
-// Tarama görüntü işleme: kağıt kenarı bulma, perspektif düzeltme, belge filtresi
-export function findPaper(canvas) { // köşeler 0..1 [sol üst, sağ üst, sağ alt, sol alt]
-  const W = 240, H = Math.max(40, Math.round(canvas.height * W / canvas.width)), c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d', { willReadFrequently: true }); x.filter = 'blur(1.5px)'; x.drawImage(canvas, 0, 0, W, H);
-  const d = x.getImageData(0, 0, W, H).data, n = W * H, g = new Uint8Array(n), hist = new Array(256).fill(0);
-  for (let i = 0; i < n; i++) { const r = d[i * 4], a = d[i * 4 + 1], b = d[i * 4 + 2]; g[i] = Math.max(0, Math.min(r, a, b) * 0.6 + (r + a + b) / 3 * 0.4); hist[g[i]]++; } // renkli zemini kağıttan ayırır
-  let sum = 0, sb = 0, wb = 0, best = 0, th = 128; hist.forEach((v, i) => { sum += v * i; });
-  for (let i = 0; i < 256; i++) { wb += hist[i]; if (!wb || wb === n) continue; sb += i * hist[i]; const q = wb * (n - wb) * (sb / wb - (sum - sb) / (n - wb)) ** 2; if (q > best) { best = q; th = i; } }
-  const seen = new Uint8Array(n); let big = null;
-  for (let s = 0; s < n; s++) if (!seen[s] && g[s] > th) {
-    const st = [s], px = []; seen[s] = 1;
-    while (st.length) { const i = st.pop(), X = i % W; px.push(i); for (const j of [X ? i - 1 : -1, X < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < n && !seen[j] && g[j] > th) { seen[j] = 1; st.push(j); } }
-    if (!big || px.length > big.length) big = px;
-  }
-  const full = [[0, 0], [1, 0], [1, 1], [0, 1]]; if (!big || big.length < n * 0.15) return { corners: full, found: false };
-  const f = [p => p[0] + p[1], p => p[1] - p[0], p => -p[0] - p[1], p => p[0] - p[1]], q = f.map(() => [Infinity, null]);
-  for (const i of big) { const p = [i % W, i / W | 0]; f.forEach((fn, k) => { const v = fn(p); if (v < q[k][0]) q[k] = [v, p]; }); }
-  const m = q.map(a => a[1]), area = Math.abs(m.reduce((a, p, i) => { const r = m[(i + 1) % 4]; return a + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2;
-  if (area < n * 0.15 || big.length < area * 0.7 || area > n * 0.97) return { corners: full, found: false };
-  return { corners: m.map(p => [(p[0] + 0.5) / W, (p[1] + 0.5) / H]), found: true };
+// Tarama görüntü işleme: kenarları inceltme, düzleştirme (eğik ve kıvrık sayfa), süzgeçler, leke silme. Sayfada da işçide de çalışır.
+import { bul, enBoy } from './bul.js';
+export const tuval = (w, h) => { if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const cx2 = c => c.getContext('2d', { willReadFrequently: true });
+export const TAM = [[0, 0], [1, 0], [1, 1], [0, 1]];
+const tammi = q => q.every((p, i) => p[0] === TAM[i][0] && p[1] === TAM[i][1]);
+export function kucult(im, uzun, w = im.width, h = im.height) { const f = Math.min(1, uzun / Math.max(w, h)), W = Math.max(8, Math.round(w * f)), H = Math.max(8, Math.round(h * f)); let c = im, cw = w, ch = h; while (cw > W * 2.2) { const n = tuval(Math.round(cw / 2), Math.round(ch / 2)); const x = cx2(n); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, n.width, n.height); c = n; cw = n.width; ch = n.height; } const o = tuval(W, H), x = cx2(o); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, W, H); return o; }
+export const veri = c => cx2(c).getImageData(0, 0, c.width, c.height).data;
+
+// ---------- kâğıdı bul ----------
+export function kagit(c, { tur = 'belge', ipucu } = {}) { // çekilmiş fotoğrafta kâğıt: iki ölçekte aranır, sonra kenarlar büyük resimde inceltilir
+  const oran = tur === 'kimlik' ? 1.586 : tur === 'kart' ? 1.6 : 0; let en = null; for (const u of [320, 448]) { const k = kucult(c, u), r = bul(veri(k), k.width, k.height, { once: ipucu, oran, alan: tur === 'kimlik' || tur === 'kart' ? .02 : .035 }); if (r.q && (!en || r.puan > en.puan + .5)) en = r; }
+  if (!en || en.puan < -.7) return { corners: TAM.map(p => [...p]), found: false, puan: en?.puan ?? -9 };
+  const b = kucult(c, 1500), i = incelt(veri(b), b.width, b.height, en.q); const mx = i.q.reduce((t, p) => t + p[0], 0) / 4, my = i.q.reduce((t, p) => t + p[1], 0) / 4; return { corners: i.q.map(([x, y]) => [x + (mx - x) * .004, y + (my - y) * .004]), egri: i.egri, kivrik: i.kivrik, found: en.puan > 0, puan: en.puan }; // kıl payı içeriden: masa çizgisi kalmasın
 }
-function solve(src, dst) { // dst -> src homografi
-  const A = []; for (let i = 0; i < 4; i++) { const [x, y] = dst[i], [u, v] = src[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]); }
-  for (let i = 0; i < 8; i++) { let p = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]];
-    for (let r = 0; r < 8; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let k = i; k < 9; k++) A[r][k] -= f * A[i][k]; } }
-  return A.map((r, i) => r[8] / r[i]);
+const kes = (a, b, c, d) => { const x = (a[0] - b[0]) * (c[1] - d[1]) - (a[1] - b[1]) * (c[0] - d[0]); if (Math.abs(x) < 1e-6) return b; const p = a[0] * b[1] - a[1] * b[0], q = c[0] * d[1] - c[1] * d[0]; return [(p * (c[0] - d[0]) - (a[0] - b[0]) * q) / x, (p * (c[1] - d[1]) - (a[1] - b[1]) * q) / x]; };
+function serit(d, W, H, A, B, n, R) { // kenar boyunca, dikine kesitlerde renk değişiminin gücü
+  const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = uy, ny = -ux, w = 2 * R + 1, G = new Float32Array(n * w), P = new Float32Array((w + 4) * 3);
+  for (let k = 0; k < n; k++) { const t = (k + .5) / n, x0 = A[0] + dx * t, y0 = A[1] + dy * t; for (let o = 0; o < w + 4; o++) { let r = 0, g = 0, b = 0; for (let s = -2; s <= 2; s += 2) { const x = Math.max(0, Math.min(W - 1, Math.round(x0 + nx * (o - R - 2) + ux * s))), y = Math.max(0, Math.min(H - 1, Math.round(y0 + ny * (o - R - 2) + uy * s))), i = (y * W + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; } P[o * 3] = r / 3; P[o * 3 + 1] = g / 3; P[o * 3 + 2] = b / 3; }
+    for (let o = 0; o < w; o++) { let s = 0; for (let c = 0; c < 3; c++) s = Math.max(s, Math.abs(P[(o + 3) * 3 + c] + P[(o + 4) * 3 + c] - P[o * 3 + c] - P[(o + 1) * 3 + c]) / 2); G[k * w + o] = s; } }
+  return { G, w, nx, ny, L };
 }
-const FULL = '[[0,0],[1,0],[1,1],[0,1]]';
-export function process(canvas, { corners, filter = 'doc', rot = 0, dpi }) {
-  if (dpi && filter === 'photo' && JSON.stringify(corners) === FULL) { if (!rot) return canvas; const z = document.createElement('canvas'), s = rot % 180; z.width = s ? canvas.height : canvas.width; z.height = s ? canvas.width : canvas.height; const x = z.getContext('2d'); x.translate(z.width / 2, z.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(canvas, -canvas.width / 2, -canvas.height / 2); return z; } // tarayıcıdan gelen sayfa: her noktası korunur
-  const w = canvas.width, h = canvas.height, P = corners.map(([x, y]) => [x * w, y * h]), L = (a, b) => Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]);
-  let W = Math.max(L(0, 1), L(3, 2)), H = Math.max(L(0, 3), L(1, 2)); const r = H / W;
-  if (!dpi) for (const t of [Math.SQRT2, 1 / Math.SQRT2]) if (Math.abs(r / t - 1) < 0.09) { if (t > 1) H = W * t; else W = H / t; } // A4'e yakınsa tam A4 oranı
-  const f = Math.min(1, (dpi ? 1e5 : 2800) / Math.max(W, H)); W = Math.max(8, Math.round(W * f)); H = Math.max(8, Math.round(H * f));
-  const s = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data, o = document.createElement('canvas'); o.width = W; o.height = H;
-  const oc = o.getContext('2d'), im = oc.createImageData(W, H), d = im.data, [a, b, c, e, g, k, m, n] = solve(P, [[0, 0], [W, 0], [W, H], [0, H]]);
+export function incelt(d, W, H, q0, { sabit = -1 } = {}) { // her kenarı büyük resimdeki gerçek çizgisine oturtur, kıvrıksa eğrisini çıkarır
+  const q = q0.map(([x, y]) => [x * W, y * H]), R = Math.max(5, Math.round(.008 * Math.max(W, H))), n = 72, dog = [];
+  for (let i = 0; i < 4; i++) { const A = q[i], B = q[(i + 1) % 4]; if (i === sabit) { dog.push([A, B, 1]); continue; } const { G, w, nx, ny } = serit(d, W, H, A, B, n, R), p = [];
+    for (let k = 3; k < n - 3; k++) { let b = 0, bi = 0; for (let o = 0; o < w; o++) { const v = G[k * w + o] * (1 - .4 * ((o - R) / R) ** 2); if (v > b) { b = v; bi = o; } } p.push([(k + .5) / n, bi - R, Math.min(1, b / 14)]); }
+    let a = 0, e = 0, T = R; for (let g = 0; g < 7; g++) { let s = 0, x = 0, y = 0, xx = 0, xy = 0; for (const [t, o, z] of p) { if (g && Math.abs(o - a - e * t) > T) continue; s += z; x += z * t; y += z * o; xx += z * t * t; xy += z * t * o; } if (s < 4) break; const D = s * xx - x * x; if (D < 1e-6) break; e = (s * xy - x * y) / D; a = (y - e * x) / s; T = Math.max(1.6, T * .62); }
+    const ic = p.filter(([t, o, z]) => z > .2 && Math.abs(o - a - e * t) < 2.2).length / p.length; if (ic < .3) a = e = 0; dog.push([[A[0] + nx * a, A[1] + ny * a], [B[0] + nx * (a + e), B[1] + ny * (a + e)], ic]); }
+  const Q = [0, 1, 2, 3].map(i => kes(...dog[(i + 3) % 4].slice(0, 2), ...dog[i].slice(0, 2))); if (Q.some((p, i) => Math.hypot(p[0] - q[i][0], p[1] - q[i][1]) > .03 * Math.max(W, H))) return { q: q0, egri: null, kivrik: 0 };
+  const egri = [], M = Math.max(W, H); let kivrik = 0; // kıvrım: dinamik programlamayla izlenen kenar -> uçları köşede biten düzgün eğri
+  for (let i = 0; i < 4; i++) { const A = Q[i], B = Q[(i + 1) % 4], L = Math.hypot(B[0] - A[0], B[1] - A[1]), Rc = Math.round(Math.min(.05 * L, .035 * M)); if (Rc < 4 || i === sabit) { egri.push(null); continue; } const { G, w } = serit(d, W, H, A, B, n, Rc), D = new Float32Array(n * w), Y = new Int16Array(n * w);
+    for (let k = 0; k < n; k++) for (let o = 0; o < w; o++) { const uc = Math.min(k, n - 1 - k) / n, izin = 2 + Rc * Math.min(1, uc * 7), g = Math.abs(o - Rc) > izin ? -20 : Math.min(18, G[k * w + o]); if (!k) { D[o] = g; continue; } let b = -1e9, bi = o; for (let s = -3; s <= 3; s++) { const j = o + s; if (j < 0 || j >= w) continue; const v = D[(k - 1) * w + j] - Math.abs(s) * 2.2; if (v > b) { b = v; bi = j; } } D[k * w + o] = b + g; Y[k * w + o] = bi; }
+    let o = 0; for (let j = 1; j < w; j++) if (D[(n - 1) * w + j] > D[(n - 1) * w + o]) o = j; const yol = new Float32Array(n); let guc = 0, duz = 0; for (let k = n - 1; k >= 0; k--) { yol[k] = o - Rc; guc += Math.min(18, G[k * w + o]); let z = 0; for (let j = -1; j <= 1; j++) z = Math.max(z, G[k * w + Rc + j]); duz += Math.min(18, z); o = Y[k * w + o]; }
+    let c = [0, 0, 0]; for (let g = 0; g < 4; g++) { const S = [[2e-3, 0, 0, 0], [0, 2e-3, 0, 0], [0, 0, 2e-3, 0]]; for (let k = 0; k < n; k++) { const t = (k + .5) / n, z = t * (1 - t), m = 2 * t - 1, f = [z, z * m, z * m * m], r = yol[k] - f[0] * c[0] - f[1] * c[1] - f[2] * c[2]; if (g && Math.abs(r) > 3) continue; for (let a = 0; a < 3; a++) { for (let b = 0; b < 3; b++) S[a][b] += f[a] * f[b]; S[a][3] += f[a] * yol[k]; } } const s = coz(S); if (s) c = s; }
+    let mx = 0, uy = 0; for (let k = 0; k < n; k++) { const t = (k + .5) / n, v = t * (1 - t) * (c[0] + c[1] * (2 * t - 1) + c[2] * (2 * t - 1) ** 2); mx = Math.max(mx, Math.abs(v)); if (Math.abs(v - yol[k]) < 2) uy++; }
+    const iyi = mx > Math.max(2, .004 * L) && uy > .8 * n && guc > duz * 1.12 && guc / n > 6; egri.push(iyi ? c.map(v => v / M) : null); if (iyi) kivrik = Math.max(kivrik, mx / L); }
+  return { q: Q.map(([x, y]) => [Math.min(1, Math.max(0, x / W)), Math.min(1, Math.max(0, y / H))]), egri: egri.some(Boolean) ? egri : null, kivrik };
+}
+function coz(S) { const n = S.length; for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(S[r][i]) > Math.abs(S[p][i])) p = r; [S[i], S[p]] = [S[p], S[i]]; if (Math.abs(S[i][i]) < 1e-9) return null; for (let r = 0; r < n; r++) if (r !== i) { const f = S[r][i] / S[i][i]; for (let k = i; k <= n; k++) S[r][k] -= f * S[i][k]; } } return S.map((r, i) => r[n] / r[i]); }
+export function esle(src, dst) { // dst -> src homografi
+  const A = []; for (let i = 0; i < 4; i++) { const [x, y] = dst[i], [u, v] = src[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]); } return coz(A) || [1, 0, 0, 0, 1, 0, 0, 0];
+}
+export const uygula = ([a, b, c, e, g, k, m, n], x, y) => { const z = m * x + n * y + 1; return [(a * x + b * y + c) / z, (e * x + g * y + k) / z]; };
+
+export function ortala(c, q) { // açık kitap: orta çizginin (cilt payı) üst ve alt ucu, kenar üzerinde 0..1
+  const W = 420, H = 300, k = kucult(c, 1000), w = k.width, h = k.height, d = veri(k), m = esle(q.map(([x, y]) => [x * w, y * h]), [[0, 0], [W, 0], [W, H], [0, H]]), par = (y0, y1) => { const s = new Float32Array(W); for (let y = y0; y < y1; y += 2) for (let x = 0; x < W; x++) { const [u, v] = uygula(m, x + .5, y + .5), i = (Math.max(0, Math.min(h - 1, v | 0)) * w + Math.max(0, Math.min(w - 1, u | 0))) * 4; s[x] += d[i] + d[i + 1] + d[i + 2]; } const n = (y1 - y0) / 2 * 3; for (let x = 0; x < W; x++) s[x] /= n; let b = -1e9, bi = W / 2; for (let x = W * .36 | 0; x < W * .64; x++) { let ic = 0, dis = 0; for (let j = -3; j <= 3; j++) ic += s[x + j] / 7; for (let j = 14; j < 26; j++) dis += Math.min(s[x - j], s[x + j]) / 12; const v = dis - ic - 26 * Math.abs(x / W - .5) * 2; if (v > b) { b = v; bi = x; } } return [bi / W, b]; };
+  let [u, bu] = par(6, 130), [a, ba] = par(170, 294); if (bu < 3 && ba < 3) return [.5, .5]; if (bu < 3) u = a; if (ba < 3) a = u; if (Math.abs(u - a) > .08) u = a = bu > ba ? u : a; return [u, a];
+}
+export function bolKitap(q, W, H, [u, a]) { // kitabın dörtgeninden sol ve sağ sayfa
+  const Q = q.map(([x, y]) => [x * W, y * H]), m = esle(Q, [[0, 0], [1, 0], [1, 1], [0, 1]]), n = ([x, y]) => [x / W, y / H], t = n(uygula(m, u, 0)), b = n(uygula(m, a, 1)); return [[q[0], t, b, q[3]], [t, q[1], q[2], b]];
+}
+
+// ---------- düzleştir ve süz ----------
+export function olcu(c, corners, dpi) { // çıktı boyu: gerçek en/boy oranı, A4'e yakınsa tam A4
+  const w = c.width, h = c.height, P = corners.map(([x, y]) => [x * w, y * h]), L = (a, b) => Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); let W = Math.max(L(0, 1), L(3, 2)), H = Math.max(L(0, 3), L(1, 2)); if (dpi || tammi(corners)) return [W, H];
+  let r = enBoy(corners, w, h); if (!(r > 0) || Math.abs(Math.log(r / (W / H))) > .5) r = W / H; for (const [t, s] of [[Math.SQRT2, .07], [1.2941, .02], [1.5858, .03]]) { const k = r > 1 ? t : 1 / t; if (Math.abs(r / k - 1) < s) { r = k; break; } } if (W / H > r) H = W / r; else W = H * r; return [W, H];
+}
+export function process(canvas, { corners, filter = 'doc', rot = 0, dpi, egri, duz = true, par = 0, kon = 0, leke, uzun = 2800, yuvarlak, cilt = 0 }) {
+  if (dpi && filter === 'photo' && tammi(corners) && !par && !kon && !leke?.length) return don(canvas, rot); // tarayıcıdan gelen sayfa: her noktası korunur
+  const w = canvas.width, h = canvas.height, P = corners.map(([x, y]) => [x * w, y * h]); let [W, H] = olcu(canvas, corners, dpi); const f = Math.min(1, (dpi && uzun === 2800 ? 1e5 : uzun) / Math.max(W, H)); W = Math.max(8, Math.round(W * f)); H = Math.max(8, Math.round(H * f));
+  const s = veri(canvas), o = tuval(W, H), oc = cx2(o), im = oc.createImageData(W, H), d = im.data, mt = esle(P, [[0, 0], [W, 0], [W, H], [0, H]]), [a, b, c, e, g, k, m, n] = mt, E = duz && egri ? egrilik(egri, P, mt, W, H, Math.max(w, h)) : null;
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
-    const z = m * x + n * y + 1, u = Math.min(w - 1.001, Math.max(0, (a * x + b * y + c) / z)), v = Math.min(h - 1.001, Math.max(0, (e * x + g * y + k) / z));
-    const U = u | 0, V = v | 0, fu = u - U, fv = v - V, q = (V * w + U) * 4, q2 = q + w * 4;
+    const z = m * x + n * y + 1; let u = (a * x + b * y + c) / z, v = (e * x + g * y + k) / z; if (E) { const p = x / W, q = y / H; u += E.ux[x] * (1 - q) + E.ax[x] * q + E.lx[y] * (1 - p) + E.rx[y] * p; v += E.uy[x] * (1 - q) + E.ay[x] * q + E.ly[y] * (1 - p) + E.ry[y] * p; }
+    u = u < 0 ? 0 : u > w - 1.001 ? w - 1.001 : u; v = v < 0 ? 0 : v > h - 1.001 ? h - 1.001 : v; const U = u | 0, V = v | 0, fu = u - U, fv = v - V, q = (V * w + U) * 4, q2 = q + w * 4;
     for (let t = 0; t < 3; t++) d[i + t] = (s[q + t] * (1 - fu) + s[q + 4 + t] * fu) * (1 - fv) + (s[q2 + t] * (1 - fu) + s[q2 + 4 + t] * fu) * fv;
     d[i + 3] = 255;
   }
-  if (filter !== 'photo') enhance(d, W, H, filter);
-  oc.putImageData(im, 0, 0);
-  if (!rot) return o;
-  const z = document.createElement('canvas'); z.width = rot % 180 ? H : W; z.height = rot % 180 ? W : H;
-  const zx = z.getContext('2d'); zx.translate(z.width / 2, z.height / 2); zx.rotate(rot * Math.PI / 180); zx.drawImage(o, -W / 2, -H / 2); return z;
+  if (cilt && filter !== 'photo') ciltGolge(d, W, H, cilt === 1); if (filter !== 'photo') suz(d, W, H, filter, !dpi); if (!dpi && !tammi(corners) && ['doc', 'gri', 'soluk', 'bw'].includes(filter)) kenarAk(d, W, H, cilt); if (par || kon) ayar(d, par, kon); if (leke?.length) sil(d, W, H, leke, mt, w, h);
+  if (yuvarlak) { const r = yuvarlak * Math.min(W, H); for (const [X, Y, sx, sy] of [[0, 0, r, r], [W, 0, W - r, r], [0, H, r, H - r], [W, H, W - r, H - r]]) for (let y = Math.floor(Math.min(Y, sy)); y < Math.max(Y, sy); y++) for (let x = Math.floor(Math.min(X, sx)); x < Math.max(X, sx); x++) { const t = Math.hypot(x + .5 - sx, y + .5 - sy) - r; if (t > -.5 && x >= 0 && y >= 0 && x < W && y < H) { const q = Math.min(1, t + .5), i = (y * W + x) * 4; for (let c = 0; c < 3; c++) d[i + c] += (255 - d[i + c]) * q; } } }
+  oc.putImageData(im, 0, 0); return don(o, rot);
 }
-function enhance(d, W, H, filter) { // gölgeyi zemine bölerek siler: zemin = karo içindeki parlak değer
-  const S = Math.max(16, Math.round(Math.max(W, H) / 40)), gw = Math.ceil(W / S) + 1, gh = Math.ceil(H / S) + 1; let bg = new Float32Array(gw * gh);
-  const lum = i => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
-  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
-    const v = []; for (let y = Math.max(0, (gy - 1) * S); y < Math.min(H, (gy + 1) * S); y += 4) for (let x = Math.max(0, (gx - 1) * S); x < Math.min(W, (gx + 1) * S); x += 4) v.push(lum((y * W + x) * 4));
-    v.sort((a, b) => a - b); bg[gy * gw + gx] = Math.max(50, v[(v.length * 0.85) | 0] || 255);
-  }
-  const mx = new Float32Array(bg.length), sm = new Float32Array(bg.length); // koyu resim alanlarını zemin sanma, sonra yumuşat
-  const nb = (A, gx, gy, fn) => { for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const X = gx + x, Y = gy + y; if (X >= 0 && Y >= 0 && X < gw && Y < gh) fn(A[Y * gw + X]); } };
-  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let m = 0; nb(bg, x, y, v => { m = Math.max(m, v); }); mx[y * gw + x] = m; }
-  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let t = 0, n = 0; nb(mx, x, y, v => { t += v; n++; }); sm[y * gw + x] = t / n; }
-  for (let y = 0, i = 0; y < H; y++) { const fy = y / S, Y = fy | 0, ty = fy - Y;
-    for (let x = 0; x < W; x++, i += 4) { const fx = x / S, X = fx | 0, tx = fx - X, p = Y * gw + X;
-      const b = (sm[p] * (1 - tx) + sm[p + 1] * tx) * (1 - ty) + (sm[p + gw] * (1 - tx) + sm[p + gw + 1] * tx) * ty;
-      const curve = v => { v = v / b; v = (v - 0.25) / 0.68; return v <= 0 ? 0 : v >= 1 ? 255 : v * 255; };
-      if (filter === 'doc') { d[i] = curve(d[i]); d[i + 1] = curve(d[i + 1]); d[i + 2] = curve(d[i + 2]); }
-      else { const v = lum(i) / b, t = Math.max(0, Math.min(1, (v - 0.55) / 0.25)); d[i] = d[i + 1] = d[i + 2] = t * 255; }
-    } }
+export function don(o, rot) { rot = (rot % 360 + 360) % 360; if (!rot) return o; const s = rot % 180, z = tuval(s ? o.height : o.width, s ? o.width : o.height), x = z.getContext('2d'); x.translate(z.width / 2, z.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(o, -o.width / 2, -o.height / 2); return z; }
+function egrilik(egri, P, m, W, H, M) { // dört kenarın eğrisi içeriye doğru yayılır
+  const yap = (i, N, nokta) => { const X = new Float32Array(N), Y = new Float32Array(N), c = egri[i]; if (!c) return [X, Y]; const A = P[i], B = P[(i + 1) % 4], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), nx = dy / L, ny = -dx / L; for (let k = 0; k < N; k++) { const [x, y] = nokta(k), t = Math.max(0, Math.min(1, ((x - A[0]) * dx + (y - A[1]) * dy) / (L * L))), v = t * (1 - t) * (c[0] + c[1] * (2 * t - 1) + c[2] * (2 * t - 1) ** 2) * M; X[k] = nx * v; Y[k] = ny * v; } return [X, Y]; };
+  const [ux, uy] = yap(0, W, k => uygula(m, k, 0)), [rx, ry] = yap(1, H, k => uygula(m, W, k)), [ax, ay] = yap(2, W, k => uygula(m, k, H)), [lx, ly] = yap(3, H, k => uygula(m, 0, k)); return { ux, uy, rx, ry, ax, ay, lx, ly };
 }
+const sik = (v, a, b) => v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a);
+function suz(d, W, H, filter, keskin) { // gölge ve lamba rengi, kâğıdın kendi parlaklığına bölünerek silinir
+  const S = Math.max(16, Math.round(Math.max(W, H) / (filter === 'tahta' ? 24 : 40))), gw = Math.ceil(W / S) + 1, gh = Math.ceil(H / S) + 1, N = gw * gh; let bg = new Float32Array(N); const lum = i => d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, hist = new Uint32Array(256), kr = new Float32Array(N), kb = new Float32Array(N);
+  const adim = Math.max(3, S / 16 | 0); for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { hist.fill(0); let n = 0; for (let y = Math.max(0, (gy - 1) * S); y < Math.min(H, (gy + 1) * S); y += adim) for (let x = Math.max(0, (gx - 1) * S); x < Math.min(W, (gx + 1) * S); x += adim) { hist[lum((y * W + x) * 4) | 0]++; n++; } let c = 0, v = 255; while (v > 0 && (c += hist[v]) < n * .15) v--; bg[gy * gw + gx] = n ? Math.max(20, v) : 0; let a = 0, b = 0, e = 0; for (let y = Math.max(0, (gy - 1) * S); y < Math.min(H, (gy + 1) * S); y += adim * 2) for (let x = Math.max(0, (gx - 1) * S); x < Math.min(W, (gx + 1) * S); x += adim * 2) { const i = (y * W + x) * 4, l = lum(i); if (l >= v - 2) { a += d[i] / (l + 1); b += d[i + 2] / (l + 1); e++; } } kr[gy * gw + gx] = e ? a / e : 1; kb[gy * gw + gx] = e ? b / e : 1; }
+  const srt = [...bg].filter(Boolean).sort((a, b) => a - b), beyaz = srt[srt.length * .8 | 0] || 200; // büyük koyu ya da renkli yerleri (başlık, resim) gölge sanıp ağartmamak için o karolar komşularından doldurulur
+  const orta = A => { const l = [...A].filter((v, i) => bg[i] > beyaz * .6).sort((a, b) => a - b); return l[l.length >> 1] || 1; }, pr = Math.max(.86, Math.min(1.16, orta(kr))), pb = Math.max(.8, Math.min(1.16, orta(kb))), iyi = Uint8Array.from(bg, (v, i) => v > beyaz * .36 && Math.abs(kr[i] - pr) < .1 && Math.abs(kb[i] - pb) < .14 ? 1 : 0); if (iyi.reduce((a, b) => a + b, 0) < N * .04) iyi.forEach((v, i) => { iyi[i] = bg[i] > beyaz * .36 ? 1 : 0; }); for (let t = 0; t < 90 && iyi.includes(0); t++) { const e = iyi.slice(), z = bg.slice(); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const i = y * gw + x; if (e[i]) continue; let s = 0, n = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < gw && Y < gh && e[Y * gw + X]) { s += z[Y * gw + X]; n++; } } if (n) { bg[i] = s / n; iyi[i] = 1; } } }
+  const kom = (A, fn) => { const o = new Float32Array(N); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let m = 0, t = 0, n = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < gw && Y < gh) { const v = A[Y * gw + X]; if (v > m) m = v; t += v; n++; } } o[y * gw + x] = fn ? m : t / n; } return o; }; bg = kom(kom(bg, 1), 0);
+  let tr = 0, tg = 0, tb = 0; { const R = [], G = [], B = []; for (let i = 0, a = Math.max(1, (W * H / 6000) | 0) * 4; i < d.length; i += a) { const p = i / 4, x = p % W, y = p / W | 0, l = lum(i), k = bg[Math.min(gh - 1, Math.round(y / S)) * gw + Math.min(gw - 1, Math.round(x / S))]; if (l > k * .9 && l > 40) { R.push(d[i] / l); G.push(d[i + 1] / l); B.push(d[i + 2] / l); } } const o = A => { A.sort((a, b) => a - b); return A.length ? A[A.length >> 1] : 1; }, s = v => Math.max(.88, Math.min(1.12, v)); tr = s(o(R)); tg = s(o(G)); tb = s(o(B)); } // lambanın rengi; belirgin renkli kâğıt rengini korur
+  let Y = null; if (keskin) { Y = new Uint8ClampedArray(W * H); for (let i = 0, p = 0; i < d.length; i += 4, p++) Y[p] = lum(i); }
+  const K = { doc: [.24, .93], gri: [.22, .93], soluk: [.5, .95], bw: [.6, .84], tahta: [.34, .87] }[filter] || [.24, .93], doy = filter === 'tahta' ? 1.55 : filter === 'soluk' ? 1.25 : 1.05, gri = filter === 'gri' || filter === 'bw', us = filter === 'soluk' ? 1.35 : 1, renkli = filter === 'doc' ? .8 : .55; // renkli başlık ve resmin tonu kaymasın diye koyulaştırma nötr yazıda güçlü, renklide hafif
+  for (let y = 0, i = 0, p = 0; y < H; y++) { const fy = y / S, gy = fy | 0, ty = fy - gy; for (let x = 0; x < W; x++, i += 4, p++) { const fx = x / S, gx = fx | 0, tx = fx - gx, q = gy * gw + gx, b = (bg[q] * (1 - tx) + bg[q + 1] * tx) * (1 - ty) + (bg[q + gw] * (1 - tx) + bg[q + gw + 1] * tx) * ty;
+    let ek = 0; if (Y && x && y && x < W - 1 && y < H - 1) ek = (Y[p] * 4 - Y[p - 1] - Y[p + 1] - Y[p - W] - Y[p + W]) * .28; // hafif keskinleştirme
+    let r = (d[i] / tr + ek) / b, g = (d[i + 1] / tg + ek) / b, l = (d[i + 2] / tb + ek) / b; const m = r * .3 + g * .59 + l * .11; if (gri) { d[i] = d[i + 1] = d[i + 2] = sik(m, K[0], K[1]) * 255; continue; }
+    const ch = Math.max(r, g, l) - Math.min(r, g, l), z = sik(ch, .1, .3), dy = doy * (.5 + .5 * sik(ch, .02, .12)), k0 = K[0] * (1 - z * renkli); r = m + (r - m) * dy; g = m + (g - m) * dy; l = m + (l - m) * dy; r = sik(r, k0, K[1]); g = sik(g, k0, K[1]); l = sik(l, k0, K[1]); if (us !== 1) { r = r ** us; g = g ** us; l = l ** us; } d[i] = r * 255; d[i + 1] = g * 255; d[i + 2] = l * 255; } }
+}
+function kenarAk(d, W, H, cilt) { // kâğıdın dışından sızan ince koyu çizgi: kenara değip hemen biten koyuluk beyazlatılır, derine giden (resim, renkli başlık) kalır
+  const yap = (N, m, yer) => { for (let i = 0; i < N; i++) { let son = -1, k = 0, bitti = false; for (; k < m + 3; k++) { const p = yer(i, k); if (d[p] < 238 || d[p + 1] < 238 || d[p + 2] < 232) son = k; else if (k - son > 2) { bitti = true; break; } } if (bitti && son >= 0) for (let j = 0; j <= son + 1; j++) { const p = yer(i, j); d[p] = d[p + 1] = d[p + 2] = 255; } } };
+  const m = Math.max(3, Math.round(Math.min(W, H) * .009)), c = Math.round(W * .03); yap(W, m, (i, k) => (k * W + i) * 4); yap(W, m, (i, k) => ((H - 1 - k) * W + i) * 4); yap(H, cilt === 3 ? c : m, (i, k) => (i * W + k) * 4); yap(H, cilt === 1 ? c : m, (i, k) => (i * W + W - 1 - k) * 4);
+}
+function ciltGolge(d, W, H, sag) { // kitabın ortasına inen gölge: sütun sütun kâğıdın parlaklığı ölçülüp eşitlenir
+  const B = 6, G = Math.round(W * .24), hist = new Uint32Array(256), P = []; for (let b = 0; b < B; b++) { const y0 = Math.floor(H * b / B), y1 = Math.floor(H * (b + 1) / B), s = new Float32Array(G + 1); for (let k = 0; k <= G; k++) { const x = sag ? W - 1 - k : k; hist.fill(0); let n = 0; for (let y = y0; y < y1; y += 2) { const i = (y * W + x) * 4; hist[(d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) | 0]++; n++; } let c = 0, v = 255; while (v > 0 && (c += hist[v]) < n * .22) v--; s[k] = v; }
+    const ref = [...s.slice(G * .55 | 0)].sort((a, b) => a - b)[G * .3 | 0] || 0, g = new Float32Array(G + 1).fill(1), Y = Math.max(1, W / 400 | 0); if (ref > 60) { let e = ref; for (let k = G; k >= 0; k--) { let t = 0, n = 0; for (let j = Math.max(0, k - Y); j <= Math.min(G, k + Y); j++) { t += s[j]; n++; } e = Math.min(e, Math.max(ref * .1, t / n)); g[k] = 1 + (ref / e - 1) * Math.min(1, (G - k) / (G * .15)); } } P.push(g); }
+  for (let y = 0; y < H; y++) { const f = Math.max(0, Math.min(B - 1, y / H * B - .5)), a = f | 0, t = f - a, A = P[a], C = P[Math.min(B - 1, a + 1)]; for (let k = 0; k <= G; k++) { const g = A[k] * (1 - t) + C[k] * t; if (g < 1.004) continue; const i = (y * W + (sag ? W - 1 - k : k)) * 4; d[i] = Math.min(255, d[i] * g); d[i + 1] = Math.min(255, d[i + 1] * g); d[i + 2] = Math.min(255, d[i + 2] * g); } }
+}
+export const netlik = (d, W, H, q) => { let a = 1e9, b = 1e9, c = 0, e = 0; for (const [x, y] of q) { a = Math.min(a, x * W); b = Math.min(b, y * H); c = Math.max(c, x * W); e = Math.max(e, y * H); } a = Math.max(1, a + (c - a) * .15 | 0); b = Math.max(1, b + (e - b) * .15 | 0); c = Math.min(W - 1, c - (c - a) * .15 | 0); e = Math.min(H - 1, e - (e - b) * .15 | 0); let s = 0, n = 0; for (let y = b; y < e; y += 2) for (let x = a; x < c; x += 2) { const i = (y * W + x) * 4 + 1, v = d[i] * 4 - d[i - 4] - d[i + 4] - d[i - W * 4] - d[i + W * 4]; s += v * v; n++; } return n ? s / n : 0; }; // sayfanın ortasındaki yazının keskinliği
+function ayar(d, par, kon) { const T = new Uint8ClampedArray(256), k = kon >= 0 ? 1 + kon / 50 * 1.4 : 1 + kon / 50 * .7; for (let v = 0; v < 256; v++) T[v] = ((v / 255 - .5) * k + .5 + par / 50 * .4) * 255; for (let i = 0; i < d.length; i += 4) { d[i] = T[d[i]]; d[i + 1] = T[d[i + 1]]; d[i + 2] = T[d[i + 2]]; } }
+function sil(d, W, H, leke, m, w, h) { // fırçayla geçilen yer çevresindeki zeminle doldurulur ya da seçilen renge boyanır. Noktalar fotoğrafa göre 0..1
+  const kose = [[0, 0], [W, 0], [W, H], [0, H]], ters = esle(kose, kose.map(([x, y]) => uygula(m, x, y)));
+  for (const { p, r, renk } of leke) { const N = p.map(([x, y]) => uygula(ters, x * w, y * h)), R = Math.max(2, r * W), x0 = Math.max(0, Math.floor(Math.min(...N.map(a => a[0])) - R - 14)), y0 = Math.max(0, Math.floor(Math.min(...N.map(a => a[1])) - R - 14)), x1 = Math.min(W, Math.ceil(Math.max(...N.map(a => a[0])) + R + 14)), y1 = Math.min(H, Math.ceil(Math.max(...N.map(a => a[1])) + R + 14)), bw = x1 - x0, bh = y1 - y0; if (bw < 2 || bh < 2) continue;
+    const M = new Uint8Array(bw * bh); N.forEach((a, k) => { const b = N[k + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1; for (let y = Math.max(y0, Math.floor(Math.min(a[1], b[1]) - R)); y < Math.min(y1, Math.max(a[1], b[1]) + R + 1); y++) for (let x = Math.max(x0, Math.floor(Math.min(a[0], b[0]) - R)); x < Math.min(x1, Math.max(a[0], b[0]) + R + 1); x++) { const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)); if (Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) <= R) M[(y - y0) * bw + x - x0] = 1; } });
+    if (renk) { const c = [1, 3, 5].map(i => parseInt(renk.slice(i, i + 2), 16)); for (let k = 0; k < M.length; k++) if (M[k]) { const i = ((y0 + (k / bw | 0)) * W + x0 + k % bw) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } continue; }
+    doldur(d, W, x0, y0, bw, bh, M); }
+}
+function doldur(d, W, x0, y0, w, h, M) { // çek-it: boşluk, çevresinin küçültülmüş hâllerinden doldurulur. Yazı izini taşımasın diye çevrede yalnız zemine yakın noktalar sayılır
+  const L = [], hist = new Uint32Array(256), yer = k => ((y0 + (k / w | 0)) * W + x0 + k % w) * 4, isik = i => d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; let kat = { w, h, c: new Float32Array(w * h * 3), a: new Float32Array(w * h) }, n = 0, q = 0, orta = 255; for (let k = 0; k < M.length; k++) if (!M[k]) { hist[isik(yer(k)) | 0]++; n++; } if (!n) return; while (orta > 0 && (q += hist[orta]) < n * .5) orta--;
+  for (let k = 0; k < M.length; k++) if (!M[k]) { const i = yer(k), g = Math.abs(isik(i) - orta) < 26 ? 1 : .002; kat.a[k] = g; for (let c = 0; c < 3; c++) kat.c[k * 3 + c] = d[i + c] * g; } L.push(kat);
+  while (Math.max(kat.w, kat.h) > 2) { const u = kat, W2 = Math.max(1, u.w + 1 >> 1), H2 = Math.max(1, u.h + 1 >> 1); kat = { w: W2, h: H2, c: new Float32Array(W2 * H2 * 3), a: new Float32Array(W2 * H2) }; for (let y = 0; y < u.h; y++) for (let x = 0; x < u.w; x++) { const i = y * u.w + x, j = (y >> 1) * W2 + (x >> 1); kat.a[j] += u.a[i]; for (let c = 0; c < 3; c++) kat.c[j * 3 + c] += u.c[i * 3 + c]; } for (let j = 0; j < W2 * H2; j++) if (kat.a[j] > 1) { for (let c = 0; c < 3; c++) kat.c[j * 3 + c] /= kat.a[j]; kat.a[j] = 1; } L.push(kat); }
+  const son = L.at(-1); for (let j = 0; j < son.w * son.h; j++) if (son.a[j]) { for (let c = 0; c < 3; c++) son.c[j * 3 + c] /= son.a[j]; son.a[j] = 1; }
+  for (let t = L.length - 2; t >= 0; t--) { const u = L[t], v = L[t + 1]; for (let y = 0; y < u.h; y++) for (let x = 0; x < u.w; x++) { const i = y * u.w + x, a = Math.min(1, u.a[i]); if (a >= 1) continue; const fx = Math.max(0, Math.min(v.w - 1, x / 2 - .25)), fy = Math.max(0, Math.min(v.h - 1, y / 2 - .25)), X = fx | 0, Y = fy | 0, X2 = Math.min(v.w - 1, X + 1), Y2 = Math.min(v.h - 1, Y + 1), tx = fx - X, ty = fy - Y; for (let c = 0; c < 3; c++) { const z = (v.c[(Y * v.w + X) * 3 + c] * (1 - tx) + v.c[(Y * v.w + X2) * 3 + c] * tx) * (1 - ty) + (v.c[(Y2 * v.w + X) * 3 + c] * (1 - tx) + v.c[(Y2 * v.w + X2) * 3 + c] * tx) * ty; u.c[i * 3 + c] += z * (1 - a); } u.a[i] = 1; } }
+  for (let k = 0; k < M.length; k++) if (M[k]) { const i = yer(k); d[i] = kat0(L, k, 0); d[i + 1] = kat0(L, k, 1); d[i + 2] = kat0(L, k, 2); }
+}
+const kat0 = (L, k, c) => L[0].c[k * 3 + c];
+
+// ---------- kimlik kartı: iki yüz tek A4'te, gerçek boyunda ----------
+export function kimlikSayfa(yuzler, dpi = 300) { const mm = dpi / 25.4, W = Math.round(210 * mm), H = Math.round(297 * mm), o = tuval(W, H), x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; let y = 40 * mm; for (const c of yuzler) { const g = (c.width >= c.height ? 85.6 : 54) * mm, b = g * c.height / c.width; x.drawImage(c, (W - g) / 2, y, g, b); y += b + 18 * mm; } return o; }
