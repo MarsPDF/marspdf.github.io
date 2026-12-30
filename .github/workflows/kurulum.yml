@@ -21,19 +21,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Program değişmediyse önceki kurulum dosyasını kullan
+        id: eldeki
+        uses: actions/cache@v4
+        with:
+          path: dist/MarsPDF-Kurulum.exe
+          key: kurulum-${{ hashFiles('web/**', 'electron/**', 'scripts/**', 'package.json', 'package-lock.json', 'LICENSE', 'README.md') }}
       - uses: actions/setup-node@v6
+        if: steps.eldeki.outputs.cache-hit != 'true'
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run vendor
+      - run: npm ci --ignore-scripts && npm run vendor
+        if: steps.eldeki.outputs.cache-hit != 'true'
       - name: Windows için Electron'u ve NSIS'i al
+        if: steps.eldeki.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q nsis
           S=$(node -p "require('./package-lock.json').packages['node_modules/electron'].version") && Z=electron-v$S-win32-x64.zip && A=https://github.com/electron/electron/releases/download/v$S
           curl -fsSLO "$A/$Z" && curl -fsSL "$A/SHASUMS256.txt" | tr -d '*' | grep " $Z\$" | sha256sum -c && unzip -q "$Z" -d /tmp/electron-win
-      - run: npm run paket -- /tmp/electron-win dist/MarsPDF
-      - run: npm run kurulum -- dist/MarsPDF dist/MarsPDF-Kurulum.exe
+      - run: npm run paket -- /tmp/electron-win dist/MarsPDF && npm run kurulum -- dist/MarsPDF dist/MarsPDF-Kurulum.exe
+        if: steps.eldeki.outputs.cache-hit != 'true'
       - uses: actions/upload-artifact@v4
         with:
           name: kurulum
@@ -55,6 +63,9 @@ jobs:
           name: kurulum
           path: indirilen
       - run: node test/windows.mjs indirilen/MarsPDF-Kurulum.exe resimler
+      - run: node test/resimyaz.mjs $(ls resimler/*.png)
+        if: always()
+        shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
         with:
