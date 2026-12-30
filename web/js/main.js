@@ -95,21 +95,30 @@ async function saveAs() {
   catch (e) { fail(e, 'Kaydedilemedi: '); return false; } finally { b.done(); }
 }
 async function toCloud() {
-  const d = cur; if (!d) return false; if (!await signedIn()) return false; if (tel) { if (d.dirty && !await telKaydet(d)) return false; return gonder(L.bul(d.bid)); } const b = busy("Drive'a gönderiliyor…");
+  const d = cur; if (!d) return false; if (tel) { if (d.dirty && !await telKaydet(d)) return false; return gonder(L.bul(d.bid)); } if (!await signedIn()) return false; const b = busy("Drive'a gönderiliyor…");
   try { const f = await cloud.create(pdfName(d.name), d.readOnly ? d.sources[0].bytes : await output(), { from: native ? 'pc' : 'telefon' }); d.cloud = { id: f.id, md5: f.md5Checksum }; d.path = null; d.name = f.name; d.dirty = false; d.saved = d.sid; forget(d); markSeen(f); tabs(); refresh(); toast("Drive'a gönderildi. Artık diğer cihazlarında da görünür."); return true; }
   catch (e) { fail(e, 'Gönderilemedi: '); return false; } finally { b.done(); }
 }
 function fail(e, pre = '') { console.error(e); if (e.auth) { files = null; if (!cur) home(); toast('Google oturumunun süresi doldu.', { error: true, action: 'Yenile', onaction: signIn }); } else toast(pre + e.message, { error: true }); }
 
 // ---------- Google ----------
-async function signedIn() { if (cloud.signedIn) return true; if (!cloud.configured) { toast('Google bağlantısı bu kurulumda henüz tanımlanmadı.', { error: true }); return false; } return signIn(); }
-async function signIn() { const b = native ? busy('Tarayıcıda Google ile giriş yap…') : null; try { await cloud.signIn(); err = null; b?.done(); await flush(); await refresh(); if (!cur) home(); return true; } catch (e) { toast(e.message, { error: true }); return false; } finally { b?.done(); } }
+async function signedIn() { if (await cloud.hazirla()) return true; if (!cloud.configured) { toast('Google bağlantısı bu kurulumda henüz tanımlanmadı.', { error: true }); return false; } return signIn(); }
+async function signIn() { // telefonda sayfa Google'a gider, dönünce telBasla sürdürür
+  if (tel) { if (!navigator.onLine) { toast('İnternet bağlantısı yok.', { error: true }); return false; } await backup(); localStorage.gyer = JSON.stringify([cur?.bid ?? null, T.ekran()]); gidiyor = true; }
+  const b = busy(native ? 'Tarayıcıda Google ile giriş yap…' : 'Google açılıyor…'); try { await cloud.signIn(); err = null; b.done(); await refresh(); if (!cur) home(); return true; } catch (e) { toast(e.message, { error: true }); return false; } finally { gidiyor = false; b.done(); }
+}
 const skey = () => { try { return JSON.parse(localStorage.seen || 'null'); } catch { return null; } };
 function markSeen(f) { seen ||= {}; seen[f.id] = f.md5Checksum; localStorage.seen = JSON.stringify(seen); }
-let busyRefresh = false;
+let busyRefresh = false, gidiyor = false;
+async function giristen(dondu) { // giriş hangi ekrandan başladıysa oraya dönülür
+  let y; try { y = JSON.parse(localStorage.gyer || 'null'); } catch {} delete localStorage.gyer; if (!y) return; const b = y[0] != null && L.bul(y[0]); if (b) await belgeAc(b); else if (y[1] !== 'ana') T.git(y[1]);
+  if (cloud.hata) return toast(cloud.hata, { error: true, ms: 9000 }); if (!dondu) return; toast('Google hesabına girildi.'); const l = L.B.belge.filter(b => b.tur === 'tarama' && !b.bulut && !b.gonder); if (!l.length || localStorage.gilk) return; localStorage.gilk = '1';
+  if (await ask({ title: 'Önceki taramalar da gönderilsin mi?', text: `Bu telefonda ${l.length} tarama var. Gönderirsen bilgisayarında da görünür. Bundan sonra taradıkların kendiliğinden gider.`, ok: 'Gönder', cancel: 'Yalnızca yenileri' })) for (const b of l) await L.degis(b.id, { gonder: 1 });
+}
 async function refresh() {
-  if (!cloud.signedIn || busyRefresh) return; busyRefresh = true;
+  if (!cloud.known || busyRefresh) return; busyRefresh = true;
   try {
+    if (!await cloud.hazirla()) return;
     const n = await cloud.list(), old = files, first = !seen; if (first) { seen = {}; n.forEach(markSeen); if (!n.length) localStorage.seen = '{}'; }
     const fresh = old && !first ? n.filter(f => !old.some(o => o.id === f.id) && !(f.id in seen)) : [];
     files = n; err = null;
@@ -117,8 +126,8 @@ async function refresh() {
   } catch (e) { err = e; if (e.auth) files = files || null; } finally { busyRefresh = false; if (!cur && !scanning) home(); }
 }
 async function flush() { // telefonda gönderilmeyi bekleyen belgeler; çevrimdışıyken birikir, bağlantı gelince gider
-  if (!tel || !cloud.signedIn || flush.on) return; flush.on = true;
-  try { for (const b of L.B.belge.filter(b => b.gonder)) { const y = await L.icerik(b.id); let f = b.bulut ? await cloud.update(b.bulut.id, y, b.bulut.md5) : await cloud.create(pdfName(b.ad), y, { from: 'telefon' }); if (f.conflict) { f = await cloud.create(b.ad + ' (kopya).pdf', y, { from: 'telefon' }); toast('Belge başka bir cihazda değişmiş. Seninki ayrı kopya olarak kaydedildi.', { ms: 9000 }); } markSeen(f); await L.degis(b.id, { gonder: 0, bulut: { id: f.id, md5: f.md5Checksum }, ad: f.name }); toast(`Gönderildi: ${f.name}`); } }
+  const l = L.B.belge.filter(b => b.gonder); if (!tel || !cloud.known || flush.on || !l.length) return; flush.on = true;
+  try { if (await cloud.hazirla()) for (const b of l) { const y = await L.icerik(b.id); let f = b.bulut ? await cloud.update(b.bulut.id, y, b.bulut.md5) : await cloud.create(pdfName(b.ad), y, { from: 'telefon' }); if (f.conflict) { f = await cloud.create(b.ad + ' (kopya).pdf', y, { from: 'telefon' }); toast('Belge başka bir cihazda değişmiş. Seninki ayrı kopya olarak kaydedildi.', { ms: 9000 }); } markSeen(f); await L.degis(b.id, { gonder: 0, bulut: { id: f.id, md5: f.md5Checksum }, ad: f.name }); toast(`Gönderildi: ${f.name}`); } }
   catch (e) { if (!e.offline) fail(e, 'Gönderilemedi: '); } finally { flush.on = false; if (!cur && !scanning) home(); }
 }
 
@@ -154,12 +163,12 @@ async function yarimYaz() { const y = await yarimTarama(); if (yarim?.resim) URL
 async function taramaBitti(r, o) { // tarama ekranı kapandı; r: kaydedilen tarama
   scanning = false; if (!r) { view(); if (cur) show(cur); return yarimYaz(); } if (r.add && cur) { view(); show(cur); const n = cur.pages.length; await insertPdf([new File([r.bytes], r.name)], n); const p = cur.pages[n]; if (p) goto(p, 0, true); return yarimYaz(); }
   const tanit = localStorage.scanOcr == null || localStorage.scanOcr === '1', v = { sayfa: r.sayfalar.length, oku: tanit ? 1 : 0, okuDeneme: 0, elden: 0 }; let b = o.bid && L.bul(o.bid); try {
-    if (b) { for (const d of docs.filter(d => d.bid === b.id)) { d.dirty = false; if (d === cur) cur = null; drop(d); } b = await L.yaz(b.id, r.bytes, { ...v, ad: r.name, gonder: b.bulut ? 1 : b.gonder }); } else b = await L.ekle(r.name, r.bytes, { ...v, tur: 'tarama', yeni: 1, gonder: cloud.configured ? 1 : 0 });
+    if (b) { for (const d of docs.filter(d => d.bid === b.id)) { d.dirty = false; if (d === cur) cur = null; drop(d); } b = await L.yaz(b.id, r.bytes, { ...v, ad: r.name, gonder: b.bulut ? 1 : b.gonder }); } else b = await L.ekle(r.name, r.bytes, { ...v, tur: 'tarama', yeni: 1, gonder: cloud.known ? 1 : 0 });
     await store.put('sayfa', { id: b.id, sayfalar: r.sayfalar }).catch(async e => { console.warn('sayfalar saklanamadı', e); await L.degis(b.id, { sayfa: 0 }); });
   } catch (e) { console.error(e); view(); toast('Tarama bu telefonda saklanamadı. Şimdi paylaş ya da kaydet, yoksa kaybolur.', { error: true, ms: 12000 }); return (await import('./posta.js')).cikti([[r.name, r.bytes, 'application/pdf']]); }
-  await store.clear('scan'); if (!cur) T.git('ana'); yarimYaz(); await belgeAc(b); toast(`Kaydedildi. ${r.sayfalar.length > 1 ? r.sayfalar.length + ' sayfa' : 'Belgelerinde'}.`.replace('Belgelerinde.', 'Belgelerinde duruyor.'), { ms: 2600 }); if (r.paylas) await paylas(b); if (b.gonder && !cloud.signedIn) toast("PC'de görünmesi için Google ile giriş yap.", { action: 'Giriş yap', onaction: signIn, ms: 12000 }); else flush().then(refresh); setTimeout(oku, 1200);
+  await store.clear('scan'); if (!cur) T.git('ana'); yarimYaz(); await belgeAc(b); toast(`Kaydedildi. ${r.sayfalar.length > 1 ? r.sayfalar.length + ' sayfa' : 'Belgelerinde'}.`.replace('Belgelerinde.', 'Belgelerinde duruyor.'), { ms: 2600 }); if (r.paylas) await paylas(b); flush().then(refresh); setTimeout(oku, 1200);
 }
-async function gonder(b) { if (!b || !await signedIn()) return false; await L.degis(b.id, { gonder: 1 }); await flush(); await refresh(); const d = docs.find(d => d.bid === b.id); if (d) d.cloud = b.bulut || null; tabs(); return !b.gonder; }
+async function gonder(b) { if (!b) return false; await L.degis(b.id, { gonder: 1 }); if (!await signedIn()) return false; await flush(); await refresh(); const d = docs.find(d => d.bid === b.id); if (d) d.cloud = b.bulut || null; tabs(); return !b.gonder; }
 async function uzakAc(f) { const b = busy('İndiriliyor…'); let y; try { y = await cloud.download(f.id); } catch (e) { return fail(e); } finally { b.done(); } markSeen(f); await belgeAc(await L.ekle(f.name, y, { yeni: 1, bulut: { id: f.id, md5: f.md5Checksum } })); }
 async function oku() { // kaydedilen taramaların yazısı arka planda tanınır; açık ve değiştirilmiş belgeye dokunulmaz, sonra yeniden denenir
   if (okunan || scanning || document.hidden) return; const b = L.B.belge.find(b => b.oku && (b.okuDeneme || 0) < 2 && !docs.some(d => d.bid === b.id && (d.dirty || d.undo.length))); if (!b) return; okunan = b.id; tabs(); if (!cur) home(); let d = null, quit = false;
@@ -214,10 +223,10 @@ function home() {
   $('#home').replaceChildren(h('div.hwrap', {},
     h('div.actions', {}, big('folder-open', 'PDF aç', 'Bilgisayarından seç ya da buraya sürükle', openDialog, '.primary'), big('images', 'Resimden PDF', 'Fotoğrafları düzeltip birleştir', () => scan()), native && big('smartphone', cloud.configured ? 'Telefonu bağla' : 'Telefonda aç', 'QR kodu telefonunla okut', phone)),
     h('section.tasks', {}, h('div.shead', {}, h('h2', {}, 'Ne yapmak istiyorsun?'), h('span.grow'), h('button.seek', { type: 'button', onclick: palette }, icon('search', 16), h('span', {}, 'Tüm işlemlerde ara'), native && h('kbd', {}, 'F1'))), h('div.tgrid', {}, [['text-cursor-input', 'Yazıyı değiştir', () => withDoc('edit')], ['signature', 'İmzala', () => withDoc('sign')], ['combine', 'Birleştir', () => CMD.merge.fn()], ['file-type', "Word'e çevir", () => withDoc('word')], ['shrink', 'Dosyayı küçült', () => withDoc('compress')], ['lock', 'Parola koy', () => withDoc('lock')], ['scan-text', 'Yazıyı tanı', () => withDoc('ocr')], native ? ['file-check', 'Dosyadan PDF', fromFiles] : ['eye-off', 'Bilgi karart', () => withDoc('redact')]].map(([ic, l, fn]) => h('button', { type: 'button', onclick: fn }, icon(ic, 20), h('span', {}, l))))),
-    h('section', {}, h('div.shead', {}, h('h1', {}, 'Drive belgelerim'), h('span.grow'), files && h('input', { id: 'hq', type: 'search', placeholder: 'Belge ara', 'aria-label': 'Belge ara', value: filter, oninput: e => { filter = e.target.value; home(); } }),
+    h('section', {}, h('div.shead', {}, h('h1', {}, 'Drive belgelerim'), cloud.signedIn && cloud.hesap && h('span.hesap', { title: 'Telefonunda da bu Google hesabı açık olmalı' }, cloud.hesap), h('span.grow'), files && h('input', { id: 'hq', type: 'search', placeholder: 'Belge ara', 'aria-label': 'Belge ara', value: filter, oninput: e => { filter = e.target.value; home(); } }),
         cloud.signedIn && iconBtn('refresh-cw', 'Yenile', refresh), cloud.signedIn && iconBtn('log-out', 'Google hesabından çık', cikis)),
       err && !err.auth ? h('p.warn', {}, err.message) : '',
-      !cloud.signedIn ? h('div.empty', {}, icon('cloud', 40), h('p', {}, !cloud.configured ? 'Google bağlantısı henüz kurulmadı. PDF açma, düzenleme ve tarama yine de çalışır.' : cloud.known ? 'Google oturumunun süresi doldu.' : 'Telefonda ve bilgisayarda aynı Google hesabıyla giriş yap. Taradığın belgeler burada kendiliğinden görünür ve yalnızca kendi Drive\'ında durur.'), cloud.configured && h('button.btn.primary', { type: 'button', onclick: signIn }, cloud.known ? 'Oturumu yenile' : 'Google ile giriş yap'))
+      !cloud.signedIn ? h('div.empty', {}, icon('cloud', 40), h('p', {}, !cloud.configured ? 'Google bağlantısı henüz kurulmadı. PDF açma, düzenleme ve tarama yine de çalışır.' : cloud.known ? 'Google oturumunun süresi doldu.' : 'Telefonda ve bilgisayarda aynı Google hesabıyla giriş yap. Taradığın belgeler burada kendiliğinden görünür ve yalnızca kendi Drive\'ında durur.'), cloud.configured && h('button.btn.gbtn', { type: 'button', onclick: signIn }, h('img', { src: 'google.svg', alt: '' }), cloud.known ? 'Oturumu yenile' : 'Google ile giriş yap'))
         : !files ? h('p.muted', {}, 'Yükleniyor…') : !list.length ? h('div.empty', {}, icon('file-text', 40), h('p', {}, filter ? 'Eşleşen belge yok.' : 'Henüz belge yok. Telefonundan bir belge tara, birkaç saniye içinde burada görünür.'))
         : h('ul.files', {}, list.map(row))),
     native && recents.length ? h('section', {}, h('div.shead', {}, h('h2', {}, 'Bu bilgisayarda son açılanlar')), h('ul.files', {}, recents.map(r => h('li', {}, h('button.file', { type: 'button', onclick: async () => { try { openLocal([await native.openRecent(r.path)]); } catch { toast('Dosya bulunamadı.', { error: true }); recents = await native.recents(); home(); } } }, icon('file-text', 22), h('span.fn', {}, h('b', {}, r.name), h('small', {}, r.path))))))) : ''));
@@ -234,24 +243,24 @@ function row(f) {
 async function phone() {
   const url = WEB_URL; if (!url) return void ask({ title: 'Telefonu bağla', text: 'Telefon sayfası henüz internete yüklenmedi. Kurulum bitince burada QR kod görünecek.', cancel: null });
   const { drawCode } = await import('./ekle.js'), img = h('img.qr', { src: (await drawCode({ k: 'yazi', yazi: url })).toDataURL(), alt: 'QR kod' });
-  ask({ title: cloud.configured ? 'Telefonu bağla' : 'Telefonda aç', body: h('div', {}, img, h('ol', {}, h('li', {}, 'Telefonunun kamerasıyla kodu okut.'), cloud.configured && h('li', {}, 'Açılan sayfada bu bilgisayardakiyle aynı Google hesabına giriş yap.'), h('li', {}, 'Tarayıcı menüsünden "Ana ekrana ekle"yi seç.')), h('p.muted', {}, url.replace(/^https:\/\/|\/$/g, '')), !cloud.configured && h('p.muted', {}, 'Telefonda belge tarayıp PDF yapabilir ve paylaşabilirsin. Taradıklarının bu bilgisayara kendiliğinden gelmesi için gereken Google bağlantısı henüz kurulmadı.')), cancel: null, ok: 'Kapat' });
+  ask({ title: cloud.configured ? 'Telefonu bağla' : 'Telefonda aç', body: h('div', {}, img, h('ol', {}, h('li', {}, 'Telefonunun kamerasıyla kodu okut.'), h('li', {}, 'Açılan sayfada "Yükle"ye dokun, uygulamalarının arasına eklensin.'), cloud.configured && h('li', {}, 'Bu bilgisayardakiyle aynı Google hesabına giriş yap.')), h('p.muted', {}, url.replace(/^https:\/\/|\/$/g, '')), !cloud.configured && h('p.muted', {}, 'Telefonda belge tarayıp PDF yapabilir ve paylaşabilirsin. Taradıklarının bu bilgisayara kendiliğinden gelmesi için gereken Google bağlantısı henüz kurulmadı.')), cancel: null, ok: 'Kapat' });
 }
 
 // ---------- başlangıç ----------
 addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
 addEventListener('drop', async e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); if ($('dialog[open]')) return; const im = [], oth = []; for (const f of e.dataTransfer.files) { const k = kindOf(f.name); if (k === 'pdf' || f.type === 'application/pdf') { const path = native?.pathOf(f) || null; await openLocal([{ name: f.name, path, bytes: await f.arrayBuffer() }]); } else if (k === 'image' && /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name)) im.push(f); else oth.push(fromFile(f)); } if (oth.length) await openOther([...im.map(fromFile), ...oth]); else if (im.length) scan({ files: im }); });
-if (!native) addEventListener('beforeunload', e => { if (docs.some(d => d.dirty)) { e.preventDefault(); e.returnValue = ''; } });
+if (!native) addEventListener('beforeunload', e => { if (!gidiyor && docs.some(d => d.dirty)) { e.preventDefault(); e.returnValue = ''; } });
 setup(start);
 (async () => {
   if (native) document.body.classList.add('pc'); registerFonts('vendor/fonts/'); await loadFamilies(['sans'], true);
-  initEditor(app); seen = skey(); await cloud.init().catch(console.error); if (tel) return telBasla();
+  initEditor(app); seen = skey(); const dondu = await cloud.init().catch(console.error); if (tel) return telBasla(dondu); addEventListener('ghesap', home);
   if (native) { native.onClose(closing); recents = await native.recents(); native.onOpen(openLocal); native.onAct(called); }
   view(); if (native) await openLocal(await native.initial()); setInterval(backup, 15000); recover();
   addEventListener('keydown', e => { if (cur || scanning || $('dialog[open]')) return; if (e.key === 'F1' || ((e.ctrlKey || e.metaKey) && e.key === 'k')) { e.preventDefault(); palette(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'o') { e.preventDefault(); openDialog(); } });
   await refresh(); setInterval(() => { if (!document.hidden || native) refresh(); }, native ? 8000 : 20000); addEventListener('online', refresh); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 })();
 async function kisayol(k) { if (scanning || !k) return; while (cur) if (await close(cur) === false) return; if (k === 'tara' || k === 'kimlik') scan({ camera: true, tur: k === 'kimlik' ? 'kimlik' : undefined }); else if (k === 'ac') T.git('belgeler'); }
-async function telBasla() {
+async function telBasla(dondu) { // dondu: Google'ın giriş sayfasından yeni gelindi
   const is = new URLSearchParams(location.search).get('is'), h0 = location.hash; if (is || h0) history.replaceState(history.state, '', location.pathname);
   T.kur({ tara: scan, dosyaAc, galeriden, yarim: () => yarim, yarimSil: async () => { if (!await ask({ title: 'Yarım kalan tarama silinsin mi?', text: 'Çektiğin sayfalar kalıcı olarak silinir.', ok: 'Sil', danger: true })) return; await store.clear('scan'); yarimYaz(); }, ac: belgeAc, paylas, resimYap, yeniden, gonder, okunan: () => okunan, uzak: () => (files || []).filter(f => !L.B.belge.some(b => b.bulut?.id === f.id)), uzakAc, bulutHata: () => err && !err.auth ? err.message : '', giris: signIn, cikis, tema: theme, palette, arac: start, adDegisti: b => { for (const d of docs) if (d.bid === b.id) d.name = pdfName(b.ad); tabs(); if (b.bulut && cloud.signedIn) cloud.rename(b.bulut.id, pdfName(b.ad)).catch(console.warn); } });
   TD.kur({ palette, okunan: () => okunan, yeniden, indir: indirTel, kopya, driveVar: () => cloud.configured });
@@ -259,7 +268,7 @@ async function telBasla() {
   setInterval(backup, 15000); document.addEventListener('visibilitychange', () => { if (document.hidden) backup(); else { flush().then(refresh); oku(); } }); addEventListener('online', () => flush().then(refresh)); setInterval(() => { if (!document.hidden) refresh(); }, 20000);
   if ('serviceWorker' in navigator && location.protocol === 'https:') { const ilk = !navigator.serviceWorker.controller; let bakildi = Date.now(); navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - bakildi > 36e5) { bakildi = Date.now(); r.update().catch(() => {}); } })).catch(console.warn); navigator.serviceWorker.addEventListener('controllerchange', () => { if (ilk) return; if (!cur && !scanning && !$('dialog[open]')) location.reload(); else toast('Uygulamanın yeni sürümü hazır.', { action: 'Yenile', onaction: () => location.reload(), ms: 15000 }); }); } // yeni sürüm inince boştaysa kendisi yenilenir
   await recover(); if (h0 === '#paylas') { const f = await store.all('shared').catch(() => []); await store.clear('shared').catch(() => {}); if (f.length) await gelen(f); } else if (h0 === '#paylas-olmadi') toast('Gönderilen dosya alınamadı. Dosyayı kaydedip "PDF aç" ile seç.', { error: true, ms: 9000 });
-  else if (is) await kisayol(is);
+  else if (is) await kisayol(is); else await giristen(dondu); addEventListener('ghesap', T.yenile);
   await flush(); await refresh(); setTimeout(oku, 4000);
 }
 window.__app = { ed, get docs() { return docs; }, get cur() { return cur; } };

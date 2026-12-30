@@ -27,6 +27,7 @@ const klasoreGir = k => { S.klasor = k.id; G.ac('klasor', () => { S.klasor = nul
 const araAc = () => { if (S.ekran !== 'belgeler') git('belgeler'); S.ara = ''; G.ac('ara', () => { S.ara = null; ciz(); }); ciz(); $('#home .arakutu input')?.focus(); };
 const secAc = id => { if (S.ekran === 'ana') git('belgeler'); S.sec = new Set(id ? [id] : []); G.ac('sec', () => { S.sec = null; ciz(); }); ciz(); };
 const secKapat = () => { S.sec = null; G.kapandi('sec'); ciz(); };
+export const ekran = () => S.ekran;
 export function yenile() { if (nav && !nav.hidden) ciz(true); }
 
 function ciz(ayniYer) {
@@ -56,7 +57,7 @@ export function basili(e, fn) { // basılı tutma
 // ---------- Ana sayfa ----------
 function ana() {
   const son = B.belge.slice(0, 8), Y = A.yarim(), hizli = [['folder-open', 'PDF aç', A.dosyaAc], ['images', 'Galeriden', A.galeriden], ['id-card', 'Kimlik tara', () => A.tara({ camera: true, tur: 'kimlik' })], ['combine', 'Birleştir', () => birlestir([])]];
-  return [ust({ logo: true, baslik: 'MarsPDF' }, dug('search', 'Belge ara', araAc)), govde(kurKarti(),
+  return [ust({ logo: true, baslik: 'MarsPDF' }, dug('search', 'Belge ara', araAc)), govde(kurKarti() || googleKarti(),
     Y && h('section.yarim', {}, Y.resim ? h('img', { src: Y.resim, alt: '' }) : icon('scan-line', 26), h('div', {}, h('b', {}, 'Yarım kalan tarama'), h('small', {}, `${Y.n} sayfa bekliyor`), h('div.row', {}, h('button.btn.primary.sm', { type: 'button', onclick: () => A.tara() }, 'Devam et'), h('button.btn.sm', { type: 'button', onclick: () => A.tara({ hemen: true }) }, 'PDF yap'), h('button.btn.sm.duz', { type: 'button', onclick: A.yarimSil }, 'Sil')))),
     h('div.hizli', {}, hizli.map(([ic, ad, fn]) => h('button', { type: 'button', onclick: fn }, h('i', {}, icon(ic, 24)), h('span', {}, ad)))),
     bolum('Son belgeler', B.belge.length > 8 && h('button.tumu', { type: 'button', onclick: () => git('belgeler') }, 'Tümü')), son.length ? h('div.kartlar', {}, son.map(kart)) : bosluk('file-scan', 'Henüz belge yok', 'Ortadaki kameraya dokun ve telefonu kâğıdın üstünde tut. MarsPDF belgeyi kendisi bulup çeker.'))];
@@ -67,6 +68,10 @@ const ARA = [['1', '1 saniye'], ['2', '2 saniye'], ['3', '3 saniye'], ['5', '5 s
 function kurKarti() { // tarayıcıda açıldıysa uygulama olarak yüklemeyi önerir
   if (uygulama() || localStorage.kurGec === '1') return null; const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.standalone === false; if (!globalThis.kurulum && !ios) return null;
   return h('section.kurk', {}, h('img', { src: 'icon.svg', alt: '' }), h('div', {}, h('b', {}, 'Uygulama olarak yükle'), h('small', {}, ios ? 'Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokun. Tam ekran açılır, internetsiz de çalışır.' : 'Tam ekran ve internetsiz açılır. WhatsApp\'ta ya da e-postada bir PDF\'i paylaşırken listede MarsPDF de çıkar.'), h('div.row', {}, !ios && h('button.btn.primary.sm', { type: 'button', onclick: yukle }, 'Yükle'), h('button.btn.sm.duz', { type: 'button', onclick: () => { localStorage.kurGec = '1'; ciz(true); } }, 'Şimdi değil'))));
+}
+function googleKarti() { // giriş yapılmadıysa bir kez önerir; izin bitip yenilenemediyse bekleyenleri söyler
+  if (!cloud.configured || cloud.signedIn) return null; const n = B.belge.filter(b => b.gonder).length, k = cloud.known; if (k ? !n || !navigator.onLine : localStorage.gGec === '1') return null;
+  return h('section.kurk.gk', {}, icon('monitor-smartphone', 30), h('div', {}, h('b', {}, k ? `${n} belge gönderilmeyi bekliyor` : 'Taradıkların bilgisayarına gelsin'), h('small', {}, k ? 'Google oturumunun süresi doldu. Yenileyince kendiliğinden gider.' : 'Bilgisayarındaki MarsPDF\'te hangi Google hesabı açıksa burada da onunla gir. Belgeler yalnızca senin Drive\'ında durur.'), h('div.row', {}, h('button.btn.gbtn.sm', { type: 'button', onclick: A.giris }, h('img', { src: 'google.svg', alt: '' }), k ? 'Oturumu yenile' : 'Google ile giriş yap'), !k && h('button.btn.sm.duz', { type: 'button', onclick: () => { localStorage.gGec = '1'; ciz(true); } }, 'Şimdi değil'))));
 }
 async function yukle() { const k = globalThis.kurulum; if (!k) return toast('Tarayıcının menüsünden "Ana ekrana ekle"yi seç.', { ms: 8000 }); k.prompt(); await k.userChoice.catch(() => {}); globalThis.kurulum = null; ciz(true); }
 
@@ -144,7 +149,7 @@ function ayarlar() {
   const T = [['auto', 'Telefonun ayarı'], ['light', 'Açık'], ['dark', 'Koyu']], t = localStorage.theme || 'auto', dil = localStorage.ocrLang || 'tur', y = h('small', {}, ' '); yer().then(v => { y.textContent = `${B.belge.length} belge, ${fmtSize(v.belge)}${v.kalan ? `. Boş yer: ${fmtSize(v.kalan)}` : ''}`; });
   const kume = (ad, ...l) => h('section.kume', {}, h('h2', {}, ad), h('div', {}, l.filter(Boolean)));
   return [ust({ baslik: 'Ayarlar' }), govde(
-    cloud.configured && kume('Google hesabı', cloud.signedIn ? is('log-out', 'Hesaptan çık', 'Belgelerin Google Drive\'ında kalır', A.cikis) : is('cloud', cloud.known ? 'Oturumu yenile' : 'Google ile giriş yap', 'Taradıkların bilgisayarında kendiliğinden görünür', A.giris)),
+    cloud.configured && (cloud.known ? kume('Google hesabı', cloud.signedIn ? h('div.satir', {}, icon('cloud', 22), h('span', {}, h('b', {}, cloud.hesap || 'Bağlı'), h('small', {}, 'Taradıkların bilgisayarında kendiliğinden görünür'))) : is('refresh-cw', 'Oturumu yenile', cloud.hesap || 'Google oturumunun süresi doldu', A.giris), is('log-out', 'Hesaptan çık', 'Belgelerin Google Drive\'ında kalır', A.cikis)) : kume('Google hesabı', is('cloud', 'Google ile giriş yap', 'Taradıkların bilgisayarında kendiliğinden görünür', A.giris))),
     kume('Görünüm', is('sun-moon', 'Tema', T.find(x => x[0] === t)[1], () => sec('Tema', T, 'theme', t, A.tema))),
     kume('Tarama', ac('scan-line', 'Otomatik çekim', 'Belge sabit durunca kendisi çeker', 'scanOto', true), is('timer', 'Çekimler arası bekleme', ARA.find(x => x[0] === (localStorage.scanAra ?? '3'))?.[1] || '3 saniye', () => sec('Çekimler arası bekleme', ARA, 'scanAra', localStorage.scanAra ?? '3')), ac('crop', 'Çekince kenarları göster', 'Her çekimden sonra köşeleri düzeltebilirsin', 'scanKenar'), ac('scan-text', 'Yazıları kendiliğinden tanı', 'Kaydettiğin taramalarda arama ve kopyalama çalışır', 'scanOcr', true), is('languages', 'Belgelerin dili', LANGS.find(x => x[0] === dil)?.[1] || dil, () => sec('Belgelerin dili', LANGS, 'ocrLang', dil)), is('file-pen', 'Yeni taramaların adı', localStorage.scanAd || 'Tarama', async () => { const r = await ask({ title: 'Yeni taramaların adı', text: 'Bu adın yanına tarih eklenir.', fields: [{ key: 'n', label: 'Ad', value: localStorage.scanAd || 'Tarama' }], ok: 'Kaydet' }); if (r) { localStorage.scanAd = r.n.trim(); ciz(true); } })),
     kume('Belgeler', ac('book-open', 'Kaldığım sayfadan aç', null, 'yerAc', true), is('pencil', 'Yorumlarda görünen ad', localStorage.author || 'Yazılmadı', async () => { const r = await ask({ title: 'Yorumlarda görünen ad', fields: [{ key: 'n', label: 'Adın', value: localStorage.author || '' }], ok: 'Kaydet' }); if (r) { localStorage.author = r.n.trim(); ciz(true); } }), is('sparkles', 'Yapay zekâ anahtarı', 'Belge özetleme ve çeviri için', async () => (await import('./yz.js')).options()), h('div.satir', {}, icon('database', 22), h('span', {}, h('b', {}, 'Kullanılan yer'), y))),

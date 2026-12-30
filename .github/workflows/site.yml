@@ -29,7 +29,10 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run vendor
-      - run: npm run site
+      - name: Siteyi hazırla # yayımlanmış sürüm varsa indirme düğmesi de konur
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: INDIR="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)" npm run site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/site
