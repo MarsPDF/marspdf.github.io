@@ -19,9 +19,9 @@ export async function kur(a) { // a: main.js'in verdiği işler
   K.durum = d => { if (d.hata) return toast(d.hata === 'eksik' ? `"${d.ad}" eksik geldi. Telefonundan yeniden gönder.` : `"${d.ad}" alınmadı: ${d.hata}`, { error: true, ms: 12000 }); ilerleme(d.id, d.bitti ? null : `Telefonundan geliyor: ${d.ad}`, d.oran); };
   K.ad = (await native.system('state').catch(() => ({}))).ad || 'Bilgisayar'; basla(); addEventListener('online', tazele); gunluk(); setInterval(gunluk, 864e5);
 }
-export const telefonlar = () => K.es, bagliMi = () => K.es.some(bagli);
+export const telefonlar = () => K.es, bagliMi = () => K.es.some(bagli), geldiMi = f => al('kopruBoy', []).some(([boy, z]) => boy === +f.size && Date.now() - z < 864e5); // telefon hem QR hem Drive ile gönderiyorsa aynı belge ikinci kez haber verilmez
 async function geldi({ id, ad, bytes, es, onceki }) { // telefondan gelen belge önce diske yazılır, sonra gösterilir
-  const yer = al('kopruYer', []), e = onceki && yer.find(x => x[0] === onceki), r = await native.gelen(ad, bytes, e ? { yol: e[1], boy: e[2], zaman: e[3] } : null); localStorage.kopruYer = JSON.stringify([[id, r.path, r.boy, r.zaman], ...yer.filter(x => x !== e)].slice(0, 100)); es.son = Date.now();
+  const yer = al('kopruYer', []), e = onceki && yer.find(x => x[0] === onceki), r = await native.gelen(ad, bytes, e ? { yol: e[1], boy: e[2], zaman: e[3] } : null); localStorage.kopruYer = JSON.stringify([[id, r.path, r.boy, r.zaman], ...yer.filter(x => x !== e)].slice(0, 100)); es.son = Date.now(); localStorage.kopruBoy = JSON.stringify([[r.boy, Date.now()], ...al('kopruBoy', [])].slice(0, 60));
   setTimeout(() => r.yerine ? A.tazele(r.path, bytes) : goster(r).catch(console.error));
 }
 async function goster(r) {

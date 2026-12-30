@@ -39,7 +39,7 @@ export const soz = tel ? t => typeof t === 'string' ? SOZ.reduce((s, [a, b]) => 
 export function toast(msg, { action, onaction, actions, error, ms = tel && !action && !actions ? 3500 : 5000 } = {}) { // actions: [[yazı, işlev], ...]
   msg = soz(msg); const t = h('div.toast' + (error ? '.err' : ''), {}, h('span', {}, msg),
     (actions || (action ? [[action, onaction]] : [])).map(([l, f]) => h('button', { type: 'button', onclick: () => { t.remove(); f(); } }, l)));
-  const box = $('#toasts'); for (const o of [...box.children]) if (o.firstChild.textContent === msg) o.remove(); const eski = box.querySelectorAll('.toast:not(.ilr)'); for (let i = 0; i < eski.length - 2; i++) eski[i].remove(); box.append(t);
+  const box = $('#toasts'); for (const o of [...box.children]) if (o.firstChild.textContent === msg) o.remove(); const eski = [...box.querySelectorAll('.toast:not(.ilr)')].filter(o => !tel || o.matches('.err') || o.querySelector('button') || void o.remove()); for (let i = 0; i < eski.length - (tel ? 1 : 2); i++) eski[i].remove(); box.append(t); // telefonda bilgi yazıları üst üste birikmez, düğmeli olan bir süre daha durur
   if (ms) setTimeout(() => t.remove(), error ? Math.max(9000, ms) : ms);
   return t;
 }

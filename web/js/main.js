@@ -122,15 +122,15 @@ async function refresh() {
   try {
     if (!await cloud.hazirla()) return;
     const n = await cloud.list(), old = files, first = !seen; if (first) { seen = {}; n.forEach(markSeen); if (!n.length) localStorage.seen = '{}'; }
-    const fresh = old && !first ? n.filter(f => !old.some(o => o.id === f.id) && !(f.id in seen)) : [];
+    const fresh = old && !first ? n.filter(f => !old.some(o => o.id === f.id) && !(f.id in seen) && !AK.geldiMi(f)) : [];
     files = n; err = null;
     if (native && fresh.length) { const f = fresh[0], t = fresh.length > 1 ? `${fresh.length} yeni belge geldi` : `Yeni belge geldi: ${f.name}`; toast(t, { action: 'Aç', onaction: () => openCloud(f), ms: 15000 }); native.notify('MarsPDF', t); }
   } catch (e) { err = e; if (e.auth) files = files || null; } finally { busyRefresh = false; if (!cur && !scanning) home(); }
 }
-async function flush() { // telefonda gönderilmeyi bekleyen belgeler; çevrimdışıyken birikir, bağlantı gelince gider
+async function flush(elle) { // telefonda gönderilmeyi bekleyen belgeler; çevrimdışıyken birikir, bağlantı gelince gider
   const l = L.B.belge.filter(b => b.gonder); if (!tel || !cloud.known || flush.on || !l.length) return; flush.on = true;
-  try { if (await cloud.hazirla()) for (const b of l) { const y = await L.icerik(b.id); let f = b.bulut ? await cloud.update(b.bulut.id, y, b.bulut.md5) : await cloud.create(pdfName(b.ad), y, { from: 'telefon' }); if (f.conflict) { f = await cloud.create(b.ad + ' (kopya).pdf', y, { from: 'telefon' }); toast('Belge başka bir cihazda değişmiş. Seninki ayrı kopya olarak kaydedildi.', { ms: 9000 }); } markSeen(f); await L.degis(b.id, { gonder: 0, bulut: { id: f.id, md5: f.md5Checksum }, ad: f.name }); toast(`Gönderildi: ${f.name}`); } }
-  catch (e) { if (!e.offline) fail(e, 'Gönderilemedi: '); } finally { flush.on = false; if (!cur && !scanning) home(); }
+  try { if (await cloud.hazirla()) for (const b of l) { const y = await L.icerik(b.id); let f = b.bulut ? await cloud.update(b.bulut.id, y, b.bulut.md5) : await cloud.create(pdfName(b.ad), y, { from: 'telefon' }); if (f.conflict) { f = await cloud.create(b.ad + ' (kopya).pdf', y, { from: 'telefon' }); toast('Belge başka bir cihazda değişmiş. Seninki ayrı kopya olarak kaydedildi.', { ms: 9000 }); } markSeen(f); await L.degis(b.id, { gonder: 0, bulut: { id: f.id, md5: f.md5Checksum }, ad: f.name }); if (elle || !TA.oto()) toast(`Drive'a gönderildi: ${f.name}`); } }
+  catch (e) { if (!e.offline) fail(e, 'Drive\'a gönderilemedi: '); } finally { flush.on = false; if (!cur && !scanning) home(); }
 }
 
 // ---------- telefon: belgeler listede durur, açılan ve üretilen her belge oraya girer ----------
@@ -171,7 +171,7 @@ async function taramaBitti(r, o) { // tarama ekranı kapandı; r: kaydedilen tar
   } catch (e) { console.error(e); view(); toast('Tarama bu telefonda saklanamadı. Şimdi paylaş ya da kaydet, yoksa kaybolur.', { error: true, ms: 12000 }); return (await import('./posta.js')).cikti([[r.name, r.bytes, 'application/pdf']]); }
   await store.clear('scan'); if (!cur) T.git('ana'); yarimYaz(); await belgeAc(b); toast(`Kaydedildi. ${r.sayfalar.length > 1 ? r.sayfalar.length + ' sayfa' : 'Belgelerinde'}.`.replace('Belgelerinde.', 'Belgelerinde duruyor.'), { ms: 2600 }); TA.tarandi(b); if (r.paylas) await paylas(b); flush().then(refresh); setTimeout(oku, 1200);
 }
-async function gonder(b) { if (!b) return false; await L.degis(b.id, { gonder: 1 }); if (!await signedIn()) return false; await flush(); await refresh(); const d = docs.find(d => d.bid === b.id); if (d) d.cloud = b.bulut || null; tabs(); return !b.gonder; }
+async function gonder(b) { if (!b) return false; await L.degis(b.id, { gonder: 1 }); if (!await signedIn()) return false; await flush(true); await refresh(); const d = docs.find(d => d.bid === b.id); if (d) d.cloud = b.bulut || null; tabs(); return !b.gonder; }
 async function uzakAc(f) { const b = busy('İndiriliyor…'); let y; try { y = await cloud.download(f.id); } catch (e) { return fail(e); } finally { b.done(); } markSeen(f); await belgeAc(await L.ekle(f.name, y, { yeni: 1, bulut: { id: f.id, md5: f.md5Checksum } })); }
 async function oku() { // kaydedilen taramaların yazısı arka planda tanınır; açık ve değiştirilmiş belgeye dokunulmaz, sonra yeniden denenir
   if (okunan || scanning || document.hidden) return; const b = L.B.belge.find(b => b.oku && (b.okuDeneme || 0) < 2 && !docs.some(d => d.bid === b.id && (d.dirty || d.undo.length))); if (!b) return; okunan = b.id; tabs(); if (!cur) home(); let d = null, quit = false;
