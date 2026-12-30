@@ -4,11 +4,15 @@ import { fold } from './ara.js';
 import { CMD, TABS } from './commands.js';
 import { GUIDE, KEYS, NEWS } from './kilavuz.js';
 import { VERSION, MAIL, MAKER, SOURCE } from './config.js';
+import { KAT, YAP, katOf } from './telkat.js';
 
 const here = a => native ? !a.tel : !a.pc, say = t => fold(t), web = u => { const a = h('a', { href: u, target: '_blank', rel: 'noopener' }); a.click(); };
 const kbd = k => h('span.keys', {}, k.split(/(\+| \/ )/).filter(Boolean).map(x => x === '+' || x === ' / ' ? h('i', {}, x.trim()) : h('kbd', {}, x)));
 let start; export function setup(fn) { start = fn; } // main.js verir: komutu (gerekirse belge seçtirerek) çalıştırır
-const pick = l => l.filter(here).map(a => native || !a.st ? a : { ...a, s: a.st, n: a.nt ?? a.n });
+// Adımlar bilgisayardaki sekmelere göre yazılı; telefonda düğmenin bulunduğu alt menünün adı konur, "tıkla" yerine "dokun" denir
+const yeri = ad => { const id = Object.keys(CMD).find(k => CMD[k].l === ad), k = id && katOf(id); return k ? `${KAT[k].ad} › ${ad}` : YAP.includes(id) ? `Araçlar › ${ad}` : ad; };
+const telce = t => t && t.replace(/"[^"›]+ › (?:[^"›]+ › )?([^"›]+)"/g, (m, ad) => m.startsWith('"Ayarlar') ? m : `"${yeri(ad)}"`).replace(/ \(Ctrl\+[^)]+\)/g, '').replace(/üstteki çubuk/g, 'alttaki çubuk').replace(/Üstteki çubuk/g, 'Alttaki çubuk').replace(/sekmesinde/g, 'menüsünde').replace(/yeni sekmede/g, 'ayrı bir belge olarak').replace(/(?<!\p{L})(bas|tıkla)(?!\p{L})/gu, 'dokun').replace(/(?<!\p{L})(basıp|tıklayıp)(?!\p{L})/gu, 'dokunup').replace(/(?<!\p{L})(basınca|tıklayınca)(?!\p{L})/gu, 'dokununca').replace(/tıklarsan/g, 'dokunursan').replace(/tıklanacak/g, 'dokunulacak');
+const pick = l => l.filter(here).map(a => native ? a : { ...a, q: a.qt || a.q, s: (a.st || a.s).map(telce), n: telce(a.nt ?? a.n) });
 export const topics = () => GUIDE.flatMap(g => pick(g.l).map(a => ({ ...a, g: g.t, id: g.id }))); // komut arama penceresi için
 
 export async function info() { const s = native ? await native.system('state').catch(() => ({})) : {}; return [`MarsPDF ${VERSION}`, s.os || navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 120), s.electron && `Electron ${s.electron}`, native && `Office: ${s.office?.word ? 'var' : 'yok'}`].filter(Boolean); }
@@ -45,6 +49,6 @@ export function help(at = 'basla') {
     body.replaceChildren(h('h2', {}, 'Arama sonuçları'), ...hits.map((x, i) => article(x.a, close, i === 0 && hits.length < 4)), cmds.length ? h('section', {}, h('h3', {}, 'Düğmeler'), h('ul.tools', {}, cmds.map(([id, c]) => h('li', {}, h('button', { type: 'button', onclick: () => { close(); start(id); } }, icon(c.ic, 18), h('span', {}, h('b', {}, c.l), h('small', {}, c.d))))))) : '', hits.length || cmds.length ? '' : h('div.none', {}, h('p', {}, 'Bununla ilgili bir şey bulunamadı. Başka bir sözcükle dene ya da bize sor.'), btn('send', 'Bize yaz', () => { close(); feedback(); }, 'sm'))); body.scrollTop = 0; } });
   function show(id) { at = id; q.value = ''; nav.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.id === id); if (b.dataset.id === id) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ block: 'nearest', inline: 'center' }); } else b.removeAttribute('aria-current'); }); const g = groups.find(x => x.id === id), x = extra.find(e => e[0] === id); body.replaceChildren(h('h2', {}, g?.t || x[1]), ...(g ? g.l.map((a, i) => article(a, close, i === 0)) : { keys, tools: () => tools(close), news, about }[id]())); body.scrollTop = 0; }
   const item = ([id, t, ic]) => h('button', { type: 'button', 'data-id': id, onclick: () => show(id) }, icon(ic, 18), h('span', {}, t)); nav.append(...groups.map(g => item([g.id, g.t, g.ic])), h('hr'), ...extra.map(item));
-  d.append(h('header', {}, h('b', {}, 'Yardım'), h('label.hseek', {}, icon('search', 16), q), iconBtn('x', 'Kapat', close)), nav, body); d.onclick = e => { if (e.target === d) close(); }; d.addEventListener('close', () => d.remove()); d.addEventListener('keydown', e => e.stopPropagation()); document.body.append(d); d.showModal(); show(groups.some(g => g.id === at) || extra.some(e => e[0] === at) ? at : 'basla'); if (!isTouch) q.focus();
+  d.append(h('header', {}, h('b', {}, 'Yardım'), h('label.hseek', {}, icon('search', 16), q), iconBtn('x', 'Kapat', close)), nav, body); d.onclick = e => { if (e.target === d) close(); }; d.addEventListener('close', () => d.remove()); d.addEventListener('keydown', e => e.stopPropagation()); document.body.append(d); d.showModal(); show(groups.some(g => g.id === at) || extra.some(e => e[0] === at) ? at : 'basla'); (isTouch ? body : q).focus(); // telefonda klavye kendiliğinden açılmasın
 }
 export function openTopic(a) { help(a.id); const d = document.querySelector('dialog.help'); for (const x of d.querySelectorAll('.qa')) { x.open = x.querySelector('summary').textContent === a.q; if (x.open) x.scrollIntoView({ block: 'nearest' }); } }
