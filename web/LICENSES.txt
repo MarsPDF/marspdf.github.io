@@ -53,6 +53,7 @@ Electron'un içindeki Chromium'un lisansları program klasöründeki LICENSES.ch
 - Carlito yazı tipi (SIL OFL 1.1)
 - Caladea yazı tipi (Apache-2.0)
 - DejaVu yazı tipleri (Bitstream Vera / Arev)
+- SmartDoc 2015 Challenge 1 veri kümesi (belge bulmayı eğitirken kullanıldı, programın içinde yoktur) (CC BY 4.0)
 
 ==============================================================================
 electron 45.8.3
@@ -4102,3 +4103,13 @@ has requested that any alterations which yield different font metrics be
 given a different name.
 
 $Id$
+
+==============================================================================
+SmartDoc 2015 Challenge 1 veri kümesi (belge bulmayı eğitirken kullanıldı, programın içinde yoktur)
+CC BY 4.0
+==============================================================================
+
+Jean-Christophe Burie, Joseph Chazalon, Mickaël Coustaty, Sébastien Eskenazi, Muhammad Muzzamil Luqman, Maroua Mehri, Nibal Nayef, Jean-Marc Ogier, Sophea Prum, Marçal Rusiñol: "ICDAR2015 Competition on Smartphone Document Capture and OCR (SmartDoc)", ICDAR 2015.
+https://github.com/jchazalon/smartdoc15-ch1-dataset
+https://creativecommons.org/licenses/by/4.0/
+Veri kümesinin kendisi dağıtılmaz; yalnızca ondan ve yapay fotoğraflardan öğrenilen sayılar (web/js/bul-model.js) kullanılır.

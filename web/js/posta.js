@@ -12,7 +12,8 @@ export async function send() {
   catch (e) { console.error(e); return toast('Gönderilemedi: ' + e.message, { error: true }); } finally { b.done(); }
   await share(file, bytes);
 }
-export async function share(file, bytes) { // telefonun paylaşma penceresi
-  const f = new File([bytes], file, { type: 'application/pdf' }); if (!navigator.canShare?.({ files: [f] })) { downloadBytes(file, bytes); return toast('Bu tarayıcı doğrudan paylaşamıyor. Belge indirildi, oradan gönderebilirsin.', { ms: 8000 }); }
-  if (!navigator.userActivation?.isActive && !await ask({ title: 'Belge hazır', text: `${file} (${fmtSize(bytes.length)})`, ok: 'Paylaş' })) return; await navigator.share({ files: [f], title: file.replace(/\.pdf$/i, '') }).catch(e => { if (e.name !== 'AbortError') toast('Paylaşılamadı: ' + e.message, { error: true }); });
+export const share = (file, bytes) => shareFiles([new File([bytes], file, { type: 'application/pdf' })], file.replace(/\.pdf$/i, ''));
+export async function shareFiles(f, title) { // telefonun paylaşma penceresi
+  const boy = fmtSize(f.reduce((n, x) => n + x.size, 0)); if (!navigator.canShare?.({ files: f })) { for (const x of f) { downloadBytes(x.name, x, x.type); await new Promise(r => setTimeout(r, 350)); } return toast(f.length > 1 ? 'Bu tarayıcı doğrudan paylaşamıyor. Resimler indirildi, oradan gönderebilirsin.' : 'Bu tarayıcı doğrudan paylaşamıyor. Belge indirildi, oradan gönderebilirsin.', { ms: 8000 }); }
+  if (!navigator.userActivation?.isActive && !await ask({ title: f.length > 1 ? 'Resimler hazır' : 'Belge hazır', text: `${f.length > 1 ? `${f.length} resim` : f[0].name} (${boy})`, ok: 'Paylaş' })) return; await navigator.share({ files: f, title }).catch(e => { if (e.name !== 'AbortError') toast('Paylaşılamadı: ' + e.message, { error: true }); });
 }

@@ -41,7 +41,9 @@ export const GUIDE = [
   ] },
   { id: 'tara', t: 'Tarama ve yazı tanıma', ic: 'scan-line', l: [
     { q: 'Bilgisayara bağlı tarayıcıdan tarama', c: 'scanner', pc: 1, k: 'yazıcı tarayıcı besleyici wia', s: ['"Dönüştür › Tarayıcıdan"a bas ve tarayıcını seç.', 'Besleyici, iki yüz, netlik ve kâğıt boyutunu ayarla, "Tara"ya bas.', 'Sayfaları gözden geçirip PDF yap ya da açık belgeye ekle.'], n: 'Eğri sayfalar düzeltilir, boş sayfalar atılır. İstemezsen aynı pencereden kapat.' },
-    { q: 'Telefonla kâğıt tarama', c: 'fromimg', tel: 1, k: 'kamera fotoğraf çek', s: ['Ana ekranda "Tara"ya dokun ve kâğıdın fotoğrafını çek.', 'Köşeler kendiliğinden bulunur, gerekirse sürükleyip düzelt.', 'Bütün sayfaları çekince taramayı bitir.'] },
+    { q: 'Telefonla kâğıt tarama', c: 'fromimg', tel: 1, k: 'kamera fotoğraf çek', s: ['Ana ekranda "Tara"ya dokun ve telefonu kâğıdın üstünde tut.', 'Kâğıt bulununca çevresi çizilir, sabit durunca kendisi çeker. Sayfayı değiştir, sıradakini de kendisi çeker.', '"Bitti"ye dokun. Sayfaları kırp, döndür, sırala ya da üstündeki lekeyi sil.', '"Kaydet"e dokun ve PDF ya da resim seç.'], n: 'Kendisi çekmesin istersen üstteki "Otomatik çekim"i kapat.' },
+    { q: 'Telefonla kitap, kimlik kartı, beyaz tahta ve kartvizit tarama', tel: 1, k: 'kamera çift sayfa ön arka yüz rehber kişi', s: ['Kamera açıkken altta türünü seç.', 'Kitap: açık kitabı ortala, iki sayfa ayrı kaydedilir. Kimlik kartı: önce ön, sonra arka yüzü göster, ikisi tek A4 sayfaya gerçek boyunda yerleşir.', 'Beyaz tahta: tahtayı kareye al ve düğmeye bas, parlama ve gölge silinir. Kartvizit: çektikten sonra "Kişi ekle"ye dokun, bilgiler okunur.'] },
+    { q: 'Kayıtlı taramaya sayfa ekleme', tel: 1, k: 'yeniden düzenle ek sayfa devam', s: ['Listede belgenin yanındaki üç noktaya dokun.', '"Sayfa ekle, düzenle"yi seç, yeni sayfaları çek ve kaydet.'] },
     { q: 'Taranmış yazıyı seçilebilir yapma', c: 'ocr', k: 'ocr tanı kopyala ara resim yazı', s: ['"Dönüştür › Yazıyı tanı"ya bas ve belgenin dilini seç.', 'Sayfanın görünüşü değişmez ama artık yazıyı arayabilir, kopyalayabilir ve değiştirebilirsin.'], n: 'Tanıma tümüyle bu cihazda yapılır, belge internete gönderilmez.' },
   ] },
   { id: 'yorum', t: 'Yorum ve işaretleme', ic: 'highlighter', l: [
@@ -79,10 +81,11 @@ export const GUIDE = [
   ] },
   { id: 'tel', t: 'Telefon ve bilgisayar', ic: 'smartphone', l: [
     { q: 'MarsPDF telefonda nasıl açılır?', pc: 1, k: 'telefon uygulama qr kod adres ana ekran mobil', s: ['"Belgeler" ekranında "Telefonda aç"a tıkla ve çıkan kodu telefonunun kamerasıyla okut. Tarayıcıya marspdf.github.io/telefon da yazabilirsin.', 'Tarayıcı menüsünden "Ana ekrana ekle"yi seç. Uygulama gibi açılır, internetsiz de çalışır.'], n: 'Kurulum ve üyelik gerekmez.' },
-    { q: 'Telefonda belge tarama', tel: 1, k: 'kamera tara fotoğraf pdf yap', s: ['"Tara"ya dokun ve belgenin fotoğrafını çek. Kenarları kendiliğinden bulunur, istersen düzelt.', '"Sayfa ekle" ile devam et, bitince "Bitir"e dokun.', 'PDF\'i paylaş ya da telefonuna kaydet.'], n: 'Tarayıcı menüsünden "Ana ekrana ekle"yi seçersen uygulama gibi açılır, internetsiz de çalışır.' },
+    { q: 'Telefonda belge tarama', tel: 1, k: 'kamera tara fotoğraf pdf yap', s: ['"Tara"ya dokun, telefonu belgenin üstünde tut. Belgeyi kendisi bulur ve çeker.', 'Bütün sayfalar bitince "Bitti"ye, sonra "Kaydet"e dokun.', 'PDF\'i paylaş ya da telefonuna kaydet.'], n: 'Tarayıcı menüsünden "Ana ekrana ekle"yi seçersen uygulama gibi açılır, internetsiz de çalışır.' },
     { q: 'Telefonda taradığım belge bilgisayara nasıl gelir?', k: 'eşitle drive google aktar', s: ['Telefonda ve bilgisayarda aynı Google hesabıyla giriş yap.', 'Telefonda belgeyi tara ya da "Dosya gönder"le hazır bir dosya seç.', 'Belge birkaç saniye içinde bilgisayarda "Drive belgelerim"in altında çıkar.'], n: 'Bu bölüm Google bağlantısı kurulduktan sonra çalışır. Belgeler yalnızca senin Google Drive\'ında durur.' },
   ] },
   { id: 'sorun', t: 'Sorun çözme', ic: 'life-buoy', l: [
+    { q: 'Telefonda kamera açılmıyor', tel: 1, k: 'izin engelli siyah ekran', s: ['Adres çubuğundaki kilit ya da ayar simgesine dokun, "İzinler"den kamerayı aç ve sayfayı yenile.', 'iPhone\'da Ayarlar › Uygulamalar › Safari › Kamera bölümünden izin ver.', 'Yine olmazsa "Fotoğraf çek"e dokun. Telefonun kendi kamerası açılır, belge fotoğrafta bulunur.'] },
     { q: 'Yazıyı seçemiyorum ya da değiştiremiyorum', c: 'ocr', k: 'tıklanmıyor resim taranmış', s: ['Sayfa büyük olasılıkla taranmış bir resimdir. "Dönüştür › Yazıyı tanı"yı kullan.', 'Belge parolayla korunuyorsa "Koru ve imzala › Parolayı kaldır"a bas ve parolayı yaz.'] },
     { q: 'Çevrilen Word belgesinde bir yer kaydı', c: 'word', k: 'bozuk düzen kayma', s: ['Çevirme penceresinde "Sayfa birebir"i seçip yeniden dene. Her şey aslındaki yerinde kalır.', 'Belge taranmışsa dilinin doğru seçildiğinden emin ol.'] },
     { q: 'Tarayıcım listede yok', c: 'scanner', pc: 1, k: 'tarayıcı görünmüyor bulunamadı', s: ['Tarayıcının açık olduğunu ve kablosunu denetle.', 'Windows\'un "Faks ve Tarama" uygulamasında görünüyor mu, bak. Orada da yoksa üreticinin sürücüsünü kur.'], n: 'Yalnızca kendi programıyla çalışan bazı tarayıcılar başka programlarda görünmez. Onlarla tarayıp dosyayı burada açabilirsin.' },
@@ -100,7 +103,10 @@ export const KEYS = [
 export const NEWS = [
   ['0.5', 'Aralık 2026', [
     ['Telefon uygulaması yayında', 'marspdf.github.io/telefon adresinden açılıyor. Bilgisayarda "Telefonda aç"a tıklayıp kodu okutman yeterli.'],
-    ['Taramaların telefonda duruyor', 'Taradığın belgeler listede kalıyor. Aç, düzenle, paylaş ya da telefonuna kaydet.'],
+    ['Telefonda tarama baştan yapıldı', 'Kamera belgeyi kendisi buluyor, sabit durunca çekiyor, sonra sıradaki sayfayı bekliyor. Kitap, kimlik kartı, beyaz tahta ve kartvizit için ayrı seçenek var.'],
+    ['Taranan sayfaları düzenleme', 'Kırpma, süzgeç, parlaklık, leke silme, sayfa boyutu ve sıralama. Kıvrık sayfalar düzleşiyor, gölgeler siliniyor.'],
+    ['Taramaların telefonda duruyor', 'Taradığın belgeler listede kalıyor. Aç, düzenle, paylaş, telefonuna kaydet ya da sonradan sayfa ekle.'],
+    ['Excel\'de tutarlar', '1.200 TL gibi tutarlar doğru sayıya dönüşüyor, saatler saat olarak geliyor.'],
     ['Kaynak kod açıldı', 'Programın bütün kodu GitHub\'da. Bağlantısı Yardım › Hakkında\'da.'],
   ]],
   ['0.4', 'Aralık 2026', [

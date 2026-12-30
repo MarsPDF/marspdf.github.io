@@ -86,7 +86,7 @@ async function saveNew() {
 async function saveAs() {
   const d = cur; if (!d) return false; let path = null; if (native) { path = await native.pickSave(d.name); if (!path) return false; }
   const b = busy('Kaydediliyor…');
-  try { const bytes = d.readOnly ? d.sources[0].bytes : await output(); if (native) { await native.save(path, bytes); d.path = path; d.cloud = null; d.name = path.split(/[\\/]/).pop(); toast('Kaydedildi.'); } else { downloadBytes(d.name, bytes); if (d.qid) await stored(d.qid, { name: d.name, bytes, time: Date.now() }).catch(console.warn); } d.dirty = false; d.saved = d.sid; forget(d); tabs(); show2(); return true; }
+  try { const bytes = d.readOnly ? d.sources[0].bytes : await output(); if (native) { await native.save(path, bytes); d.path = path; d.cloud = null; d.name = path.split(/[\\/]/).pop(); toast('Kaydedildi.'); } else { downloadBytes(d.name, bytes); if (d.qid) await stored(d.qid, { name: d.name, bytes, time: Date.now(), elden: 1 }).catch(console.warn); } d.dirty = false; d.saved = d.sid; forget(d); tabs(); show2(); return true; }
   catch (e) { fail(e, 'Kaydedilemedi: '); return false; } finally { b.done(); }
 }
 async function toCloud() {
@@ -118,15 +118,23 @@ async function flush() { // çevrimdışıyken biriken gönderimler
 }
 // telefonda duran taramalar (yerel: 1). Google bağlantısı yoksa taranan belge burada kalır; paylaşılır, kaydedilir ya da açılır
 async function stored(id, v) { const q = queue.find(x => x.id === id); if (!q) return; Object.assign(q, v); await store.put('queue', q); queue = await store.all('queue'); if (!cur && !scanning) home(); }
-async function keep(name, bytes) {
-  const q = { id: Date.now() + Math.random(), name: pdfName(name), bytes, yerel: 1, time: Date.now() }; try { await store.put('queue', q); queue = await store.all('queue'); } catch (e) { console.error(e); toast('Tarama bu tarayıcıda saklanamadı. Kapatmadan önce telefonuna kaydet.', { error: true, ms: 12000 }); } home();
+async function keep(name, bytes, sayfalar, qid) { // sayfalar: taramanın fotoğrafları, sonradan sayfa eklemek ve düzeltmek için; qid: yeniden düzenlenen tarama
+  const q = { id: qid || Date.now() + Math.random(), name: pdfName(name), bytes, yerel: 1, time: Date.now() }; if (sayfalar) try { await store.put('sayfa', { id: q.id, sayfalar }); q.sayfa = sayfalar.length; } catch (e) { console.warn('sayfalar saklanamadı', e); }
+  if (qid) for (const d of docs.filter(d => d.qid === qid)) { d.qid = null; docs.splice(docs.indexOf(d), 1); if (cur === d) cur = null; d.destroy(); } try { await store.put('queue', q); queue = await store.all('queue'); } catch (e) { console.error(e); toast('Tarama bu tarayıcıda saklanamadı. Kapatmadan önce telefonuna kaydet.', { error: true, ms: 12000 }); } home();
   const r = await ask({ title: 'PDF hazır', text: `${q.name} (${fmtSize(bytes.length)})`, ok: 'Paylaş', cancel: 'Kapat', extra: [['ac', 'Aç'], ['indir', 'Kaydet']] }); if (r?.button === 'ok') await shareIt(q); else if (r?.button === 'indir') downloadBytes(q.name, q.bytes); else if (r?.button === 'ac') await openStored(q);
 }
 const shareIt = async q => (await import('./posta.js')).share(q.name, q.bytes);
 async function openStored(q) { const same = docs.find(d => d.qid === q.id); if (same) return select(same); const d = await openBytes(q.name, q.bytes.slice()); if (d) d.qid = q.id; }
 const fromGallery = async () => { const l = await pickFiles({ accept: 'image/*', multiple: true }); if (l.length) scan({ files: l }); };
-async function send(name, bytes) { // telefondan gönder: önce cihaza yaz, sonra yükle; bağlantı koparsa kaybolmaz
-  if (solo()) return keep(name, bytes);
+async function resimVer(l) { // tarama resim olarak kaydedilir ya da paylaşılır; pencere kapatılana kadar ikisi de yapılabilir
+  const P = await import('./posta.js'), boy = fmtSize(l.reduce((n, f) => n + f.size, 0)); for (;;) { const r = await ask({ title: l.length > 1 ? `${l.length} resim hazır` : 'Resim hazır', text: `${l[0].name}${l.length > 1 ? ' ve diğerleri' : ''} (${boy})`, ok: 'Paylaş', cancel: 'Kapat', extra: [['indir', 'Kaydet']] }); if (!r) return; if (r.button === 'indir') { for (const f of l) { downloadBytes(f.name, f, 'image/jpeg'); await new Promise(z => setTimeout(z, 350)); } toast(l.length > 1 ? 'Resimler telefonuna indirildi.' : 'Resim telefonuna indirildi.'); } else await P.shareFiles(l, l[0].name.replace(/\.jpg$/i, '')); }
+}
+async function yenidenTara(q) { // kaydedilmiş taramanın sayfalarını yeniden aç: sayfa ekle, kırp, sırala
+  const k = await store.get('sayfa', q.id).catch(() => null); if (!k) return toast('Bu taramanın fotoğrafları artık saklı değil.', { error: true }); if (q.elden && !await ask({ title: 'Sayfaları yeniden düzenle', text: 'Bu belgeye sonradan eklediğin yazı, imza ve notlar silinir. Fotoğraflar ilk hâlinden yeniden düzenlenir.', ok: 'Devam et' })) return;
+  if (await pendingScan() && !await ask({ title: 'Yarım kalan tarama var', text: 'Devam edersen yarım kalan taramanın sayfaları silinir.', ok: 'Devam et', danger: true })) return; scan({ sayfalar: k.sayfalar, ad: q.name.replace(/\.pdf$/i, ''), qid: q.id });
+}
+async function send(name, bytes, sayfalar, qid) { // telefondan gönder: önce cihaza yaz, sonra yükle; bağlantı koparsa kaybolmaz
+  if (solo()) return keep(name, bytes, sayfalar, qid);
   await store.put('queue', { id: Date.now() + Math.random(), name: pdfName(name), bytes }); queue = await store.all('queue');
   if (!cloud.signedIn) { home(); if (cloud.configured) toast("Belge hazır. PC'de görünmesi için Google ile giriş yap.", { action: 'Giriş yap', onaction: signIn, ms: 12000 }); return; }
   const b = busy('Gönderiliyor…'); try { await flush(); } finally { b.done(); } await refresh();
@@ -141,7 +149,7 @@ async function withText(bytes) { // taranan sayfalara aranabilir yazı katmanı
 }
 function scan(o = {}) {
   scanning = true; view();
-  startScan(async r => { scanning = false; scans = 0; view(); if (cur) show(cur); if (!r) { scans = await pendingScan(); if (!cur) home(); return; } if (r.ocr) r.bytes = await withText(r.bytes); if (r.add && cur) { const n = cur.pages.length; await insertPdf([new File([r.bytes], r.name)], n); } else if (native) await openBytes(r.name, r.bytes, { dirty: true }); else await send(r.name, r.bytes); }, { ...o, doc: cur && !cur.readOnly ? cur.name.replace(/\.pdf$/i, '') : null });
+  startScan(async r => { scanning = false; scans = 0; view(); if (cur) show(cur); if (!r) { scans = await pendingScan(); if (!cur) home(); return; } if (r.resimler) { home(); return resimVer(r.resimler); } if (r.ocr) r.bytes = await withText(r.bytes); if (r.add && cur) { const n = cur.pages.length; await insertPdf([new File([r.bytes], r.name)], n); } else if (native) await openBytes(r.name, r.bytes, { dirty: true }); else await send(r.name, r.bytes, r.sayfalar, o.qid); }, { ...o, doc: cur && !cur.readOnly ? cur.name.replace(/\.pdf$/i, '') : null });
 }
 
 // ---------- yeni belge yolları ----------
@@ -199,9 +207,9 @@ function home() {
 }
 function ownRow(q) { // telefonda duran tarama
   const d = () => docs.find(x => x.qid === q.id); return h('li', {}, h('button.file', { type: 'button', onclick: () => openStored(q) }, icon('file-text', 22), h('span.fn', {}, h('b', {}, q.name.replace(/\.pdf$/i, '')), h('small', {}, `${fmtDate(q.time)} · ${fmtSize(q.bytes.length)}`))), iconBtn('send', `${q.name} paylaş`, () => shareIt(q)),
-    iconBtn('ellipsis-vertical', `${q.name} seçenekleri`, e => menu(e.currentTarget, [['file-text', 'Aç', () => openStored(q)], ['send', 'Paylaş', () => shareIt(q)], ['download', 'Telefona kaydet', () => downloadBytes(q.name, q.bytes)], ...(cloud.configured ? [['cloud-upload', "PC'ye gönder", async () => { await stored(q.id, { yerel: 0 }); if (!cloud.signedIn && !await signIn()) return; await flush(); await refresh(); }]] : []),
+    iconBtn('ellipsis-vertical', `${q.name} seçenekleri`, e => menu(e.currentTarget, [['file-text', 'Aç', () => openStored(q)], ['send', 'Paylaş', () => shareIt(q)], ['download', 'Telefona kaydet', () => downloadBytes(q.name, q.bytes)], q.sayfa && ['images', 'Sayfa ekle, düzenle', () => yenidenTara(q)], ...(cloud.configured ? [['cloud-upload', "PC'ye gönder", async () => { await stored(q.id, { yerel: 0 }); if (!cloud.signedIn && !await signIn()) return; await flush(); await refresh(); }]] : []),
       ['pencil', 'Yeniden adlandır', async () => { const r = await ask({ title: 'Yeniden adlandır', fields: [{ key: 'n', label: 'Ad', value: q.name.replace(/\.pdf$/i, '') }], ok: 'Kaydet' }); if (!r?.n.trim()) return; const n = pdfName(r.n); if (d()) d().name = n; await stored(q.id, { name: n }); tabs(); }],
-      ['trash-2', 'Sil', async () => { if (!await ask({ title: 'Tarama silinsin mi?', text: `"${q.name}" bu telefondan kalıcı olarak silinir.`, ok: 'Sil', danger: true })) return; if (d()) { d().qid = null; d().dirty = true; } await store.del('queue', q.id); queue = queue.filter(x => x !== q && x.id !== q.id); home(); }, 'danger']])));
+      ['trash-2', 'Sil', async () => { if (!await ask({ title: 'Tarama silinsin mi?', text: `"${q.name}" bu telefondan kalıcı olarak silinir.`, ok: 'Sil', danger: true })) return; if (d()) { d().qid = null; d().dirty = true; } await store.del('queue', q.id); await store.del('sayfa', q.id).catch(() => {}); queue = queue.filter(x => x !== q && x.id !== q.id); home(); }, 'danger']])));
 }
 function row(f) {
   const isNew = seen && !(f.id in seen);
