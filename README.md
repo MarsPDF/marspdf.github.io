@@ -61,7 +61,7 @@ Kendi kopyanı yayımlayacaksan Google Cloud'da kendi istemci kimliklerini aç:
 
 1. Yeni bir proje aç, **Google Drive API**'yi etkinleştir ve izin ekranını doldur (kapsam: `.../auth/drive.file`).
 2. **Web uygulaması** türünde bir OAuth istemcisi ekle. JavaScript kaynağı sitenin adresi, yönlendirme adresi `<telefon sayfasının adresi>/oturum.html` olmalı. Kimliği `web/js/config.js` içindeki `WEB_CLIENT_ID`'ye yaz.
-3. **Masaüstü uygulaması** türünde bir istemci daha ekle ve kimliğini `electron/google-config.json`'a yaz. İki istemci aynı projede olmalı, yoksa birbirinin dosyalarını göremezler.
+3. **Masaüstü uygulaması** türünde bir istemci daha ekle ve kimliğini, gizli anahtarıyla birlikte `electron/google-config.json` biçiminde bir dosyaya yaz. Bu dosyayı depoya koyma, paketlerken yerini söyle: `GOOGLE_PC=<dosya> npm run paket`. İki istemci aynı projede olmalı, yoksa birbirinin dosyalarını göremezler.
 
 Kimlikler boşsa giriş düğmeleri görünmez, geri kalan her şey çalışır. `web` klasörü herhangi bir HTTPS sunucusunda yayımlanabilir.
 
