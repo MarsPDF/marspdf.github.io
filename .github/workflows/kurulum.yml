@@ -1,16 +1,10 @@
-# Windows kurulum dosyasını hazırlar ve gerçek Windows'ta dener. "yayimla" işaretlenirse ya da v0.5.0 gibi bir etiket gelirse GitHub'da sürüm olarak yayımlar.
+# Windows kurulum dosyasını hazırlar ve gerçek Windows'ta dener. Yayımlanan dosya burada hazırlanmaz: Google girişinin masaüstü kimliği depoda durmadığı için bu dosyada giriş kapalıdır (README, "Yeni sürüm yayımlamak").
 name: Kurulum
 on:
   push:
     branches: [main]
     paths: ['electron/**', 'scripts/kurulum/**', 'scripts/kurulum.mjs', 'scripts/paket.mjs', 'package.json', 'package-lock.json', 'test/windows.mjs', 'test/pencere.ps1', '.github/workflows/kurulum.yml']
-    tags: ['v*']
   workflow_dispatch:
-    inputs:
-      yayimla:
-        description: Denemeler geçerse sürüm olarak yayımla
-        type: boolean
-        default: false
 permissions:
   contents: read
 concurrency:
@@ -71,23 +65,3 @@ jobs:
         with:
           name: resimler
           path: resimler
-  yayimla:
-    needs: dene
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.yayimla
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: write
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v4
-        with:
-          name: kurulum
-      - name: Sürümü yayımla, sonra siteyi yenile (indirme düğmesi için)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          S=$(node -p "require('./package.json').version")
-          node scripts/yenilik.mjs > yenilik.md
-          gh release create "v$S" MarsPDF-Kurulum.exe --target "$GITHUB_SHA" --title "MarsPDF ${S%.0}" --notes-file yenilik.md
-          gh workflow run site.yml

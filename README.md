@@ -53,6 +53,15 @@ Başka bir işletim sisteminde, Windows için indirilmiş Electron klasörünü 
 - Windows'un Uygulamalar listesine yazılır. Kaldırıcı yalnızca kurduğu dosyaları ve kayıtları siler, kişisel ayarları ancak istenirse siler.
 - Sessiz kurulum: `Kurulum.exe /S`, sessiz kaldırma: `Kaldir.exe /S`. Öteki seçenekler `scripts/kurulum/kurulum.nsi` dosyasının başında yazar.
 
+### Yeni sürüm yayımlamak
+
+1. Sürümü `package.json`, `package-lock.json` ve `web/js/config.js` içinde yükselt, yenilikleri `web/js/kilavuz.js`'e yaz.
+2. `GOOGLE_PC=<dosya> npm run paket` ve `npm run kurulum` çalıştır. Dosyanın adını `MarsPDF-Kurulum.exe` yap; sitedeki indirme düğmesi bu adı arar.
+3. GitHub'da `v<sürüm>` etiketiyle sürüm aç, dosyayı ekle. Açıklamasını `node scripts/yenilik.mjs` yazar.
+4. "Site" iş akışını bir kez elle çalıştır.
+
+"Kurulum" iş akışının hazırladığı dosya yalnızca deneme içindir: masaüstü istemci kimliği depoda olmadığından Google girişi kapalıdır.
+
 ## Google Drive eşitlemesi
 
 Telefonda taranan belge, aynı Google hesabıyla girilen bilgisayarda kendiliğinden görünür. Yalnızca `drive.file` izni istenir: MarsPDF Drive'da sadece kendi yüklediği dosyaları görür. Arada başka bir sunucu yoktur.
