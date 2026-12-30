@@ -19,9 +19,10 @@ async function cihaz() { const u = navigator.userAgent; if (/iPhone|iPod/.test(u
 
 // ---------- bağlanma ----------
 export async function bagla(s, { sessiz } = {}) { // s: karekoddaki sayı -> bağlanan bilgisayar ya da null
-  if (!navigator.onLine) { toast('Bağlanmak için internet gerekiyor. Telefonun çevrimdışı görünüyor.', { error: true }); return null; } const b = busy('Bilgisayara bağlanılıyor…'); let es;
+  if (!navigator.onLine) { toast('Bağlanmak için internet gerekiyor. Telefonun çevrimdışı görünüyor.', { error: true }); return null; } const b = busy('Bilgisayara bağlanılıyor…'), eski = new Map(K.es.map(e => [e.id, e.yol])); let es;
   try { es = await esles(s); } catch (e) { console.warn(e); toast(e.message, { error: true, ms: 14000, action: 'Kodu okut', onaction: () => okut() }); return null; } finally { b.done(); }
-  if (localStorage.pcOto == null) localStorage.pcOto = '1'; basla(); A.yenile(); if (!sessiz) baglandi(es); return es;
+  if (localStorage.pcOto == null) localStorage.pcOto = '1'; basla(); A.yenile(); if (eski.has(es.id) && eski.get(es.id) !== es.yol) { const l = L.B.belge.filter(b => b.pc?.es === es.id && b.pc.d === 'depo'); if (l.length) sirala(es, l); } // bilgisayar artık öteki adresi dinliyor, bekleyenler oradan yeniden gider
+  if (!sessiz) baglandi(es); return es;
 }
 const otoSatir = () => { const e = h('button.satir', { type: 'button', role: 'switch', 'aria-checked': oto(), onclick: () => { localStorage.pcOto = oto() ? '0' : '1'; e.setAttribute('aria-checked', oto()); A.yenile(); } }, icon('monitor-up', 22), h('span', {}, h('b', {}, 'Taradıklarım kendiliğinden gitsin'), h('small', {}, 'Kaydettiğin her tarama bilgisayarına da gönderilir')), h('i.anahtar')); return e; };
 const isler = (es, kapat) => { const is = (ic, ad, alt, fn, cls) => satir(ic, ad, alt, () => { kapat(); fn(); }, cls); return [is('camera', 'Kâğıt tara ve gönder', 'Kaydedince bilgisayarında açılır', () => { tek = es.id; A.tara({ camera: true }); }), is('file-up', 'Telefondan dosya gönder', 'PDF, resim, Word, Excel ve diğerleri', () => dosyaGonder(es)), L.B.belge.length > 0 && is('files', 'MarsPDF\'teki belgelerden gönder', null, () => secGonder(es))]; };

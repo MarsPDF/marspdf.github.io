@@ -23,8 +23,11 @@ jobs:
       - run: node test/telefon.mjs
       - run: node test/form.mjs
       - run: node test/google.mjs
-      - run: node test/kopru.mjs
-      - run: node test/gercek.mjs
+      - run: node test/kopru.mjs b
+      - run: node test/kopru.mjs a
+      - run: node test/gercek.mjs b
+      - run: node test/gercek.mjs a
+        if: always()
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android, path: test/out/*.png, if-no-files-found: ignore }
@@ -39,7 +42,10 @@ jobs:
       - run: npx playwright install webkit
       - run: node test/telefon.mjs
         env: { MOTOR: webkit }
-      - run: node test/gercek.mjs
+      - run: node test/gercek.mjs b
+        if: always()
+        env: { MOTOR: webkit }
+      - run: node test/gercek.mjs a
         if: always()
         env: { MOTOR: webkit }
       - run: node test/resimyaz.mjs test/out/tf-ana-dolu.png test/out/tf-belge.png test/out/tf-belgeler.png test/out/tf-menu.png test/out/tf-paylas.png test/out/tf-metin.png test/out/tf-sayfalar.png test/out/tf-hata.png

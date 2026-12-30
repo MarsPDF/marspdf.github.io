@@ -68,10 +68,12 @@ Başka bir işletim sisteminde, Windows için indirilmiş Electron klasörünü 
 Bilgisayardaki QR kodun içinde bir kez kullanılan gizli bir sayı vardır. Telefon kodu okutunca iki cihaz ortak bir anahtar belirler. Kod `web/js/kopru.js` dosyasındadır.
 
 - İki cihaz birbirini görüyorsa belge doğrudan gider (WebRTC).
-- Görmüyorsa ya da karşı taraf kapalıysa AES-256-GCM ile şifrelenmiş parçaları Firebase Realtime Database'e konur. Karşı taraf alınca silinir. Alınmayanları uygulamalar ve haftada bir çalışan "Temizlik" iş akışı iki ay sonra siler.
+- Görmüyorsa ya da karşı taraf kapalıysa AES-256-GCM ile şifrelenmiş parçaları Firebase'deki geçici bir depoya (Cloud Firestore) konur. Karşı taraf alınca silinir. Alınmayanları uygulamalar ve haftada bir çalışan "Temizlik" iş akışı iki ay sonra siler.
 - Anahtar hiçbir sunucuya gitmez. QR koddaki sayı adresin `#` bölümünde olduğu için siteye de gönderilmez.
 
-Kendi kopyanı yayımlayacaksan Firebase'de bir Realtime Database aç, `firebase/kurallar.json` içindeki kuralları yayımla, adresini `web/js/config.js` içindeki `KOPRU`'ya ve `web/index.html` içindeki `connect-src` listesine yaz. Ücretsiz plan yeterlidir.
+Depo işleri `web/js/depo.js` dosyasındadır ve iki yol bilir. Yeni bağlantılar `firestore.googleapis.com` üzerinden kurulur; şirket ve okul ağları bu adresi çoğunlukla kapatmaz. 0.6 sürümüyle kurulmuş bağlantılar Realtime Database'den sürer.
+
+Kendi kopyanı yayımlayacaksan Firebase'de bir Cloud Firestore ve bir Realtime Database aç, `firebase/firestore.rules` ve `firebase/kurallar.json` içindeki kuralları yayımla, `web/js/config.js` içindeki `PROJE` ve `KOPRU` değerlerini, `web/index.html` içindeki `connect-src` listesini kendininkiyle değiştir. Ücretsiz plan yeterlidir.
 
 ## Google Drive eşitlemesi
 
@@ -96,7 +98,7 @@ Chrome kurulu bir bilgisayarda `npm test`. Kurulum denemesi (`test/kurulum.mjs`)
 | `web/` | arayüz ve bütün PDF işlemleri; bilgisayar ile telefon aynı kodu kullanır |
 | `electron/` | Windows programı: pencere, dosyalar, yazıcı, tarayıcı, Office, e-imza kartı |
 | `site/` | tanıtım ve gizlilik sayfaları; `npm run site` telefon uygulamasıyla birleştirir, `main` dalına itilince GitHub Actions yayımlar |
-| `firebase/` | QR kodla aktarmanın kullandığı veritabanının kuralları |
+| `firebase/` | QR kodla aktarmanın kullandığı veritabanlarının kuralları |
 | `scripts/` | kütüphaneleri hazırlama, paketleme ve kurulum dosyası |
 | `test/` | denemeler |
 

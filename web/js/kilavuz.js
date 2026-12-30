@@ -89,7 +89,7 @@ export const GUIDE = [
     { q: 'Gönderdiğim belgeyi başkası görebilir mi?', k: 'güvenlik gizlilik şifre firebase sunucu nerede durur', s: ['İki cihaz aynı ağdaysa belge doğrudan birinden öbürüne gider.', 'Değilse cihazında şifrelenir ve Google Firebase\'deki geçici bir depodan geçer. Şifre yalnızca senin iki cihazında durur, belgeyi başka kimse açamaz.', 'Öbür cihaz belgeyi alınca depodaki kopya silinir. Alınmayan belgeler yaklaşık iki ay sonra kendiliğinden silinir.'], n: 'Telefonundaki ve bilgisayarındaki belgelere dokunulmaz, yalnızca aradaki kopya silinir.' },
   ] },
   { id: 'sorun', t: 'Sorun çözme', ic: 'life-buoy', l: [
-    { q: 'Telefon bilgisayara bağlanmıyor', k: 'qr kod okunmuyor yanıt gelmedi eşleşme', s: ['Bilgisayarda "Telefonu bağla" penceresi açık kalsın ve iki cihaz da internete bağlı olsun.', 'Her kod bir kez kullanılır. Pencereyi kapatıp yeniden aç ve yeni kodu okut.', 'iPhone\'da MarsPDF\'i ana ekrandan kullanıyorsan kodu uygulamanın içinden okut: ana sayfada üstteki QR simgesi.', 'İki cihazın tarih ve saatinin doğru olduğuna bak.'] },
+    { q: 'Telefon bilgisayara bağlanmıyor', k: 'qr kod okunmuyor yanıt gelmedi eşleşme', s: ['Bilgisayarda "Telefonu bağla" penceresi açık kalsın ve iki cihaz da internete bağlı olsun.', 'Her kod bir kez kullanılır. Pencereyi kapatıp yeniden aç ve yeni kodu okut.', 'iPhone\'da MarsPDF\'i ana ekrandan kullanıyorsan kodu uygulamanın içinden okut: ana sayfada üstteki QR simgesi.', 'İki cihazın tarih ve saatinin doğru olduğuna bak.'], n: 'Şirket ve okul ağlarında da çalışır. Ağ Google\'ı da kapatmışsa bilgisayardaki pencere bunu yazar. O zaman ağı yöneten kişiden firestore.googleapis.com adresine izin vermesini iste ya da başka bir ağa bağlan.' },
     { q: 'Telefonda kamera açılmıyor', tel: 1, k: 'izin engelli siyah ekran', s: ['Adres çubuğundaki kilit ya da ayar simgesine dokun, "İzinler"den kamerayı aç ve sayfayı yenile.', 'iPhone\'da Ayarlar › Uygulamalar › Safari › Kamera bölümünden izin ver.', 'Yine olmazsa "Fotoğraf çek"e dokun. Telefonun kendi kamerası açılır, belge fotoğrafta bulunur.'] },
     { q: 'Yazıyı seçemiyorum ya da değiştiremiyorum', c: 'ocr', k: 'tıklanmıyor resim taranmış', s: ['Sayfa büyük olasılıkla taranmış bir resimdir. "Dönüştür › Yazıyı tanı"yı kullan.', 'Belge parolayla korunuyorsa "Koru ve imzala › Parolayı kaldır"a bas ve parolayı yaz.'] },
     { q: 'Çevrilen Word belgesinde bir yer kaydı', c: 'word', k: 'bozuk düzen kayma', s: ['Çevirme penceresinde "Sayfa birebir"i seçip yeniden dene. Her şey aslındaki yerinde kalır.', 'Belge taranmışsa dilinin doğru seçildiğinden emin ol.'] },
@@ -106,6 +106,11 @@ export const KEYS = [
   ['Görünüm', [['Ctrl+artı / eksi', 'Büyüt, küçült'], ['Ctrl+0', 'Tam sayfa'], ['Ctrl+1', 'Gerçek boyut'], ['Ctrl+2', 'Genişliğe sığdır'], ['F11', 'Tam ekran']]],
 ];
 export const NEWS = [
+  ['0.6.1', 'Aralık 2026', [
+    ['Şirket ve okul ağlarında da bağlanıyor', 'QR kodla bağlantı, bazı adresleri kapatan ağlarda da çalışıyor. Bağlanmayan bir bilgisayar varsa orada yeni kod aç ve telefonunla bir kez daha okut.'],
+    ['Bağlanamıyorsa nedenini yazıyor', 'Ağ bağlantıyı tümden engelliyorsa "Telefonu bağla" penceresi bunu ve ne yapabileceğini söyler.'],
+    ['Google girişi', 'Vekil sunucu kullanan şirket ağlarında da tamamlanıyor.'],
+  ]],
   ['0.6', 'Aralık 2026', [
     ['Telefon QR kodla bağlanıyor', 'Bilgisayarda "Telefonu bağla"yı seç, çıkan kodu telefonunla okut. Google hesabı ve aynı Wi-Fi gerekmez, bir kez bağlaman yeterli.'],
     ['Taradığın bilgisayarda açılıyor', 'Telefonda kaydettiğin tarama kendiliğinden bilgisayarına gelir ve Belgeler\\MarsPDF klasörüne kaydedilir. Telefonundaki resim, Word ve Excel dosyalarını da gönderebilirsin.'],

@@ -1,14 +1,15 @@
 // Google hesabı olmadan telefonla bilgisayar arasında belge taşır. Bilgisayardaki QR kodun içinde gizli bir sayı vardır; onu okutan telefonla bilgisayar eşleşir ve her çiftin kendi şifresi olur.
 // İki cihaz birbirini görüyorsa (aynı Wi-Fi gibi) belge doğrudan gider (WebRTC). Görmüyorsa şifreli parçaları Google Firebase'e konur, karşı taraf alınca silinir, hiç alınmayan iki ay sonra temizlenir. Şifre hiçbir sunucuya gitmez.
-// Veritabanı: k/<oda> görüşme yeri (p bilgisayarın, t telefonun bağlantı bilgisi; a telefondan, b bilgisayardan giden belgelerin künyesi), d/<belge> şifreli parçalar, z/<hafta> temizlik listesi. Kuralları: firebase/kurallar.json
-import { KOPRU, WEB_URL } from './config.js';
+// İki Google adresinden biri kullanılır (depo.js): yeni bağlantılar b'den kurulur, 0.6 sürümüyle kurulmuş olanlar a'dan sürer.
+import { WEB_URL } from './config.js';
 import { native } from './ui.js';
+import { YOL, hafta, tekrar, bekle } from './depo.js';
 
 const PC = !!native, BEN = PC ? 'p' : 't', OBUR = PC ? 't' : 'p', GIDEN = PC ? 'b' : 'a', GELEN = PC ? 'a' : 'b';
-const GUN = 864e5, HAFTA = 7 * GUN, PARCA = 585 * 1024, IZ = 99, AG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }; // IZ: parçaların yanına yazılan oda adı, temizlikte künye de silinebilsin diye
+const GUN = 864e5, PARCA = 585 * 1024, AG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 export const SINIR = 50 * 1048576; // doğrudan bağlantı yokken gidebilecek en büyük belge
 const al = (k, v) => { try { return JSON.parse(localStorage[k]) ?? v; } catch { return v; } }, sakla = (k, v) => { localStorage[k] = JSON.stringify(v); };
-const bekle = ms => new Promise(r => setTimeout(r, ms)), sure = (p, ms) => Promise.race([p, bekle(ms).then(() => null)]), vazgecti = () => Object.assign(new Error('Gönderme durduruldu.'), { vazgec: true });
+const sure = (p, ms) => Promise.race([p, bekle(ms).then(() => null)]), vazgecti = () => Object.assign(new Error('Gönderme durduruldu.'), { vazgec: true });
 
 // ---------- şifreleme ----------
 const metin = new TextEncoder(), cozucu = new TextDecoder(), rast = n => crypto.getRandomValues(new Uint8Array(n)), hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
@@ -23,22 +24,7 @@ async function kilitle(k, b, yer) { const iv = rast(12), c = new Uint8Array(awai
 async function coz(k, s, yer) { const b = kodCoz(s); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: metin.encode(yer) }, k, b.subarray(12))); }
 const kapa = (k, o, yer) => kilitle(k, metin.encode(JSON.stringify(o)), yer), ac = async (k, s, yer) => JSON.parse(cozucu.decode(await coz(k, s, yer)));
 
-// ---------- veritabanı ----------
-const hafta = (t = Date.now()) => String(Math.floor(t / HAFTA) * HAFTA);
-async function db(is, yol, veri) {
-  let r; try { r = await fetch(`${KOPRU}/${yol}.json${is === 'GET' ? '' : '?print=silent'}`, { method: is, body: veri === undefined ? undefined : JSON.stringify(veri), cache: 'no-store', signal: AbortSignal.timeout(90000) }); } catch { throw Object.assign(new Error('İnternet bağlantısı yok.'), { offline: true }); }
-  if (r.ok) return is === 'GET' ? r.json() : null; throw Object.assign(new Error(r.status === 401 ? 'Aktarma reddedildi. Cihazın tarih ve saat ayarını kontrol et.' : 'Aktarma hizmeti şu an yanıt vermiyor. Biraz sonra yeniden dene ya da iki cihazı aynı Wi-Fi\'ye bağla.'), { status: r.status });
-}
-async function tekrar(fn, dur) { for (let i = 0; ; i++) try { return await fn(); } catch (e) { if (i > 2 || dur?.() || e.status && e.status < 500 && e.status !== 429) throw e; await bekle(600 * 3 ** i); } }
-const birak = (...yollar) => Promise.all(yollar.map(y => tekrar(() => db('DELETE', y)).catch(e => console.warn('silinemedi', e.message))));
-function izle(yol, gel, seyrek) { // yoldaki değişiklikler: gel(son hâli, hepsi baştan mı geldi). Bağlantı kopunca kendisi yeniden kurar; canlı izlenemiyorsa aralıklı bakar
-  let akis = null, veri = {}, kapali = false, zam, nobet, n = 0; const nobetci = () => { clearTimeout(nobet); nobet = setTimeout(yeniden, 80000); }; // sunucu yarım dakikada bir ses verir
-  const bak = () => db('GET', yol).then(v => { if (!kapali) gel(veri = v || {}, true); }).catch(() => {}), kes = () => { akis?.close(); akis = null; clearTimeout(zam); clearTimeout(nobet); };
-  const yeniden = () => { kes(); if (kapali) return; if (n > 1) bak(); zam = setTimeout(baslat, Math.min(60000, 1500 * 2 ** n++)); };
-  const isle = e => { nobetci(); n = 0; const { path, data } = JSON.parse(e.data), y = path.split('/').filter(Boolean); for (const [k, d] of e.type === 'patch' ? Object.entries(data) : [[null, data]]) { const z = k == null ? y : [...y, ...k.split('/')]; if (!z.length) { veri = d || {}; continue; } let o = veri; for (const q of z.slice(0, -1)) o = o[q] && typeof o[q] === 'object' ? o[q] : o[q] = {}; if (d === null) delete o[z.at(-1)]; else o[z.at(-1)] = d; } gel(veri, !y.length); };
-  const baslat = () => { if (seyrek) { bak(); zam = setTimeout(baslat, 20000); return; } akis = new EventSource(`${KOPRU}/${yol}.json`); nobetci(); for (const t of ['put', 'patch']) akis.addEventListener(t, isle); akis.addEventListener('keep-alive', nobetci); for (const t of ['cancel', 'auth_revoked']) akis.addEventListener(t, yeniden); akis.onerror = () => { if (akis?.readyState === 2) yeniden(); }; };
-  baslat(); return { kapat() { kapali = true; kes(); }, tazele() { n = 0; kes(); baslat(); } };
-}
+const birak = is => is.catch(e => console.warn('silinemedi', e.message)); // temizlik işi yarıda kalsa da aktarma sürer; kalanı haftalık temizlik alır
 
 // ---------- eşler ----------
 // K.geldi(belge): gelen belgeyi saklar, saklayamazsa hata verir. K.durum: ilerleme. K.ulasti: gönderilen belge karşıya geçti. K.degisti: bağlantı ya da liste değişti
@@ -46,9 +32,9 @@ export const K = { es: al('kopru', []), ad: PC ? 'Bilgisayar' : 'Telefon', acik:
 export const kim = localStorage.kopruKim ||= hex(rast(16)); // bu cihazın değişmeyen adı: aynı telefon yeniden okutunca ikinci kez eklenmesin
 const giden = al('kopruGiden', {}), gorulen = al('kopruGelen', []), hatlar = new Map(), suren = new Map(), yazEs = () => sakla('kopru', K.es);
 export const hat = es => { let h = hatlar.get(es.id); if (!h) hatlar.set(es.id, h = new Hat(es)); return h; }, bagli = es => hat(es).bagli, uyanik = es => hat(es).uyanik, bekleyen = id => giden[id] || null;
-function ekle(es) { const e = K.es.find(x => x.id === es.id); if (e) Object.assign(e, es); else K.es.unshift(es); yazEs(); if (K.acik) hat(e || es).ac(); K.degisti(); return e || es; }
-export async function kaldir(es, onlar) { // onlar: karşı taraf kaldırdı
-  const h = hat(es); if (onlar) h.anahtar().then(({ oda }) => birak('k/' + oda)); else { h.soyle({ t: 'kaldir' }); h.yaz(BEN, { kaldir: 1 }).then(async () => db('PUT', `z/${hafta()}/${(await h.anahtar()).oda}`, true)).catch(() => {}); } // karşı taraf bir daha açılmazsa haber iki ay sonra silinsin
+function ekle(es) { const e = K.es.find(x => x.id === es.id); if (e) { if (e.yol !== es.yol) hatlar.get(e.id)?.kapat(); Object.assign(e, es); } else K.es.unshift(es); yazEs(); if (K.acik) hat(e || es).ac(); K.degisti(); return e || es; }
+export async function kaldir(es, onlar) { // onlar: karşı taraf kaldırdı (haberi doğrudan bağlantıdan gelmiş olabilir, veritabanına yazdığı da varsın diye oda biraz sonra silinir)
+  const h = hat(es); if (onlar) setTimeout(() => h.anahtar().then(({ oda }) => birak(h.d.sil(oda))), 1500); else { h.soyle({ t: 'kaldir' }); h.yaz(BEN, { kaldir: 1 }).then(async () => h.d.kayit(hafta(), (await h.anahtar()).oda)).catch(() => {}); } // karşı taraf bir daha açılmazsa haber iki ay sonra silinsin
   K.es = K.es.filter(e => e.id !== es.id); for (const id in giden) if (giden[id].es === es.id) delete giden[id]; sakla('kopruGiden', giden); yazEs(); setTimeout(() => { h.kapat(); hatlar.delete(es.id); }, onlar ? 0 : 400); K.degisti(); if (onlar) K.kaldirildi(es);
 }
 const temizAd = ad => String(ad || '').split(/[\\/]/).pop().replace(/[:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(-160) || 'Belge.pdf';
@@ -59,21 +45,23 @@ function teslim(es, { id, ad, ozet, boy, onceki }, l, dogrudan) { // aynı belge
 }
 
 class Hat { // bir eşle aradaki bağlantı
-  constructor(es) { Object.assign(this, { es, pc: null, kanal: null, izleyen: null, veri: {}, tam: 0, sonSinyal: null, gorusme: null, cevap: null, sessiz: 0, gor: 0, dolayli: 0, alinan: null, yanit: new Map(), iniyor: new Set(), sira: Promise.resolve() }); }
+  constructor(es) { Object.assign(this, { es, pc: null, kanal: null, izleyen: null, veri: {}, tam: 0, sonSinyal: null, gorusme: null, cevap: null, sessiz: 0, gor: 0, dolayli: 0, kac: 0, soru: 0, alinan: null, yanit: new Map(), iniyor: new Set(), sira: Promise.resolve() }); }
   anahtar() { return this.a ||= turet(kodCoz(this.es.p)); }
+  get d() { return YOL[this.es.yol || 'a']; }
   get bagli() { return this.kanal?.readyState === 'open' && this.pc?.connectionState !== 'disconnected'; }
   get uyanik() { return this.bagli || Date.now() - this.gor < 90000; } // karşı taraf açık mı: bağlı ya da az önce ses verdi
-  async yaz(yer, o) { const { oda, k } = await this.anahtar(); return tekrar(async () => db('PUT', `k/${oda}/${yer}`, Date.now() + '.' + await kapa(k, o, `${oda}/${yer}`))); }
-  async ac() { const { oda } = await this.anahtar(); if (this.izleyen || !K.acik || !K.es.includes(this.es)) return; let is = Promise.resolve(); this.izleyen = izle('k/' + oda, (v, tam) => { v = structuredClone(v); is = is.then(() => this.bak(v, tam)).catch(e => console.warn('köprü', e)); }, K.es.indexOf(this.es) > 2); } // aynı anda en çok üç eş canlı izlenir, ötekilere 20 saniyede bir bakılır
-  kapat() { this.izleyen?.kapat(); this.izleyen = null; this.kopar(); }
+  async yaz(yer, o) { const { oda, k } = await this.anahtar(); return tekrar(async () => this.d.yaz(oda, yer, Date.now() + '.' + await kapa(k, o, `${oda}/${yer}`))); }
+  async ac() { const { oda } = await this.anahtar(); if (this.izleyen || !K.acik || !K.es.includes(this.es)) return; let is = Promise.resolve(); this.izleyen = this.d.izle(oda, (v, tam) => { v = structuredClone(v); is = is.then(() => this.bak(v, tam)).catch(e => console.warn('köprü', e)); }, K.es.indexOf(this.es) > 2); } // aynı anda en çok üç eş canlı izlenir, ötekilere aralıklı bakılır
+  kapat() { clearTimeout(this.soru); this.izleyen?.kapat(); this.izleyen = null; this.kopar(); }
   kopar() { const { pc, kanal } = this; this.pc = this.kanal = this.alinan = null; for (const f of this.yanit.values()) f({ t: 'koptu' }); this.yanit.clear(); try { kanal?.close(); pc?.close(); } catch {} if (kanal) { this.gor = 0; K.degisti(); } }
 
   // ----- odadaki değişiklikler -----
   async bak(v, tam) {
     this.veri = v; if (tam) this.tam = Date.now(); const s = v[OBUR];
     if (s && s !== this.sonSinyal) { this.sonSinyal = s; const { oda, k } = await this.anahtar(), i = s.indexOf('.'), o = await ac(k, s.slice(i + 1), `${oda}/${OBUR}`).catch(() => null); if (o?.kaldir) return kaldir(this.es, true); if (o && !(tam && Math.abs(Date.now() - s.slice(0, i)) > 3e5)) { this.gor = Date.now(); if (o.ad && o.ad !== this.es.ad) { this.es.ad = o.ad; yazEs(); } if (!PC) this.cevap?.(o); else if (o.o) this.cevapla(o).catch(e => console.warn('doğrudan bağlantı', e)); } }
-    for (const [id, x] of Object.entries(v[GELEN] || {})) this.indir(id, x); let d = 0;
-    for (const [id, x] of Object.entries(giden)) if (x.es === this.es.id) { if (v[GIDEN]?.[id]) x.gor = 1; else if (x.gor || x.t && this.tam > x.t) { delete giden[id]; d = 1; if (!tam) this.gor = Date.now(); K.ulasti(id, this.es, Date.now() - x.t > 53 * GUN); } } if (d) sakla('kopruGiden', giden); // üçüncü bilgi: belge alınmadan temizlenmiş olabilir
+    for (const [id, x] of Object.entries(v[GELEN] || {})) this.indir(id, x); let d = 0, belirsiz = false;
+    for (const [id, x] of Object.entries(giden)) if (x.es === this.es.id && (x.y || 'a') === (this.es.yol || 'a')) { if (v[GIDEN]?.[id]) x.gor = 1; else if (x.gor || x.t && this.tam > x.t) { delete giden[id]; d = 1; if (!tam) this.gor = Date.now(); K.ulasti(id, this.es, Date.now() - x.t > 53 * GUN); } else if (x.t) belirsiz = true; } if (d) sakla('kopruGiden', giden); // üçüncü bilgi: belge alınmadan temizlenmiş olabilir
+    if (belirsiz) { clearTimeout(this.soru); this.soru = setTimeout(() => this.izleyen?.bak(), 1200); } // künye hiç görülmeden kalkmış olabilir (iki değişiklik tek haberde birleşti): odanın son hâli sorulur
   }
 
   // ----- doğrudan bağlantı: telefon çağırır, bilgisayar yanıtlar -----
@@ -84,9 +72,9 @@ class Hat { // bir eşle aradaki bağlantı
   async gorus() {
     this.kopar(); const pc = this.pc = new RTCPeerConnection(AG), s = hex(rast(6)), k = pc.createDataChannel('belge'), { oda } = await this.anahtar(); this.kur(k, pc); await pc.setLocalDescription(); await topla(pc); await this.ac();
     const yanit = new Promise(r => { this.cevap = o => { if (o.s === s) r(o); }; }); await this.yaz('t', { s, o: pc.localDescription.sdp, ad: K.ad }); const o = await sure(yanit, 9000); if (this.pc !== pc) return this.bagli;
-    if (!o) { this.sessiz = Date.now(); this.gor = 0; this.kopar(); birak(`k/${oda}/t`); return false; } this.sessiz = 0; K.degisti(); if (!o.y) { this.dolayli = Date.now(); this.kopar(); birak(`k/${oda}/t`, `k/${oda}/p`); return false; } // y yoksa bilgisayar açık ama doğrudan bağlanamıyor
+    if (!o) { this.sessiz = Date.now(); this.gor = 0; this.kopar(); birak(this.d.cikar(oda, 't')); return false; } this.sessiz = 0; K.degisti(); if (!o.y) { this.dolayli = Date.now(); this.kac++; this.kopar(); birak(this.d.cikar(oda, 't', 'p')); return false; } // y yoksa bilgisayar açık ama doğrudan bağlanamıyor
     await pc.setRemoteDescription({ type: 'answer', sdp: o.y }); const oldu = await sure(new Promise(r => { const d = () => { if (k.readyState === 'open') r(true); else if (['failed', 'closed'].includes(pc.connectionState) || k.readyState === 'closed') r(false); }; k.addEventListener('open', d); k.addEventListener('close', d); pc.addEventListener('connectionstatechange', d); d(); }), 8000);
-    birak(`k/${oda}/t`, `k/${oda}/p`); if (!oldu && this.pc === pc) this.kopar(); this.dolayli = oldu ? 0 : Date.now(); return !!oldu;
+    birak(this.d.cikar(oda, 't', 'p')); if (!oldu && this.pc === pc) this.kopar(); this.dolayli = oldu ? 0 : Date.now(); this.kac = oldu ? 0 : this.kac + 1; return !!oldu;
   }
   async cevapla({ s, o }) {
     let y = null, pc; try { this.kopar(); pc = this.pc = new RTCPeerConnection(AG); pc.ondatachannel = e => this.kur(e.channel, pc); await pc.setRemoteDescription({ type: 'offer', sdp: o.replace(/^a=candidate:.* \S+\.local .*\r?\n/gm, '') }); await pc.setLocalDescription(); await topla(pc); y = pc.localDescription.sdp; } catch (e) { console.warn('doğrudan bağlantı kurulamadı', e); } // .local adresler Windows'ta güvenlik duvarı sorusu çıkarır, onlarsız da bulunuyor
@@ -107,7 +95,7 @@ class Hat { // bir eşle aradaki bağlantı
   // ----- gönderme -----
   gonder(d, ilerle, dur) { const is = this.sira.catch(() => {}).then(() => this.yolla(d, ilerle, dur)); this.sira = is; return is; }
   async yolla(d, ilerle, dur) {
-    if (dur?.()) throw vazgecti(); d.ozet = await sha(d.bytes); const buyuk = d.bytes.length > SINIR; if (!this.bagli && !PC && (buyuk || Date.now() - this.sessiz > 60000 && Date.now() - this.dolayli > 120000)) await sure(this.baglan(), buyuk ? 20000 : 5000);
+    if (dur?.()) throw vazgecti(); d.ozet = await sha(d.bytes); const buyuk = d.bytes.length > SINIR; if (!this.bagli && !PC && (buyuk || Date.now() - this.sessiz > 60000 && Date.now() - this.dolayli > Math.min(36e5, 12e4 * 4 ** Math.max(0, this.kac - 1)))) await sure(this.baglan(), buyuk ? 20000 : 5000);
     if (this.bagli) try { await this.dogrudan(d, ilerle, dur); return 'dogrudan'; } catch (e) { if (e.vazgec || e.dur) throw e; console.warn('doğrudan gitmedi, internetten gönderiliyor:', e.message); }
     if (buyuk) throw Object.assign(new Error(`Bu belge ${Math.round(d.bytes.length / 1048576)} MB. 50 MB'tan büyük belgeler yalnızca iki cihaz aynı Wi-Fi'deyken ve MarsPDF ikisinde de açıkken gider.`), { buyuk: true }); await this.depola(d, ilerle, dur); return 'depo';
   }
@@ -121,20 +109,20 @@ class Hat { // bir eşle aradaki bağlantı
     } catch (e) { if (!e.vazgec && !e.dur && this.kanal === k) this.kopar(); throw e; } finally { this.yanit.delete(id); }
   }
   async depola({ id, ad, bytes, ozet, onceki }, ilerle, dur) { // şifreli parçalar geçici depoya, en son künye
-    const { oda, k } = await this.anahtar(), n = Math.max(1, Math.ceil(bytes.length / PARCA)), h = hafta(); let j = 0, b = 0, hata = null; ilerle(0);
+    const { oda, k } = await this.anahtar(), D = this.d, n = Math.max(1, Math.ceil(bytes.length / PARCA)), h = hafta(); let j = 0, b = 0, hata = null; ilerle(0);
     try {
-      await tekrar(() => db('PUT', `z/${h}/${id}`, true), dur); await tekrar(() => db('PUT', `d/${id}/${IZ}`, oda), dur);
-      await Promise.all([0, 1, 2].map(async () => { while (j < n && !hata) { const i = j++; try { if (dur?.()) throw vazgecti(); const c = await kilitle(k, bytes.subarray(i * PARCA, (i + 1) * PARCA), `${id}/${i}`); await tekrar(() => db('PUT', `d/${id}/${i}`, c), dur); ilerle(++b / n); } catch (e) { hata ||= e; } } })); if (hata) throw hata; if (dur?.()) throw vazgecti();
-      giden[id] = { es: this.es.id, ad, t: 0 }; await this.yaz(`${GIDEN}/${id}`, { ad, boy: bytes.length, ozet, n, h, onceki }); if (giden[id]) Object.assign(giden[id], { t: Date.now(), h }); sakla('kopruGiden', giden);
-    } catch (e) { delete giden[id]; if (e.vazgec) birak(`d/${id}`, `z/${h}/${id}`); throw e; }
+      await D.kayit(h, id, oda);
+      await Promise.all([0, 1, 2].map(async () => { while (j < n && !hata) { const i = j++; try { if (dur?.()) throw vazgecti(); const c = await kilitle(k, bytes.subarray(i * PARCA, (i + 1) * PARCA), `${id}/${i}`); await tekrar(() => D.parcaYaz(id, i, c), dur); ilerle(++b / n); } catch (e) { hata ||= e; } } })); if (hata) throw hata; if (dur?.()) throw vazgecti();
+      giden[id] = { es: this.es.id, ad, t: 0, y: this.es.yol }; await this.yaz(`${GIDEN}/${id}`, { ad, boy: bytes.length, ozet, n, h, onceki }); if (giden[id]) Object.assign(giden[id], { t: Date.now(), h }); sakla('kopruGiden', giden);
+    } catch (e) { delete giden[id]; if (e.vazgec) birak(D.bitir({ id, h })); throw e; }
   }
   async indir(id, s) { // karşının depoya bıraktığı belge
-    if (this.iniyor.has(id)) return; this.iniyor.add(id); const { oda, k } = await this.anahtar(), yer = `${GELEN}/${id}`; let o = null;
+    if (this.iniyor.has(id)) return; this.iniyor.add(id); const { oda, k } = await this.anahtar(), D = this.d, yer = `${GELEN}/${id}`; let o = null;
     try {
       o = await ac(k, s.slice(s.indexOf('.') + 1), `${oda}/${yer}`).catch(() => null); if (!o) throw Object.assign(new Error('künye açılamadı'), { bozuk: true });
-      if (!gorulen.includes(id)) { const l = []; let j = 0, b = 0, hata = null; await Promise.all([0, 1, 2].map(async () => { while (j < o.n && !hata) { const i = j++; try { const c = await tekrar(() => db('GET', `d/${id}/${i}`)); if (c == null) throw Object.assign(new Error('parça yok'), { bozuk: true }); l[i] = await coz(k, c, `${id}/${i}`); K.durum({ id, ad: temizAd(o.ad), yon: 'gelen', oran: ++b / o.n, es: this.es }); } catch (e) { hata ||= e; } } })); if (hata) throw hata; await teslim(this.es, { ...o, id }, l, false); }
-      await birak(`d/${id}`, `z/${o.h}/${id}`, `k/${oda}/${yer}`);
-    } catch (e) { console.warn('belge alınamadı', e); if (e.bozuk || e.kalici || e.name === 'OperationError') { await bekle(1500); if (!this.veri[GELEN]?.[id]) return void this.iniyor.delete(id); /* gönderen bu arada geri çekti */ await birak(`d/${id}`, `k/${oda}/${yer}`); K.durum({ id, ad: temizAd(o?.ad), yon: 'gelen', hata: e.kalici ? e.message : 'eksik', es: this.es }); } else setTimeout(() => { this.iniyor.delete(id); if (this.izleyen && this.veri[GELEN]?.[id]) this.indir(id, s); }, 20000); return; } finally { K.durum({ id, yon: 'gelen', bitti: 1 }); }
+      if (!gorulen.includes(id)) { const l = []; let j = 0, b = 0, hata = null; await Promise.all([0, 1, 2].map(async () => { while (j < o.n && !hata) { const i = j++; try { const c = await tekrar(() => D.parcaOku(id, i)); if (c == null) throw Object.assign(new Error('parça yok'), { bozuk: true }); l[i] = await coz(k, c, `${id}/${i}`); K.durum({ id, ad: temizAd(o.ad), yon: 'gelen', oran: ++b / o.n, es: this.es }); } catch (e) { hata ||= e; } } })); if (hata) throw hata; await teslim(this.es, { ...o, id }, l, false); }
+      await birak(D.bitir({ id, h: o.h, n: o.n, oda, alan: yer }));
+    } catch (e) { console.warn('belge alınamadı', e); if (e.bozuk || e.kalici || e.name === 'OperationError') { await bekle(1500); if (!this.veri[GELEN]?.[id]) return void this.iniyor.delete(id); /* gönderen bu arada geri çekti */ await birak(D.bitir({ id, h: o?.h, oda, alan: yer })); K.durum({ id, ad: temizAd(o?.ad), yon: 'gelen', hata: e.kalici ? e.message : 'eksik', es: this.es }); } else setTimeout(() => { this.iniyor.delete(id); if (this.izleyen && this.veri[GELEN]?.[id]) this.indir(id, s); }, 20000); return; } finally { K.durum({ id, yon: 'gelen', bitti: 1 }); }
     this.iniyor.delete(id);
   }
 }
@@ -143,23 +131,28 @@ const topla = pc => pc.iceGatheringState === 'complete' ? null : sure(new Promis
 // ---------- dışarıya açılan işler ----------
 export function basla() { K.acik = true; for (const e of K.es) { const h = hat(e); h.ac().then(() => PC || h.baglan()).catch(e => console.warn(e)); } }
 export function dur() { K.acik = false; for (const h of hatlar.values()) h.kapat(); }
-export const tazele = () => { for (const h of hatlar.values()) { h.sessiz = h.dolayli = 0; h.izleyen?.tazele(); } }; // ağ değişince
+export const tazele = () => { for (const h of hatlar.values()) { h.sessiz = h.dolayli = h.kac = 0; h.izleyen?.tazele(); } }; // ağ değişince
 export const yeniKimlik = () => hex(rast(16)), gonder = (es, { id = yeniKimlik(), ad, bytes, onceki }, { ilerle = () => {}, dur } = {}) => hat(es).gonder({ id, ad, bytes, onceki }, ilerle, dur); // -> 'dogrudan' ya da 'depo'
 export async function geriAl(id) { // depoda bekleyen, henüz alınmamış belgeyi geri çeker -> geri alındı mı
-  const x = giden[id], es = x && K.es.find(e => e.id === x.es); if (!es) return false; delete giden[id]; sakla('kopruGiden', giden); const { oda } = await hat(es).anahtar(); await birak(`k/${oda}/${GIDEN}/${id}`, `d/${id}`, `z/${x.h || hafta(x.t)}/${id}`); return true;
+  const x = giden[id], es = x && K.es.find(e => e.id === x.es); if (!es) return false; delete giden[id]; sakla('kopruGiden', giden); const { oda } = await hat(es).anahtar(); await birak(YOL[x.y || 'a'].bitir({ id, h: x.h || hafta(x.t), oda, alan: `${GIDEN}/${id}` })); return true;
 }
 export async function karekod(oldu) { // bilgisayar: QR kodun adresi. Telefon okutunca oldu(eş) çağrılır; kod bir kez kullanılır -> {url, kapat}
-  const g = rast(16), { oda, k } = await turet(g); let bitti = false; const iz = izle('k/' + oda, async v => {
-    if (bitti || !v.t) return; const o = await ac(k, v.t, oda + '/t').catch(() => null); if (!o?.kim || bitti) return; bitti = true; const eski = K.es.find(e => e.kim === o.kim), p = eski?.p || kod(rast(32)), es = { id: eski?.id || (await turet(kodCoz(p))).oda, p, ad: String(o.ad || 'Telefon').slice(0, 60), kim: o.kim, zaman: Date.now() };
-    try { const c = await kapa(k, { p, ad: K.ad, kim }, oda + '/p'); await tekrar(() => db('PUT', `k/${oda}/p`, c)); } catch (e) { console.warn(e); bitti = false; return; } iz.kapat(); setTimeout(() => birak('k/' + oda), 30000); oldu(ekle(es));
-  }); return { url: WEB_URL + '#b=' + adres64(g), kapat() { if (!bitti) { bitti = true; iz.kapat(); } } };
+  const g = rast(16), { oda, k } = await turet(g), iz = [], kes = () => iz.forEach(x => x.kapat()); let bitti = false; const gel = async (yol, v) => {
+    if (bitti || !v.t) return; const o = await ac(k, v.t, oda + '/t').catch(() => null); if (!o?.kim || bitti) return; bitti = true; const eski = K.es.find(e => e.kim === o.kim), p = eski?.p || kod(rast(32)), es = { id: eski?.id || (await turet(kodCoz(p))).oda, p, ad: String(o.ad || 'Telefon').slice(0, 60), kim: o.kim, yol, zaman: Date.now() };
+    try { const c = await kapa(k, { p, ad: K.ad, kim }, oda + '/p'); await tekrar(() => YOL[yol].yaz(oda, 'p', c)); } catch (e) { console.warn(e); bitti = false; return; } kes(); setTimeout(() => birak(YOL[yol].sil(oda)), 30000); oldu(ekle(es));
+  }; for (const y of ['b', 'a']) iz.push(YOL[y].izle(oda, v => gel(y, v))); // telefon hangisinden seslenirse bağlantı oradan kurulur
+  return { url: WEB_URL + '#b=' + adres64(g), tazele() { if (!bitti) iz.forEach(x => x.tazele()); }, kapat() { if (!bitti) { bitti = true; kes(); } } };
 }
 export const kodMu = s => /^https:\/\/[^#]*\/telefon\/?#b=([\w-]{22})$/.exec(s || '')?.[1] || null; // okunan karekod bizim bağlantı kodumuz mu
 export async function esles(s) { // telefon: karekoddaki sayıyla eşleşir -> eş
-  if (!/^[\w-]{22}$/.test(s)) throw new Error('Bu, MarsPDF\'in bağlantı kodu değil.'); const { oda, k } = await turet(adres64Coz(s)), h = hafta(); let iz; await tekrar(() => db('PUT', `z/${h}/${oda}`, true));
-  try { const c = await kapa(k, { ad: K.ad, kim }, oda + '/t'), yanit = new Promise(r => { iz = izle('k/' + oda, async v => { const o = v.p && await ac(k, v.p, oda + '/p').catch(() => null); if (o) r(o); }); }); await tekrar(() => db('PUT', `k/${oda}/t`, c)); const o = await sure(yanit, 15000); if (!o) throw new Error('Bilgisayardan yanıt gelmedi. Bilgisayarında "Telefonu bağla" penceresi açıkken oradaki kodu yeniden okut.');
-    return ekle({ id: (await turet(kodCoz(o.p))).oda, p: o.p, ad: String(o.ad || 'Bilgisayar').slice(0, 60), kim: o.kim, zaman: Date.now() }); } finally { iz?.kapat(); birak('k/' + oda, `z/${h}/${oda}`); }
+  if (!/^[\w-]{22}$/.test(s)) throw new Error('Bu, MarsPDF\'in bağlantı kodu değil.'); const { oda, k } = await turet(adres64Coz(s)), h = hafta(), c = await kapa(k, { ad: K.ad, kim }, oda + '/t'), iz = [], olmaz = new Promise(() => {}); let bitti = false;
+  const seslen = async y => { const D = YOL[y], yaz = Promise.all([D.kayit(h, oda), tekrar(() => D.yaz(oda, 't', c))]), yanit = new Promise(r => iz.push([y, yaz, D.izle(oda, async v => { const o = v.p && await ac(k, v.p, oda + '/p').catch(() => null); if (o) r([y, o]); })])); await yaz; return yanit; };
+  try {
+    const b = seslen('b'), a = Promise.race([b.then(() => olmaz, () => {}), bekle(2500)]).then(() => bitti ? olmaz : seslen('a')), r = await sure(Promise.any([b, a]).catch(e => { throw e.errors[0].offline && navigator.onLine ? new Error('Telefonunun bağlı olduğu ağ bilgisayarla bağlantıyı engelliyor. Wi-Fi\'yi kapatıp mobil internetle kodu yeniden okut.') : e.errors[0]; }), 18000); // eski sürüm (0.6) yalnızca a'yı dinler
+    if (!r) throw new Error('Bilgisayardan yanıt gelmedi. Bilgisayarında "Telefonu bağla" penceresi açıkken oradaki kodu yeniden okut. Yine olmazsa bilgisayara MarsPDF\'in son sürümünü kur.');
+    const [yol, o] = r; return ekle({ id: (await turet(kodCoz(o.p))).oda, p: o.p, ad: String(o.ad || 'Bilgisayar').slice(0, 60), kim: o.kim, yol, zaman: Date.now() });
+  } finally { bitti = true; for (const [y, yaz, i] of iz) { i.kapat(); yaz.catch(() => {}).then(() => { birak(YOL[y].sil(oda)); birak(YOL[y].kayitSil(h, oda)); }); } } // yazılanlar yerine varmadan silinmesin
 }
 export async function temizle() { // günde bir kez: iki aydan uzun süre alınmamış belgeleri siler (kendi belgemiz olması gerekmez, içlerini kimse okuyamaz)
-  if (Date.now() - (+localStorage.kopruTemiz || 0) < GUN) return 0; let n = 0; for (let i = 0; i < 5; i++) { const h = hafta(Date.now() - 67 * GUN - i * HAFTA), l = Object.keys(await db('GET', 'z/' + h) || {}); for (const id of l.slice(0, 300)) { const oda = await db('GET', `d/${id}/${IZ}`); if (/^[0-9a-f]{32}$/.test(oda)) await birak(`k/${oda}/a/${id}`, `k/${oda}/b/${id}`); await birak(`d/${id}`, `k/${id}/p`, `k/${id}/t`); await db('DELETE', `z/${h}/${id}`); n++; } } localStorage.kopruTemiz = Date.now(); return n;
+  if (Date.now() - (+localStorage.kopruTemiz || 0) < GUN) return 0; let n = 0, hata = null; for (const D of Object.values(YOL)) try { for (let i = 0; i < 5; i++) n += await D.temizle(hafta(Date.now() - (67 + 7 * i) * GUN)); } catch (e) { hata ||= e; } if (hata && !n) throw hata; localStorage.kopruTemiz = Date.now(); return n;
 }

@@ -1,6 +1,6 @@
-// Google girişi: sistem tarayıcısı + PKCE. Yenileme jetonu Windows'un kendi şifrelemesiyle saklanır.
+// Google girişi: sistem tarayıcısı + PKCE. İstekler net.fetch ile gider: Windows'un vekil sunucu ve sertifika ayarlarına uyar (şirket ağları). Yenileme jetonu Windows'un kendi şifrelemesiyle saklanır.
 const http = require('http'), crypto = require('crypto'), fs = require('fs'), path = require('path');
-const { app, shell, safeStorage } = require('electron');
+const { app, shell, safeStorage, net } = require('electron');
 const cfg = !app.isPackaged && process.env.MARSPDF_TEST_CFG ? JSON.parse(process.env.MARSPDF_TEST_CFG) : require('./google-config.json');
 const T = app.isPackaged ? {} : process.env;
 const AUTH = T.MARSPDF_TEST_AUTH || 'https://accounts.google.com/o/oauth2/v2/auth', TOKEN = T.MARSPDF_TEST_TOKEN || 'https://oauth2.googleapis.com/token';
@@ -8,7 +8,7 @@ const file = () => path.join(app.getPath('userData'), 'google.bin'), LOGO = fs.r
 let refresh = null, access = null, pending = null;
 function load() { if (refresh) return refresh; try { refresh = safeStorage.decryptString(fs.readFileSync(file())); } catch { refresh = null; } return refresh; }
 async function post(body) {
-  let r; try { r = await fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: cfg.client_id, ...cfg.client_secret && { client_secret: cfg.client_secret }, ...body }) }); } catch { throw new Error('Google\'a ulaşılamadı. İnternetini kontrol et.'); }
+  let r; try { r = await net.fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: cfg.client_id, ...cfg.client_secret && { client_secret: cfg.client_secret }, ...body }).toString() }); } catch { throw new Error('Google\'a ulaşılamadı. İnternetini kontrol et.'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { if (j.error === 'invalid_grant') { signOutLocal(); throw new Error('Google oturumu sona erdi. Çıkış yapıp yeniden giriş yap.'); } throw new Error('Google girişi başarısız: ' + (j.error_description || j.error || r.status)); }
   access = { t: j.access_token, exp: Date.now() + (j.expires_in - 60) * 1000 };
