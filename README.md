@@ -4,7 +4,7 @@ Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla
 
 - Tanıtım sayfası: **https://marspdf.github.io**
 - Telefon uygulaması: **https://marspdf.github.io/telefon/** (telefonunda aç, "Yükle"ye dokun)
-- Windows kurulumu: [Sürümler](https://github.com/MarsPDF/marspdf.github.io/releases) sayfasındaki `MarsPDF-Kurulum.exe`
+- Windows kurulumu: [Sürümler](https://github.com/MarsPDF/marspdf.github.io/releases) sayfasındaki kurulum dosyası
 
 **SE Logic** tarafından yapıldı. İletişim: **theselogic@gmail.com** · *English summary at the end.*
 
@@ -57,9 +57,9 @@ Başka bir işletim sisteminde, Windows için indirilmiş Electron klasörünü 
 ### Yeni sürüm yayımlamak
 
 1. Sürümü `package.json`, `package-lock.json` ve `web/js/config.js` içinde yükselt, yenilikleri `web/js/kilavuz.js`'e yaz.
-2. `GOOGLE_PC=<dosya> npm run paket` ve `npm run kurulum` çalıştır. Dosyanın adını `MarsPDF-Kurulum.exe` yap; sitedeki indirme düğmesi bu adı arar.
-3. GitHub'da `v<sürüm>` etiketiyle sürüm aç, dosyayı ekle. Açıklamasını `node scripts/yenilik.mjs` yazar.
-4. "Site" iş akışını bir kez elle çalıştır.
+2. `GOOGLE_PC=<dosya> npm run paket` ve `npm run kurulum` çalıştır.
+3. GitHub'da `v<sürüm>` etiketiyle sürüm aç, `dist` içindeki kurulum dosyasını ekle. Açıklamasını `node scripts/yenilik.mjs <kurulum dosyası>` yazar.
+4. Sürüm yayımlanınca site kendiliğinden yenilenir ve indirme düğmesi yeni dosyayı gösterir.
 
 "Kurulum" iş akışının hazırladığı dosya yalnızca deneme içindir: masaüstü istemci kimliği depoda olmadığından Google girişi kapalıdır.
 
