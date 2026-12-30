@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths: ['web/**', 'site/**', 'scripts/**', 'package.json', 'package-lock.json', '.github/workflows/site.yml']
   workflow_dispatch:
+  workflow_run: # Pages kaynağı "branch" ise GitHub'ın kendi yayını siteyi ezer; ondan sonra yeniden yayımla
+    workflows: [pages-build-deployment]
+    types: [completed]
 permissions:
   contents: read
   pages: write

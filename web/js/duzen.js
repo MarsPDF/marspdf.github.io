@@ -6,6 +6,7 @@ const mode = (a, step = 1) => { const m = new Map(); let best = null, n = 0; for
 const cluster = (vals, tol) => { const v = [...vals].sort((a, b) => a - b), out = []; for (const x of v) { const c = out.at(-1); if (c && x - c[c.length - 1] <= tol && x - c[0] <= tol * 1.6) c.push(x); else out.push([x]); } return out.map(c => c.reduce((a, b) => a + b, 0) / c.length); };
 const near = (list, v) => { let k = 0; for (let i = 1; i < list.length; i++) if (Math.abs(list[i] - v) < Math.abs(list[k] - v)) k = i; return k; };
 const over = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0);
+const UNIT = /^(₺|TL|TRY|\$|USD|€|EUR|£|GBP|%|kg|gr?|mg|ton|[mckd]?m[²³23]?|lt?|ml|cl|kWh?|MWh?|Hz|[KMGT]B|adet|saat|dakika|dk|sn|gün|ay|yıl|kişi|puan|°C?)[.,;]?$/i, amount = (a, n) => /^\d{1,3}(\.\d{3})+$/.test(a) || /^0\d*\.\d/.test(a) || /\d$/.test(a) && UNIT.test(n); // "1.200 TL" ve "2.5 kg" miktardır, madde numarası değil
 export const BULLET = /^[•●○▪■□◦‣➢➔→✓✔❖◆◇►▶»·∙\-–—*]$/, NUMBER = /^\(?(\d{1,3}(\.\d{1,3}){0,3}|[a-zçğıöşü]|[A-ZÇĞİÖŞÜ]|[ivxlc]{1,6}|[IVXLC]{1,6})[.)]$|^\d{1,3}(\.\d{1,3}){1,3}$/;
 
 // ---------- sözcükler ve satırlar ----------
@@ -369,7 +370,7 @@ function line(segs) {
     const m = /^(.*?)([.…]{5,}|_{0})([^.…]*)$/.exec(t.t); if (m && m[2]) { const n = t.t.length, at = k => t.xs[Math.min(k, t.xs.length - 1)] ?? t.x0, a = m[1].length, b = a + m[2].length; return [a && { ...t, t: m[1], x1: at(a) }, { ...t, t: m[2], x0: at(a), x1: b < n ? at(b) : t.x1, lead: true, j: false }, b < n && { ...t, t: m[3], x0: at(b), j: false }].filter(Boolean); } return [t]; }) }));
   const f = segs[0].tok[0]; if (f.t.length > 1 && /^[•●▪■◦‣➢✓❖]\S/.test(f.t) && f.xs.length > 1) segs[0].tok.splice(0, 1, { ...f, t: f.t[0], x1: f.xs[1] - .1, xs: [f.xs[0]] }, { ...f, t: f.t.slice(1), x0: f.xs[1], xs: f.xs.slice(1), j: false });
   const tok = segs.flatMap(s => s.tok), s = sizeOf(tok), l = { segs, tok, x0: tok[0].x0, x1: Math.max(...segs.map(q => q.x1)), y: segs[0].y, s, y0: Math.min(...segs.map(q => q.y0)), y1: Math.max(...segs.map(q => q.y1)), b: tok.every(t => t.b || t.blank), c: uni1({ tok }), t: textOf(tok) };
-  const a = tok[0], n = tok[1]; if (n && !n.j) { const gap = n.x0 - a.x1, num = NUMBER.test(a.t); if (BULLET.test(a.t) && (gap > .12 * s) && !(/^[-–—*]$/.test(a.t) && /^\d/.test(n.t) && gap < .4 * s) || num && gap > .18 * s && !(/^[A-ZÇĞİÖŞÜ]\.$/.test(a.t) && gap < .5 * s) || /^\d{1,3}$/.test(a.t) && gap > .5 * s && l.b) l.mk = { t: a.t, x: n.x0, num: !BULLET.test(a.t), gap: gap / s }; }
+  const a = tok[0], n = tok[1]; if (n && !n.j) { const gap = n.x0 - a.x1, num = NUMBER.test(a.t) && !amount(a.t, n.t); if (BULLET.test(a.t) && (gap > .12 * s) && !(/^[-–—*]$/.test(a.t) && /^\d/.test(n.t) && gap < .4 * s) || num && gap > .18 * s && !(/^[A-ZÇĞİÖŞÜ]\.$/.test(a.t) && gap < .5 * s) || /^\d{1,3}$/.test(a.t) && gap > .5 * s && l.b) l.mk = { t: a.t, x: n.x0, num: !BULLET.test(a.t), gap: gap / s }; }
   if (l.mk && segs.length > 1 && segs[0].tok.length === 1) { segs[1] = { ...segs[1], tok: [...segs[0].tok, ...segs[1].tok], x0: segs[0].x0 }; segs.shift(); } l.tabs = segs.length > 1 || tok.some(t => t.lead); return l;
 }
 function paras(atoms, L, R, ctx) {
