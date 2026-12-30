@@ -29,11 +29,11 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run vendor
-      - name: Siteyi hazırla # yayımlanmış sürüm varsa indirme düğmesi de konur
+      - name: Siteyi hazırla # indirme düğmesi, içinde kurulum dosyası olan en yeni sürümü gösterir; dosyası eksik sürüm atlanır
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          son="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '[.tag_name, ([.assets[] | select(.name | test("kurulum.*[.]exe$"; "i"))][0].browser_download_url // "")] | @tsv')" || son=""
+          son="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '[.[] | select((.draft or .prerelease) | not) | {t: .tag_name, d: ([.assets[] | select(.state == "uploaded" and (.name | test("kurulum.*[.]exe$"; "i")))][0].browser_download_url // "")} | select(.d != "")][0] // {t: "", d: ""} | [.t, .d] | @tsv')" || son=""
           INDIR="$(cut -sf1 <<< "$son")" INDIR_DOSYA="$(cut -sf2 <<< "$son")" npm run site
       - uses: actions/upload-pages-artifact@v4
         with:

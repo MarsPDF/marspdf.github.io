@@ -17,7 +17,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          dosya="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '[.assets[] | select(.name | test("kurulum.*[.]exe$"; "i"))][0].browser_download_url // ""')" || dosya=""
+          dosya="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '[.[] | select((.draft or .prerelease) | not) | {t: .tag_name, d: ([.assets[] | select(.state == "uploaded" and (.name | test("kurulum.*[.]exe$"; "i")))][0].browser_download_url // "")} | select(.d != "")][0] // {t: "", d: ""} | [.t, .d] | @tsv' | cut -sf2)" || dosya=""
           sayfa="$(curl -fsSL "https://marspdf.github.io/?x=$GITHUB_RUN_ID" || true)"
           if [ "$GITHUB_EVENT_NAME" != release ] && { [ -z "$dosya" ] || grep -qF "$dosya" <<< "$sayfa"; }; then
             echo "Site güncel. Sürümdeki kurulum dosyası: ${dosya:-yok}"
