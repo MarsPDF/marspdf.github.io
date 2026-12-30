@@ -1,0 +1,37 @@
+// Bilgisayara bağlı tarayıcı: ayar penceresi, sayfaları sırayla alma, eğriliği düzeltme ve boş sayfaları atma
+import { h, ask, busy, toast, native, toImage } from './ui.js';
+const SIZE = { full: [0, 0], a4: [8.27, 11.69], a5: [5.83, 8.27], a3: [11.69, 16.54], letter: [8.5, 11], legal: [8.5, 14] }, NAME = { a4: 'A4', a5: 'A5', a3: 'A3', letter: 'Letter', legal: 'Legal', full: 'Tarayıcının tüm yüzeyi' };
+const last = () => { try { return JSON.parse(localStorage.tarama || '{}'); } catch { return {}; } }, canvas = (w, h2) => h('canvas', { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h2)) });
+let take = null, heard = false;
+
+export async function pickScan({ more } = {}) { // ayar penceresi -> ayarlar; vazgeçilirse null
+  let list = [], b = busy('Tarayıcı aranıyor…'); try { list = await native.scanners(); } catch (e) { b.done(); toast(e.message, { error: true }); return null; } finally { b.done(); }
+  if (!list.length) return await ask({ title: 'Tarayıcı bulunamadı', text: 'Tarayıcı açık ve bilgisayara bağlı olmalı. Windows Ayarları içinde "Yazıcılar ve tarayıcılar" bölümünde görünmüyorsa önce orada ekle. Elinde tarayıcı yoksa kâğıdı telefonunla da tarayabilirsin.', ok: 'Yeniden ara', cancel: 'Kapat' }) ? pickScan({ more }) : null;
+  const L = last(); let id = list.some(d => d.id === L.id) ? L.id : list[0].id;
+  for (;;) {
+    const dev = list.find(d => d.id === id); b = busy(`${dev.name} hazırlanıyor…`); let c; try { c = await native.scanCaps(id); } catch (e) { c = { err: e.message }; } finally { b.done(); }
+    if (c.err) { const r = await ask({ title: dev.name, text: c.err, ok: 'Yeniden dene', cancel: 'Kapat', extra: list.length > 1 ? [['dev', 'Başka tarayıcı']] : [] }); if (!r) return null; if (r.button === 'dev') { id = await other(list, id); } continue; }
+    const res = c.res || [], dpis = [75, 100, 150, 200, 240, 300, 400, 600].filter(d => !res.length || (res.length === 2 ? d >= res[0] && d <= res[1] : res.includes(d))), src = [c.flatbed !== false && ['flat', 'Cam yüzey'], c.feeder && ['feed', 'Kâğıt besleyici'], c.feeder && c.duplex && ['dup', 'Kâğıt besleyici, iki yüz']].filter(Boolean); if (!dpis.length) dpis.push(res[0] || 300); if (!src.length) src.push(['flat', 'Cam yüzey']);
+    const fits = k => k === 'full' || !c.bedW || SIZE[k][0] * 1000 <= c.bedW + 150 && SIZE[k][1] * 1000 <= c.bedH + 150, near = d => dpis.reduce((a, x) => Math.abs(x - d) < Math.abs(a - d) ? x : a), val = (k, l, d) => l.some(o => o[0] === L[k]) ? L[k] : d;
+    const r = await ask({ title: more ? 'Sayfa ekle' : 'Tarayıcıdan tara', text: dev.name, fields: [{ key: 'src', label: 'Kâğıt nerede', type: 'cards', value: val('src', src, src.length > 1 && L.src !== 'flat' && c.ready ? 'feed' : src[0][0]), options: src.map(([k, l]) => [k, l, { flat: 'Tek tek koyarak', feed: 'Bir deste kâğıt', dup: 'Ön ve arka yüz birlikte' }[k], { flat: 'square', feed: 'layers', dup: 'copy' }[k]]) },
+      { key: 'color', label: 'Renk', type: 'select', half: 1, value: val('color', [['rgb'], ['gray'], ['mono']], 'rgb'), options: [['rgb', 'Renkli'], ['gray', 'Gri'], ['mono', 'Siyah beyaz (en küçük dosya)']] }, { key: 'dpi', label: 'Netlik', type: 'select', half: 1, value: String(near(+L.dpi || 300)), options: dpis.map(d => [String(d), d + ' dpi' + ({ 150: ' (hızlı)', 300: ' (önerilen)', 600: ' (çok ayrıntılı, yavaş)' }[d] || '')]) },
+      { key: 'paper', label: 'Kâğıt boyu', type: 'select', value: fits(L.paper || 'a4') ? L.paper || 'a4' : 'full', options: Object.keys(NAME).map(k => [k, NAME[k]]), show: v => { void v; return true; } },
+      { key: 'deskew', label: 'Eğri sayfaları düzelt', type: 'checkbox', value: L.deskew ?? true, adv: 1 }, { key: 'blank', label: 'Boş sayfaları atla', type: 'checkbox', value: L.blank ?? true, adv: 1 }, { key: 'bright', label: 'Parlaklık', type: 'range', min: -100, max: 100, step: 5, value: L.bright || 0, adv: 1, half: 1 }, { key: 'contrast', label: 'Karşıtlık', type: 'range', min: -100, max: 100, step: 5, value: L.contrast || 0, adv: 1, half: 1 }],
+      ok: 'Tara', extra: list.length > 1 ? [['dev', 'Başka tarayıcı']] : [], check: v => v.src === 'flat' && !fits(v.paper) ? `${NAME[v.paper]} bu tarayıcının camına sığmıyor.` : null });
+    if (!r) return null; if (r.button === 'dev') { id = await other(list, id); continue; } delete r.button; const o = { ...r, id, dpi: +r.dpi, bright: +r.bright, contrast: +r.contrast }; localStorage.tarama = JSON.stringify(o); return o;
+  }
+}
+const other = async (l, id) => (await ask({ title: 'Tarayıcı seç', fields: [{ key: 'k', type: 'cards', label: 'Tarayıcı', value: id, options: l.map(d => [d.id, d.name, '', 'scan-line']) }], ok: 'Seç' }))?.k || id;
+
+export async function runScan(o, add) { // add(tuval, dpi, siyahBeyaz) her sayfada çağrılır -> {n, blank, stopped, warn}
+  if (!heard) { heard = true; native.onScan((x, dpi) => take?.(new Uint8Array(x), dpi)); }
+  let got = 0, n = 0, blank = 0, bad = null, q = Promise.resolve(); const many = o.src !== 'flat', b = busy('Taranıyor…', { stop: () => native.scanStop() }), [w, hh] = SIZE[o.paper] || SIZE.full;
+  take = (x, dpi) => { got++; if (many) b.set(`Taranıyor… ${got}. sayfa alındı`); q = q.then(async () => { let c = await decode(x, o); if (o.blank && many && empty(c)) { blank++; return; } if (o.deskew) c = await straighten(c); await add(c, dpi || o.dpi, o.color === 'mono'); n++; }).catch(e => { console.error('sayfa', e); bad = e; }); };
+  try { const r = await native.scan({ id: o.id, feeder: many, duplex: o.src === 'dup', color: o.color, dpi: o.dpi, w, h: hh, bright: Math.round(o.bright * 10), contrast: Math.round(o.contrast * 10) }); for (let i = 0; i < 100 && got < r.n; i++) await new Promise(z => setTimeout(z, 50)); b.set('Sayfalar hazırlanıyor…'); await q; if (bad && !n) throw bad; return { n, blank, warn: r.warn || '' }; } finally { take = null; b.done(); }
+}
+async function decode(x) { const im = await toImage(new Blob([x], { type: x[0] === 0x42 ? 'image/bmp' : x[0] === 0xff ? 'image/jpeg' : 'image/png' })), c = canvas(im.width || im.naturalWidth, im.height || im.naturalHeight); c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0); im.close?.(); return c; }
+export async function straighten(c) { const { tilt } = await import('./ocr.js'), { deg } = tilt(c); if (Math.abs(deg) < .12 || Math.abs(deg) > 12) return c; const o = canvas(c.width, c.height), x = o.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.imageSmoothingQuality = 'high'; x.translate(o.width / 2, o.height / 2); x.rotate(-deg * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2); return o; }
+export function empty(c) { // kenarlar dışında kayda değer iz yoksa boş sayfa say
+  const k = 400 / Math.max(c.width, c.height), s = canvas(c.width * k, c.height * k), x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, s.width, s.height); const d = x.getImageData(0, 0, s.width, s.height).data, g = [], mx = Math.round(s.width * .05), my = Math.round(s.height * .04), H = new Uint32Array(256);
+  for (let y = my; y < s.height - my; y++) for (let X = mx; X < s.width - mx; X++) { const i = (y * s.width + X) * 4, v = (d[i] * 2 + d[i + 1] * 5 + d[i + 2]) >> 3; g.push(v); H[v]++; } let half = g.length / 2, m = 0; for (; m < 255 && (half -= H[m]) > 0; m++); let ink = 0; for (const v of g) if (m - v > 32) ink++; return ink < g.length * .0006;
+}

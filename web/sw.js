@@ -1,0 +1,13 @@
+// Çevrimdışı açılış ve Android "Paylaş" menüsünden dosya alma
+importScripts('sw-liste.js'); // dosya listesi ve sürüm: scripts/liste.mjs
+const C = 'marspdf-' + self.SURUM;
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(self.LISTE)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url); if (u.origin !== location.origin) return;
+  if (e.request.method === 'POST' && u.pathname.endsWith('/paylas')) { e.respondWith((async () => {
+    const f = (await e.request.formData()).getAll('dosya'); const db = await new Promise((r, j) => { const q = indexedDB.open('marspdf', 2); q.onsuccess = () => r(q.result); q.onerror = j; q.onupgradeneeded = () => { const d = q.result, have = d.objectStoreNames; if (!have.contains('scan')) d.createObjectStore('scan', { keyPath: 'id' }); if (!have.contains('queue')) d.createObjectStore('queue', { keyPath: 'id' }); if (!have.contains('shared')) d.createObjectStore('shared', { autoIncrement: true }); if (!have.contains('rec')) d.createObjectStore('rec', { keyPath: 'id' }); }; });
+    await new Promise((r, j) => { const t = db.transaction('shared', 'readwrite'); f.forEach(x => t.objectStore('shared').put(x)); t.oncomplete = r; t.onerror = j; }); return Response.redirect('./#paylas', 303); })()); return; }
+  if (e.request.method !== 'GET') return;
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(n => { if (n.ok) { const k = n.clone(); caches.open(C).then(c => c.put(e.request, k)); } return n; })));
+});
