@@ -17,7 +17,7 @@ export function kur(a) {
   E.prepend(U.ust); U.ust.after(el.find); W.after(el.props, U.serit, U.secim, U.nav); W.append(U.hap, U.izgara); el.props.hidden = true;
   Object.assign(kanca, { ribbon: () => { serit(); cubuk(); ust(); }, dugme: ust, status: sayfaNo, props: secenek, panel, izgara: p => { if (T.izgara) sayfalar(p); }, git: () => { if (ed.panel) setPanel(null, true); if (T.izgara === 'git') izgaraKapat(); }, bul: v => { E.classList.toggle('araniyor', v); v ? G.acik('bul') || G.ac('bul', () => closeFind()) : G.kapandi('bul'); }, yaklas, goster });
   siralanir(U.izgara, { sec: '.dsy', olur: () => T.izgara === 'sec' && !ed.doc.readOnly, grup: t => ed.picked.has(t._p) ? [...U.izgara.querySelectorAll('.dsy')].filter(q => ed.picked.has(q._p)) : [t], birak: (l, hedef, sonra) => { movePages(l.map(q => q._p), hedef._p, sonra); toast(l.length > 1 ? `${l.length} sayfa taşındı.` : 'Sayfa taşındı.', { action: 'Geri al', onaction: () => undo(true), ms: 4000 }); } });
-  dokunuslar(); yaziSecimi(); globalThis.visualViewport?.addEventListener('resize', () => { if (el.scroller.querySelector('.tedit')) setTimeout(imlec, 60); }); el.scroller.addEventListener('input', e => { if (e.target.closest('.tedit')) imlec(); });
+  dokunuslar(); yaziSecimi(); formlar(); globalThis.visualViewport?.addEventListener('resize', () => { const i = alan(document.activeElement); if (i) setTimeout(alanGorunur, 60, i); else if (el.scroller.querySelector('.tedit')) setTimeout(imlec, 60); }); el.scroller.addEventListener('input', e => { if (e.target.closest('.tedit')) imlec(); });
 }
 function goster(d) { T.kat = null; T.kay = {}; T.izgara = null; U.izgara.hidden = true; U.izgara.replaceChildren(); U.secim.hidden = true; $('#editor').classList.remove('sade'); if (d) { ust(); cubuk(); serit(); } }
 
@@ -106,6 +106,18 @@ function dokunuslar() {
 }
 async function yaklas(p, b) { // dokunulan paragraf okunacak büyüklüğe gelir
   const s = el.scroller, punto = b.lines[0].size, hedef = Math.min(2.4, Math.max(ed.scale, 14 / punto, Math.min((s.clientWidth - 20) / (b.r - b.x + 6), 17 / punto))); if (hedef > ed.scale * 1.05) { ed.doc.fit = null; setScale(hedef); } const v = views.get(p), k = ed.scale, sol = v.offsetLeft + b.x * k; s.scrollTop = Math.max(0, v.offsetTop + b.y * k - s.clientHeight * .22); s.scrollLeft = Math.max(0, sol - 12);
+}
+// Form alanı: dokununca okunacak büyüklüğe gelir, klavyedeki "İleri" sıradaki alana geçer
+const alan = e => e?.closest?.('.forms') && !/^(checkbox|radio)$/.test(e.type) ? e : null;
+function alanaYaklas(i) {
+  const s = el.scroller, k = ed.scale, punto = parseFloat(i.style.fontSize) / k, en = i.offsetWidth / k, hedef = Math.min(3, Math.max(k, 12 / punto, Math.min(15 / punto, (s.clientWidth - 28) / en))); const buyut = hedef > k * 1.05; if (buyut) { ed.doc.fit = null; setScale(hedef); } alanGorunur(i, buyut);
+}
+function alanGorunur(i, yatay) { // sığıyorsa sağa yaslanır, soldaki etiketi de görünür
+  const s = el.scroller, w = s.getBoundingClientRect(), r = i.getBoundingClientRect(); if (r.top < w.top + 30 || r.bottom > w.bottom - 60) s.scrollTop += r.top - w.top - s.clientHeight * .3; if (yatay === true || r.left < w.left + 6 || r.right > w.right - 6) s.scrollLeft += r.width < w.width - 28 ? r.right - w.right + 14 : r.left - w.left - 14;
+}
+function formlar() {
+  const s = el.scroller; s.addEventListener('focusin', e => { const i = alan(e.target); if (!i) return; if (i.tagName === 'INPUT') i.enterKeyHint = 'next'; alanaYaklas(i); });
+  s.addEventListener('keydown', e => { const i = alan(e.target); if (e.key !== 'Enter' || i?.tagName !== 'INPUT') return; e.preventDefault(); const l = [...s.querySelectorAll('.forms > :is(input, select, textarea):not(:disabled)')].filter(alan), n = l[l.indexOf(i) + 1]; if (n) n.focus({ preventScroll: true }); else i.blur(); });
 }
 function imlec() { // yazarken imleç klavyenin ve menünün arkasında kalmasın
   const q = getSelection(), t = el.scroller.querySelector('.tedit'); if (!t || !q.rangeCount || !t.contains(q.anchorNode)) return; let r = q.getRangeAt(0).getBoundingClientRect(); if (!r.height) r = (q.anchorNode.nodeType === 3 ? q.anchorNode.parentElement : q.anchorNode).getBoundingClientRect(); const s = el.scroller, w = s.getBoundingClientRect(); if (r.bottom > w.bottom - 26) s.scrollTop += r.bottom - w.bottom + 60; else if (r.top < w.top + 16) s.scrollTop -= w.top + 40 - r.top; if (r.right > w.right - 14) s.scrollLeft += r.right - w.right + 60; else if (r.left < w.left + 8) s.scrollLeft -= w.left + 40 - r.left;
