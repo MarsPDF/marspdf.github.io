@@ -3,7 +3,7 @@ name: Telefon
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/google.mjs', '.github/workflows/telefon.yml']
+    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', '.github/workflows/telefon.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,7 @@ jobs:
       - run: npm ci --ignore-scripts && npm run vendor
       - run: sudo apt-get install -y -q poppler-utils
       - run: node test/telefon.mjs
+      - run: node test/form.mjs
       - run: node test/google.mjs
       - uses: actions/upload-artifact@v4
         if: always()
