@@ -1,42 +1,37 @@
-// Google Drive bağlantısı. PC'de jetonu ana program verir (native), telefonda Google'ın kendi oturum penceresi.
+// Google Drive bağlantısı. PC'de jetonu ana program verir (native). Telefonda Google'ın giriş sayfasına gidilir, oturum.html'e dönülür; bir saatlik izin gizli bir çerçevede yenilenir.
 import { WEB_CLIENT_ID, DRIVE } from './config.js';
-import { native } from './ui.js';
+import { native, h } from './ui.js';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const F = 'id,name,modifiedTime,size,md5Checksum,appProperties';
-let folder = null, tok = null;
+let folder = null, tok = null, yen = null, denendi = 0;
 try { tok = JSON.parse(localStorage.gtok || 'null'); } catch {}
 
 export const cloud = {
-  configured: false, 
-  async init() {
+  configured: false, hata: null,
+  async init() { // Google'ın giriş sayfasından yeni dönüldüyse true
     this.configured = native ? await native.google('configured') : !!(WEB_CLIENT_ID || globalThis.__TEST_TOKEN__);
     if (globalThis.__TEST_TOKEN__) tok = { t: globalThis.__TEST_TOKEN__, exp: Infinity };
-    if (native) this._signed = await native.google('signedIn');
-    else if (WEB_CLIENT_ID) loadGis().catch(() => {}); // düğmeye basınca pencere engellenmesin diye önceden yükle
+    if (native) { this._signed = await native.google('signedIn'); return false; }
+    const { gdonus: d, gdurum: s } = localStorage; delete localStorage.gdonus; delete localStorage.gdurum; if (!d) return false;
+    try { al(d, s); return true; } catch (e) { this.hata = e.message; return false; }
   },
-  get signedIn() { return native ? !!this._signed : !!tok && tok.exp > Date.now() + 30000; },
+  get signedIn() { return native ? !!this._signed : !!tok && tok.exp > Date.now() + 60000; },
   get known() { return this.signedIn || !!tok; }, // daha önce bağlanmış, yalnızca yenileme gerekiyor
-  async signIn() {
-    if (native) { await native.google('signIn'); this._signed = true; return; }
-    await loadGis();
-    await new Promise((res, rej) => {
-      google.accounts.oauth2.initTokenClient({ client_id: WEB_CLIENT_ID, scope: SCOPE, prompt: tok ? '' : undefined,
-        callback: r => {
-          if (r.error) return rej(new Error(r.error_description || r.error));
-          if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return rej(new Error('Drive izni verilmedi. Tekrar bağlanıp kutuyu işaretle.'));
-          tok = { t: r.access_token, exp: Date.now() + r.expires_in * 1000 }; localStorage.gtok = JSON.stringify(tok); res();
-        },
-        error_callback: e => rej(new Error(e.type === 'popup_failed_to_open' ? 'Google penceresi açılamadı. Açılır pencerelere izin ver.' : 'Google penceresi kapatıldı.')) }).requestAccessToken();
-    });
+  get hesap() { return localStorage.ghesap || ''; },
+  async hazirla() { // istek göndermeden önce: izin bittiyse sessizce yeniler, olmazsa false
+    if (this.signedIn) return true; if (native || !tok || !navigator.onLine || !yen && Date.now() - denendi < 3e5) return false; denendi = Date.now();
+    try { await yenile(); return true; } catch (e) { console.warn('Google oturumu sessizce yenilenemedi:', e.message); return false; }
   },
-  async signOut() {
-    if (native) { await native.google('signOut'); this._signed = false; }
-    else { try { google.accounts.oauth2.revoke(tok.t); } catch {} tok = null; delete localStorage.gtok; }
-    folder = null;
+  async signIn() {
+    if (native) { await native.google('signIn'); this._signed = true; delete localStorage.ghesap; return; }
+    const s = crypto.randomUUID(); localStorage.gdurum = s; location.assign(adres(s, this.hesap ? { login_hint: this.hesap } : { prompt: 'select_account' })); await new Promise(r => addEventListener('pageshow', r, { once: true })); throw new Error('Google girişi yarım kaldı.'); // sayfa Google'a gider; geri tuşuyla dönülürse buraya düşer
+  },
+  async signOut() { // izin Google hesabında kalır: geri alınsa öbür cihazdaki oturum da kapanırdı
+    if (native) { await native.google('signOut'); this._signed = false; } else { tok = null; delete localStorage.gtok; } delete localStorage.ghesap; folder = null;
   },
   async list() {
     const q = `'${await getFolder()}' in parents and trashed=false and mimeType='application/pdf'`;
-    let out = [], page = '';
+    let out = [], page = ''; if (!this.hesap) j('/drive/v3/about?fields=user(emailAddress)').then(r => { localStorage.ghesap = r.user.emailAddress; dispatchEvent(new Event('ghesap')); }).catch(() => {});
     do {
       const r = await j(`/drive/v3/files?q=${enc(q)}&orderBy=modifiedTime%20desc&pageSize=200&fields=${enc(`nextPageToken,files(${F})`)}${page && '&pageToken=' + enc(page)}`);
       out.push(...r.files); page = r.nextPageToken;
@@ -58,18 +53,23 @@ export const cloud = {
   trash: id => j(`/drive/v3/files/${id}`, { method: 'PATCH', body: '{"trashed":true}', headers: { 'Content-Type': 'application/json' } }),
 };
 const enc = encodeURIComponent;
-let gis;
-const loadGis = () => gis ||= new Promise((res, rej) => {
-  const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client';
-  s.onload = res; s.onerror = () => { gis = null; rej(new Error('Google\'a ulaşılamadı. İnternetini kontrol et.')); };
-  document.head.append(s);
+const adres = (state, o) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: WEB_CLIENT_ID, redirect_uri: new URL('oturum.html', location.href.replace(/[?#].*/, '')).href, response_type: 'token', scope: SCOPE, state, ...o });
+function al(donus, durum) { // Google'ın adresin sonuna yazdığı yanıt
+  const p = new URLSearchParams(donus.replace(/^#/, '')), e = p.get('error'); if (!durum || p.get('state') !== durum) throw new Error('Google girişi tamamlanamadı, tekrar dene.');
+  if (e) throw new Error(e === 'access_denied' ? 'Google izni verilmedi.' : `Google girişi tamamlanamadı (${e}).`); if (!(p.get('scope') || '').split(' ').includes(SCOPE)) throw new Error('Drive izni verilmedi. Tekrar girip kutuyu işaretle.');
+  tok = { t: p.get('access_token'), exp: Date.now() + p.get('expires_in') * 1000 }; localStorage.gtok = JSON.stringify(tok);
+}
+const yenile = () => yen ||= new Promise((res, rej) => { // tarayıcıda Google oturumu açıksa pencere açılmadan yeni izin gelir
+  const s = crypto.randomUUID(), f = h('iframe', { hidden: true, title: 'Google oturumu' }), son = e => { clearTimeout(t); removeEventListener('message', gel); f.remove(); yen = null; if (e) rej(e); else res(); }, t = setTimeout(() => son(new Error('yanıt gelmedi')), 12000);
+  const gel = m => { if (m.origin !== location.origin || m.source !== f.contentWindow || typeof m.data?.gdonus !== 'string') return; try { al(m.data.gdonus, s); son(); } catch (e) { son(e); } };
+  addEventListener('message', gel); f.addEventListener('load', () => setTimeout(() => f.isConnected && son(new Error('çerçeve açılmadı')), 2000)); f.src = adres(s, { prompt: 'none', ...cloud.hesap && { login_hint: cloud.hesap } }); document.body.append(f);
 });
 async function token(force) {
   if (native) return native.google('token', !!force).catch(e => {
     if (/sona erdi|giriş yap/i.test(e.message)) { cloud._signed = false; e.auth = true; } else if (/ulaşılamadı/.test(e.message)) e.offline = true;
     throw e;
   });
-  if (!cloud.signedIn) throw Object.assign(new Error('Google oturumunun süresi doldu.'), { auth: true });
+  if (!await cloud.hazirla()) throw Object.assign(new Error('Google oturumunun süresi doldu.'), { auth: true });
   return tok.t;
 }
 async function req(url, o = {}, retry = true) {

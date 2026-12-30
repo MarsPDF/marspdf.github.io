@@ -11,6 +11,7 @@ export const srv = http.createServer(async (q, r) => {
     let b = fs.readFileSync(f); if (f.endsWith('index.html')) b = Buffer.from(b.toString().replace(/connect-src /, `connect-src http://localhost:${srv.address().port} `)); return r.writeHead(200, { 'Content-Type': T[f.split('.').pop()] || 'application/octet-stream' }).end(b); }
   if (state.offline) return q.socket.destroy();
   const tk = (q.headers.authorization || '').slice(7); if (!tk.startsWith('user')) return js({}, 401);
+  if (u.pathname.endsWith('/about')) return js({ user: { emailAddress: tk === 'user-a' ? 'deneme@ornek.com' : 'baska@ornek.com' } });
   const fsx = users[tk] ||= new Map(), id = u.pathname.split('/files/')[1], out = f => { const { data, ...x } = f; return x; };
   const store = (f, d) => Object.assign(f, { data: d, size: String(d.length), md5Checksum: crypto.createHash('md5').update(d).digest('hex'), modifiedTime: new Date().toISOString() });
   if (q.method === 'PUT') { const f = u.searchParams.get('new') ? JSON.parse(Buffer.from(u.searchParams.get('new'), 'base64url')) : fsx.get(id); store(f, body); fsx.set(f.id, f); return js(out(f)); }
