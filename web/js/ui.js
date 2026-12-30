@@ -49,6 +49,7 @@ export function tip(b, title, text, key) { // düğmenin ne işe yaradığını 
   for (const e of ['pointerleave', 'pointerdown']) b.addEventListener(e, hideTip); return b;
 }
 // Pencere: fields = [{key,label,type,value,options,hint,half,adv,show(v)}]; sonuç nesnesi ya da null döner. check(v): sorun varsa iletisini döndürür, pencere kapanmaz
+// Başlık üstte, uyarı ve düğmeler altta hep görünür; içerik sığmazsa yalnızca ortası (.dic) kayar
 export function ask({ title, text, body, fields = [], ok = 'Tamam', cancel = 'Vazgeç', extra = [], danger, wide, cls, check, onchange, onopen }) {
   return new Promise(res => {
     const inputs = {}, rows = new Map(), err = h('p.ferr', { role: 'alert', hidden: true }), read = () => Object.fromEntries(fields.filter(f => f.key).map(f => [f.key, inputs[f.key].get()]));
@@ -67,14 +68,16 @@ export function ask({ title, text, body, fields = [], ok = 'Tamam', cancel = 'Va
       return h('label.field' + (f.type === 'checkbox' ? '.chk' : '') + half, {}, h('span', {}, soz(f.label), f.type === 'checkbox' ? hint : null), i, f.type === 'checkbox' ? null : hint);
     };
     const put = l => l.filter(Boolean).map(f => { const el = make(f); rows.set(f, el); return el; }); fields = fields.filter(Boolean); const main = put(fields.filter(f => !f.adv)), adv = put(fields.filter(f => f.adv)), done = async v => { const m = v && await check?.(v); if (m) { err.textContent = m; err.hidden = false; return; } close(v); };
+    const dal = main.length || adv.length ? h('div.dal', {}, main.length ? h('div.fields', {}, main) : null, adv.length ? h('details.adv', { ontoggle: e => { localStorage.advOpen = e.target.open ? 1 : ''; }, open: !!localStorage.advOpen }, h('summary', {}, 'Daha fazla ayar'), h('div.fields', {}, adv)) : null) : null, dic = h('div.dic', {}, text && h('p', {}, soz(text)), body, dal);
+    const kenar = () => { let ust = false, alt = false; for (const x of [dic, dal]) if (x && /auto|scroll/.test(getComputedStyle(x).overflowY)) { ust ||= x.scrollTop > 1; alt ||= x.scrollHeight - x.scrollTop - x.clientHeight > 1; } d.classList.toggle('ustu', ust); d.classList.toggle('alti', alt); }; dic.addEventListener('scroll', kenar, { capture: true, passive: true }); const ro = new ResizeObserver(kenar); for (const x of [dic, ...dic.children, ...(dal?.children || [])]) ro.observe(x);
     d.append(h('form', { onsubmit: e => { e.preventDefault(); done({ ...read(), button: 'ok' }); } },
-      h('h2', {}, title), text && h('p', {}, soz(text)), body, main.length ? h('div.fields', {}, main) : null, adv.length ? h('details.adv', { ontoggle: e => { localStorage.advOpen = e.target.open ? 1 : ''; }, open: !!localStorage.advOpen }, h('summary', {}, 'Daha fazla ayar'), h('div.fields', {}, adv)) : null, err,
-      h('div.row.end', {},
+      h('h2', {}, title), dic.childNodes.length ? dic : null, h('div.dalt', {}, err, h('div.row.end', {},
         cancel && h('button.btn', { type: 'button', onclick: () => close(null) }, cancel),
         extra.map(([id, l, cls]) => h('button.btn' + (cls ? '.' + cls : ''), { type: 'button', onclick: () => close({ ...read(), button: id }) }, l)),
-        ok && h('button.btn.primary' + (danger ? '.danger' : ''), { type: 'submit' }, ok))));
-    d.addEventListener('close', () => { d.remove(); res(result); });
-    document.body.append(d); if (tel && (body || fields.length > 1 || !main.length)) Object.assign(d.querySelector('h2'), { tabIndex: -1, autofocus: true }); d.showModal(); sync(); onopen?.(api); // telefonda klavye yalnızca tek bir şey yazılacaksa kendiliğinden açılır
+        ok && h('button.btn.primary' + (danger ? '.danger' : ''), { type: 'submit' }, ok)))));
+    d.addEventListener('close', () => { ro.disconnect(); d.remove(); res(result); });
+    document.body.append(d); if (tel && (body || fields.length > 1 || !main.length)) Object.assign(d.querySelector('h2'), { tabIndex: -1, autofocus: true }); d.showModal(); sync(); /* telefonda klavye yalnızca tek bir şey yazılacaksa kendiliğinden açılır */
+    if (!d.querySelector('[autofocus]')) { const ilk = [...d.querySelectorAll('.dic :is(input,select,textarea,button,a[href],[tabindex="0"]),.dalt button')].find(x => !x.disabled && x.offsetParent); (ilk?.type === 'radio' && [...d.querySelectorAll('input[type=radio]:checked')].find(x => x.name === ilk.name) || ilk)?.focus({ preventScroll: true }); } onopen?.(api); // kayan bölüm odağı kapmasın, ilk alana gitsin
   });
 }
 export function busy(msg, { stop, alt, ek, dur = 'Durdur' } = {}) { // stop: durdurma düğmesi (işlevse basılınca çağrılır); alt: başlığın altına açıklama; ek: [yazı, işlev] ikinci düğme; set(yazı, oran) ilerleme çubuğunu doldurur
