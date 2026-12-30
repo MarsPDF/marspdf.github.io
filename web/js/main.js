@@ -272,6 +272,10 @@ async function telBasla(dondu) { // dondu: Google'ın giriş sayfasından yeni g
   TA.kur({ yenile: T.yenile, tara: scan, ac: belgeAc, giris: signIn, drive: gonder, secici: T.secici }).catch(e => console.error('aktarma', e)); const kodla = s => { const k = /^#b=([\w-]{22})$/.exec(s); if (k) TA.bagla(k[1]); return !!k; }; addEventListener('hashchange', () => { const s = location.hash; if (!s.startsWith('#b=')) return; history.replaceState(history.state, '', location.pathname + location.search); kodla(s); }); // bilgisayardaki QR kod uygulama açıkken okutulursa sayfa yenilenmez, yalnızca adresin sonu değişir
   await recover(); if (kodla(h0)); else if (h0 === '#paylas') { const f = await store.all('shared').catch(() => []); await store.clear('shared').catch(() => {}); if (f.length) await gelen(f); } else if (h0 === '#paylas-olmadi') toast('Gönderilen dosya alınamadı. Dosyayı kaydedip "PDF aç" ile seç.', { error: true, ms: 9000 });
   else if (is) await kisayol(is); else await giristen(dondu); addEventListener('ghesap', T.yenile);
-  await flush(); await refresh(); setTimeout(oku, 4000);
+  setTimeout(() => onden().catch(e => console.warn('önden indirme', e.message)), 20000); await flush(); await refresh(); setTimeout(oku, 4000);
+}
+async function onden() { // yazı tanımanın dosyaları ilk açılışın ardından bir kez iner: site sonradan açılmasa da (GitHub'ı kapatan bir şirket ağı gibi) telefonda tarama eksiksiz çalışsın
+  const { motorDosyalari } = await import('./ocr.js'), l = motorDosyalari(localStorage.ocrLang || 'tur'), im = l.join(); if (localStorage.onden === im || !navigator.onLine || navigator.connection?.saveData || !navigator.serviceWorker?.controller) return;
+  for (const f of l) { const r = await fetch(f); if (!r.ok) return; await r.arrayBuffer(); } localStorage.onden = im;
 }
 window.__app = { ed, get docs() { return docs; }, get cur() { return cur; } };

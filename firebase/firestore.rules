@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function kimlik(x) { return x.matches('^[0-9a-f]{32}$'); }
+    function yazi(d, a, n) { return !(a in d) || (d[a] is string && d[a].size() <= n); }
+    function liste(d, a) { return !(a in d) || (d[a] is map && d[a].size() <= 300); }
+    match /k/{oda} {
+      allow get, delete: if kimlik(oda);
+      allow create, update: if kimlik(oda) && request.resource.data.keys().hasOnly(['p', 't', 'a', 'b'])
+        && yazi(request.resource.data, 'p', 12000) && yazi(request.resource.data, 't', 12000)
+        && liste(request.resource.data, 'a') && liste(request.resource.data, 'b');
+    }
+    match /d/{belge}/p/{n} {
+      allow get, list, delete: if kimlik(belge);
+      allow create, update: if kimlik(belge) && n.matches('^[0-9]{1,2}$') && request.resource.data.keys().hasOnly(['v'])
+        && request.resource.data.v is bytes && request.resource.data.v.size() <= 600000;
+    }
+    match /z/{hafta}/l/{belge} {
+      allow get, list: if hafta.matches('^[0-9]{13}$') && int(hafta) < request.time.toMillis() - 5184000000;
+      allow create, update: if hafta.matches('^[0-9]{13}$') && kimlik(belge) && int(hafta) <= request.time.toMillis()
+        && int(hafta) > request.time.toMillis() - 691200000 && request.resource.data.keys().hasOnly(['o']) && yazi(request.resource.data, 'o', 32);
+      allow delete: if hafta.matches('^[0-9]{13}$') && kimlik(belge);
+    }
+  }
+}
