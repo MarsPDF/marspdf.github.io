@@ -60,6 +60,7 @@ Başka bir işletim sisteminde, Windows için indirilmiş Electron klasörünü 
 2. `GOOGLE_PC=<dosya> npm run paket` ve `npm run kurulum` çalıştır.
 3. GitHub'da `v<sürüm>` etiketiyle sürüm aç, `dist` içindeki kurulum dosyasını ekle. Açıklamasını `node scripts/yenilik.mjs <kurulum dosyası>` yazar.
 4. Sürüm yayımlanınca site kendiliğinden yenilenir ve indirme düğmesi yeni dosyayı gösterir.
+5. İstersen küçük bir güncelleme dosyası da hazırla: `npm run kurulum -- dist/MarsPDF site/guncelleme/MarsPDF-<sürüm>-Guncelleme.exe <önceki sürümün program klasörü>`. Yalnızca değişen dosyaları taşır (Electron aynı kaldıysa), sitede bağlantısı çıkar. GitHub'ı açamayan bir bilgisayara elden taşımak için kullanışlıdır.
 
 "Kurulum" iş akışının hazırladığı dosya yalnızca deneme içindir: masaüstü istemci kimliği depoda olmadığından Google girişi kapalıdır.
 

@@ -3,7 +3,7 @@ name: Kurulum
 on:
   push:
     branches: [main]
-    paths: ['electron/**', 'scripts/kurulum/**', 'scripts/kurulum.mjs', 'scripts/paket.mjs', 'package.json', 'package-lock.json', 'test/windows.mjs', 'test/pencere.ps1', '.github/workflows/kurulum.yml']
+    paths: ['electron/**', 'scripts/kurulum/**', 'scripts/kurulum.mjs', 'scripts/paket.mjs', 'package.json', 'package-lock.json', 'test/windows.mjs', 'test/pencere.ps1', 'test/guncelleme.mjs', 'site/guncelleme/**', '.github/workflows/kurulum.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -65,3 +65,20 @@ jobs:
         with:
           name: resimler
           path: resimler
+  # Küçük güncelleme dosyası: yayımlanmış önceki sürümün üzerine kurulur
+  guncelle:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env: { ONCEKI: v0.6.0, GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: gh release download $env:ONCEKI --pattern "*urulum*.exe" --dir onceki
+      - run: node test/guncelleme.mjs (Get-ChildItem onceki/*.exe).FullName (Get-ChildItem site/guncelleme/*.exe).FullName resimler
+      - run: node test/resimyaz.mjs $(ls resimler/*.png)
+        if: always()
+        shell: bash
