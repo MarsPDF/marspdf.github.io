@@ -5,13 +5,15 @@ const tmp = async () => { const d = path.join(app.getPath('temp'), 'marspdf-' + 
 const loose = x => new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[^\x20-\x7e]+/g, '.+?'), 'i'); // reg.exe Türkçe harfleri bozarak yazar: o harfleri saymadan karşılaştır
 const PS = () => T.MARSPDF_TEST_PS || path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 
+const cevre = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^psmodulepath$/i.test(k))); // MarsPDF'i PowerShell 7 başlattıysa onun modülleri Windows PowerShell'i bozar
+
 // Betiği çalıştır: her çıktı satırı bir JSON. onLine: satır geldikçe; idle: bu kadar ms ses çıkmazsa durdur
 async function ps(name, arg, { onLine, idle = 120000, signal } = {}) {
   if (!WIN && !T.MARSPDF_TEST_PS) throw new Error('Bu özellik yalnızca Windows\'ta çalışır.');
   const dir = await tmp(), f = path.join(dir, 'girdi.json'), script = path.join(__dirname, 'ps', name + '.ps1').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep), rows = [], pids = new Set(); await fsp.writeFile(f, JSON.stringify(arg));
   try {
     return await new Promise((res, rej) => {
-      const c = spawn(PS(), ['-NoLogo', '-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-File', script, f], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); let buf = '', err = '', t, dead = null;
+      const c = spawn(PS(), ['-NoLogo', '-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-File', script, f], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: cevre() }); let buf = '', err = '', t, dead = null;
       const kill = why => { if (dead) return; dead = why; try { c.kill(); } catch {} for (const p of pids) execFile('taskkill', ['/F', '/PID', String(p)], { windowsHide: true }, () => {}); }, wait = () => { clearTimeout(t); t = setTimeout(() => kill('Yanıt gelmedi.'), idle); }; wait(); signal?.addEventListener('abort', () => kill('Vazgeçildi.'));
       c.stdout.setEncoding('utf8'); c.stdout.on('data', d => { wait(); buf += d; for (let i; (i = buf.indexOf('\n')) >= 0; buf = buf.slice(i + 1)) { const l = buf.slice(0, i).trim(); if (!l.startsWith('{')) continue; let o; try { o = JSON.parse(l); } catch { continue; } if (o.pids) { o.pids.forEach(p => pids.add(p)); continue; } rows.push(o); try { onLine?.(o); } catch {} } });
       c.stderr.setEncoding('utf8'); c.stderr.on('data', d => { err = (err + d).slice(-2000); }); c.on('error', e => { clearTimeout(t); rej(new Error('Windows PowerShell çalıştırılamadı: ' + e.message)); });

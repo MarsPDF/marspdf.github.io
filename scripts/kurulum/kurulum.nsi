@@ -826,6 +826,8 @@ Section "Uninstall"
   ${If} $0 == '"${EXE}" "%1"'
     DeleteRegKey HKCU "Software\Classes\Applications\MarsPDF.exe"
   ${EndIf}
+  DeleteRegValue HKCU "Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" "${EXE}.FriendlyAppName" ; bu ikisini de program açılınca Windows yazar
+  DeleteRegValue HKCU "Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" "${EXE}.ApplicationCompany"
   SetDetailsPrint textonly
   DetailPrint "Program dosyaları siliniyor..."
   SetDetailsPrint none
