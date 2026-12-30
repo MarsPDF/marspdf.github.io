@@ -1,7 +1,8 @@
 ; MarsPDF kurulum sihirbazı (NSIS 3). Doğrudan derlenmez: npm run kurulum -- <program klasörü> <çıkış.exe>
 ; Yönetici izni istemez: program kullanıcının kendi klasörüne kurulur, bütün kayıtlar HKEY_CURRENT_USER altındadır.
 ; Sessiz kullanım: Kurulum.exe /S [/MASAUSTU=0] [/BIRLIKTE=0] [/SAGTUS=0] [/D=klasör]   ·   Kaldir.exe /S [/AYARLAR=1]
-; Çıkış kodları: 0 tamam, 1 vazgeçildi, 2 MarsPDF açık kaldı ya da yazılamadı, 3 bu Windows'ta çalışmaz
+; Çıkış kodları: 0 tamam, 1 vazgeçildi, 2 MarsPDF açık kaldı ya da yazılamadı, 3 bu Windows'ta çalışmaz, 4 küçük güncelleme bu bilgisayardaki sürüme uymuyor
+; TABAN tanımlıysa küçük güncelleme dosyası çıkar: yalnızca o sürümden beri değişen dosyaları taşır, kurulu programın üzerine yazar
 Unicode true
 !ifdef HIZLI
   SetCompress off
@@ -23,10 +24,19 @@ Unicode true
 !define KOK "Software\Microsoft\Windows\CurrentVersion\Uninstall\MarsPDF"
 !define EXE "$INSTDIR\MarsPDF.exe"
 !define N "$\r$\n"
+!ifdef TABAN
+  !define ILERI "Güncelle"
+!else
+  !define ILERI "İleri"
+!endif
 
 Name "MarsPDF"
 OutFile "${CIKIS}"
-Caption "MarsPDF ${KISA} Kurulumu"
+!ifdef TABAN
+  Caption "MarsPDF ${KISA} Güncellemesi"
+!else
+  Caption "MarsPDF ${KISA} Kurulumu"
+!endif
 UninstallCaption "MarsPDF'i Kaldır"
 BrandingText "MarsPDF ${KISA}  ·  SE Logic"
 RequestExecutionLevel user
@@ -57,9 +67,12 @@ Var AyarSil
 Var Baslik
 Var Metin
 Var K1
-Var K2
-Var K3
+!ifndef TABAN
+  Var K2
+  Var K3
+!endif
 Var YaziBaslik
+Var Kopya       ; 1: kurulmamış, klasörden çalışan bir MarsPDF güncelleniyor; kısayol ve kayıt yazılmaz
 
 ; ---------- görünüm ----------
 !define MUI_ICON "${KAYNAK}/scripts/mars.ico"
@@ -75,7 +88,11 @@ Var YaziBaslik
 !define MUI_CUSTOMFUNCTION_GUIINIT gorunum
 !define MUI_CUSTOMFUNCTION_UNGUIINIT un.gorunum
 !define MUI_ABORTWARNING
-!define MUI_ABORTWARNING_TEXT "MarsPDF henüz kurulmadı.${N}${N}Kurulumdan çıkmak istiyor musun?"
+!ifdef TABAN
+  !define MUI_ABORTWARNING_TEXT "MarsPDF henüz güncellenmedi.${N}${N}Çıkmak istiyor musun?"
+!else
+  !define MUI_ABORTWARNING_TEXT "MarsPDF henüz kurulmadı.${N}${N}Kurulumdan çıkmak istiyor musun?"
+!endif
 !define MUI_UNABORTWARNING
 !define MUI_UNABORTWARNING_TEXT "MarsPDF henüz kaldırılmadı.${N}${N}Kaldırmadan vazgeçmek istiyor musun?"
 
@@ -85,6 +102,7 @@ Var YaziBaslik
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW yanResim
 !insertmacro MUI_PAGE_WELCOME
 
+!ifndef TABAN
 !define MUI_PAGE_HEADER_TEXT "Lisans"
 !define MUI_PAGE_HEADER_SUBTEXT "MarsPDF ücretsiz ve açık kaynaklıdır."
 !define MUI_LICENSEPAGE_TEXT_TOP "Kısa özet ve lisansın tam metni:"
@@ -102,26 +120,41 @@ Var YaziBaslik
 !insertmacro MUI_PAGE_DIRECTORY
 
 Page custom secenekler seceneklerTamam
+!endif
 
-!define MUI_PAGE_HEADER_TEXT "Kuruluyor"
-!define MUI_PAGE_HEADER_SUBTEXT "MarsPDF bilgisayarına kopyalanıyor, birkaç saniye sürer."
-!define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "Kurulum tamamlandı"
-!define MUI_INSTFILESPAGE_FINISHHEADER_SUBTEXT "MarsPDF kuruldu."
+!ifdef TABAN
+  !define MUI_PAGE_HEADER_TEXT "Güncelleniyor"
+  !define MUI_PAGE_HEADER_SUBTEXT "Değişen dosyalar kopyalanıyor, birkaç saniye sürer."
+  !define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "Güncelleme tamamlandı"
+  !define MUI_INSTFILESPAGE_FINISHHEADER_SUBTEXT "MarsPDF güncellendi."
+!else
+  !define MUI_PAGE_HEADER_TEXT "Kuruluyor"
+  !define MUI_PAGE_HEADER_SUBTEXT "MarsPDF bilgisayarına kopyalanıyor, birkaç saniye sürer."
+  !define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "Kurulum tamamlandı"
+  !define MUI_INSTFILESPAGE_FINISHHEADER_SUBTEXT "MarsPDF kuruldu."
+!endif
 !define MUI_INSTFILESPAGE_ABORTHEADER_TEXT "Kurulum tamamlanmadı"
 !define MUI_INSTFILESPAGE_ABORTHEADER_SUBTEXT "Kurulum yarıda kaldı. Kurulum dosyasını yeniden çalıştırabilirsin."
 !insertmacro MUI_PAGE_INSTFILES
 
 !define MUI_FINISHPAGE_NOREBOOTSUPPORT
-!define MUI_FINISHPAGE_TITLE "MarsPDF ${KISA} kuruldu"
-!define MUI_FINISHPAGE_TEXT "Başlat menüsünde MarsPDF adıyla bulabilirsin.${N}${N}Bir gün kaldırmak istersen: Ayarlar > Uygulamalar > MarsPDF > Kaldır. Belgelerin silinmez."
+!ifdef TABAN
+  !define MUI_FINISHPAGE_TITLE "MarsPDF ${KISA} hazır"
+  !define MUI_FINISHPAGE_TEXT "Güncelleme bitti. Ayarların, imzaların ve belgelerin yerinde duruyor."
+!else
+  !define MUI_FINISHPAGE_TITLE "MarsPDF ${KISA} kuruldu"
+  !define MUI_FINISHPAGE_TEXT "Başlat menüsünde MarsPDF adıyla bulabilirsin.${N}${N}Bir gün kaldırmak istersen: Ayarlar > Uygulamalar > MarsPDF > Kaldır. Belgelerin silinmez."
+!endif
 !define MUI_FINISHPAGE_TEXT_LARGE
 !define MUI_FINISHPAGE_BUTTON "&Bitir"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\MarsPDF.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "MarsPDF'i şimdi aç"
+!ifndef TABAN
 !define MUI_FINISHPAGE_SHOWREADME ""
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "PDF'leri hep MarsPDF ile aç (Windows ayarı açılır)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION varsayilan
+!endif
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW yanResimSon
 !insertmacro MUI_PAGE_FINISH
 
@@ -494,6 +527,67 @@ FunctionEnd
 !macroend
 
 ; ---------- kurulum ----------
+!ifdef TABAN
+; Güncellenecek MarsPDF: kurulu olan, yoksa bu dosyanın yanındaki, o da yoksa kullanıcının gösterdiği klasör. $1 klasör, $Eski sürüm; uymuyorsa nedenini söyleyip çıkar
+Function hangisi
+  ${If} $Eski == ""
+  ${OrIfNot} ${FileExists} "$1\MarsPDF.exe"
+    StrCpy $Kopya 1
+    StrCpy $1 $EXEDIR
+    ${IfNot} ${FileExists} "$1\MarsPDF.exe"
+      MessageBox MB_OKCANCEL|MB_ICONINFORMATION "MarsPDF bu bilgisayarda bulunamadı.${N}${N}Bir klasörden çalıştırıyorsan Tamam'a basıp MarsPDF.exe dosyasının bulunduğu klasörü seç. Daha önce hiç kurmadıysan önce tam kurulum dosyasını çalıştır." /SD IDCANCEL IDCANCEL yok
+sec:
+      nsDialogs::SelectFolderDialog "MarsPDF.exe dosyasının bulunduğu klasörü seç" "$DESKTOP"
+      Pop $1
+      ${If} $1 == "error"
+        Goto yok
+      ${EndIf}
+      ${IfNot} ${FileExists} "$1\MarsPDF.exe"
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Seçtiğin klasörde MarsPDF.exe yok.${N}${N}$1" IDRETRY sec
+        Goto yok
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+  ; sürüm, programın kendi dosyasından okunur
+  StrCpy $Eski ""
+  ClearErrors
+  FileOpen $0 "$1\resources\app\package.json" r
+  ${IfNot} ${Errors}
+    ${Do}
+      ClearErrors
+      FileRead $0 $2
+      ${If} ${Errors}
+        ${ExitDo}
+      ${EndIf}
+      ${WordFind} "$2" '"version"' "E+1}" $3
+      ${IfNot} ${Errors}
+        ${WordFind2X} "$3" '"' '"' "E+1" $Eski
+        ${If} ${Errors}
+          StrCpy $Eski ""
+        ${EndIf}
+        ${ExitDo}
+      ${EndIf}
+    ${Loop}
+    FileClose $0
+  ${EndIf}
+  ClearErrors
+  ${VersionCompare} "$Eski" "${TABAN}" $2
+  ${VersionCompare} "$Eski" "${SURUM}" $3
+  ${If} $Eski == ""
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Bu klasördeki MarsPDF'in sürümü okunamadı. MarsPDF-${KISA}-Kurulum.exe ile yeniden kur:${N}${N}$1" /SD IDOK
+  ${ElseIf} $2 = 2
+    MessageBox MB_OK|MB_ICONINFORMATION "Bilgisayarındaki MarsPDF $Eski, bu küçük dosyayla güncellenemeyecek kadar eski. Tam kurulum dosyasını çalıştır: MarsPDF-${KISA}-Kurulum.exe" /SD IDOK
+  ${ElseIf} $3 = 1
+    MessageBox MB_OK|MB_ICONINFORMATION "Bilgisayarında daha yeni bir sürüm var: MarsPDF $Eski. Güncellemeye gerek yok." /SD IDOK
+  ${Else}
+    Return
+  ${EndIf}
+yok:
+  SetErrorLevel 4
+  Quit
+FunctionEnd
+!endif
+
 Function .onInit
   SetShellVarContext current
   ${IfNot} ${RunningX64}
@@ -514,6 +608,10 @@ Function .onInit
   StrCpy $SagTus 1
   ReadRegStr $Eski HKCU "${KOK}" "DisplayVersion"
   ReadRegStr $1 HKCU "${KOK}" "InstallLocation"
+  StrCpy $Kopya 0
+!ifdef TABAN
+  Call hangisi
+!endif
   ${If} $Eski == ""
   ${OrIfNot} ${FileExists} "$1\MarsPDF.exe"
     StrCpy $Eski ""
@@ -540,13 +638,13 @@ Function .onInit
     ${EndIf}
     ${If} $2 = 2
       StrCpy $Baslik "MarsPDF'i güncelle"
-      StrCpy $Metin "Bilgisayarında MarsPDF $Eski kurulu. Bu sihirbaz onu ${KISA} sürümüne günceller.${N}${N}Ayarların, imzaların ve son açtığın belgeler olduğu gibi kalır.${N}${N}Devam etmek için İleri düğmesine bas."
+      StrCpy $Metin "Bilgisayarında MarsPDF $Eski kurulu. Bu sihirbaz onu ${KISA} sürümüne günceller.${N}${N}Ayarların, imzaların ve son açtığın belgeler olduğu gibi kalır.${N}${N}Devam etmek için ${ILERI} düğmesine bas."
     ${ElseIf} $2 = 1
       StrCpy $Baslik "Daha yeni bir sürüm kurulu"
       StrCpy $Metin "Bilgisayarında MarsPDF $Eski kurulu, bu dosya ise daha eski olan ${KISA} sürümü.${N}${N}Yeni sürümde kalmak istersen Vazgeç düğmesine bas. Eskisine dönmek istersen İleri düğmesine bas."
     ${Else}
       StrCpy $Baslik "MarsPDF'i onar"
-      StrCpy $Metin "MarsPDF ${KISA} zaten kurulu.${N}${N}Devam edersen program dosyaları yeniden yazılır. Ayarların ve belgelerin olduğu gibi kalır.${N}${N}Devam etmek için İleri düğmesine bas."
+      StrCpy $Metin "MarsPDF ${KISA} zaten kurulu.${N}${N}Devam edersen program dosyaları yeniden yazılır. Ayarların ve belgelerin olduğu gibi kalır.${N}${N}Devam etmek için ${ILERI} düğmesine bas."
     ${EndIf}
   ${EndIf}
   ${GetParameters} $1
@@ -575,8 +673,12 @@ Function yanResim
   Push $mui.WelcomePage.Title
   Push $mui.WelcomePage.Text
   Call yazilar
+!ifdef TABAN
+  SendMessage $mui.Button.Next ${WM_SETTEXT} 0 "STR:&Güncelle"
+!endif
 FunctionEnd
 
+!ifndef TABAN
 Function yeniyse ; güncellemede lisans ve klasör yeniden sorulmaz
   ${If} $Eski != ""
     Abort
@@ -646,6 +748,7 @@ Function seceneklerTamam
     Abort
   ${EndIf}
 FunctionEnd
+!endif
 
 ; Başlat menüsü ve masaüstü kısayolu; görev çubuğunda tek simge olsun diye program kimliği de yazılır (yığın: .lnk)
 Function kisayol
@@ -690,11 +793,13 @@ Function kisayol
   Pop $0
 FunctionEnd
 
+!ifndef TABAN
 Function varsayilan ; Windows'ta varsayılan programı ancak kullanıcı seçebilir: doğru ekranı aç
   !insertmacro BIRLIKTE_YAZ
   Call tazele
   ExecShell "open" "ms-settings:defaultapps?registeredAppUser=MarsPDF"
 FunctionEnd
+!endif
 
 Section "MarsPDF"
   Call kapaliMi
@@ -716,47 +821,49 @@ Section "MarsPDF"
     Abort "Dosyalar yazılamadı."
   ${EndIf}
   !insertmacro ESKILERI_SIL
-  WriteUninstaller "$INSTDIR\Kaldir.exe"
-  SetDetailsPrint textonly
-  DetailPrint "Kısayollar ve ayarlar yazılıyor..."
-  SetDetailsPrint none
+  ${If} $Kopya <> 1
+    WriteUninstaller "$INSTDIR\Kaldir.exe"
+    SetDetailsPrint textonly
+    DetailPrint "Kısayollar ve ayarlar yazılıyor..."
+    SetDetailsPrint none
 
-  Push "$SMPROGRAMS\MarsPDF.lnk"
-  Call kisayol
-  CreateShortcut "$SMPROGRAMS\MarsPDF'i Kaldır.lnk" "$INSTDIR\Kaldir.exe" "" "$INSTDIR\Kaldir.exe" 0 SW_SHOWNORMAL "" "MarsPDF'i bilgisayardan kaldırır"
-  ${If} $Masaustu = 1
-    Push "$DESKTOP\MarsPDF.lnk"
+    Push "$SMPROGRAMS\MarsPDF.lnk"
     Call kisayol
-  ${Else}
-    Push "$DESKTOP\MarsPDF.lnk"
-    Call kisayolSil
-  ${EndIf}
-  ${If} $Birlikte = 1
-    !insertmacro BIRLIKTE_YAZ
-  ${Else}
-    !insertmacro BIRLIKTE_KALDIR ""
-  ${EndIf}
-  ${If} $SagTus = 1
-    !insertmacro SAGTUS_YAZ
-  ${Else}
-    !insertmacro SAGTUS_KALDIR ""
-  ${EndIf}
+    CreateShortcut "$SMPROGRAMS\MarsPDF'i Kaldır.lnk" "$INSTDIR\Kaldir.exe" "" "$INSTDIR\Kaldir.exe" 0 SW_SHOWNORMAL "" "MarsPDF'i bilgisayardan kaldırır"
+    ${If} $Masaustu = 1
+      Push "$DESKTOP\MarsPDF.lnk"
+      Call kisayol
+    ${Else}
+      Push "$DESKTOP\MarsPDF.lnk"
+      Call kisayolSil
+    ${EndIf}
+    ${If} $Birlikte = 1
+      !insertmacro BIRLIKTE_YAZ
+    ${Else}
+      !insertmacro BIRLIKTE_KALDIR ""
+    ${EndIf}
+    ${If} $SagTus = 1
+      !insertmacro SAGTUS_YAZ
+    ${Else}
+      !insertmacro SAGTUS_KALDIR ""
+    ${EndIf}
 
-  ; Windows > Ayarlar > Uygulamalar
-  WriteRegStr HKCU "${KOK}" "DisplayName" "MarsPDF"
-  WriteRegStr HKCU "${KOK}" "DisplayVersion" "${SURUM}"
-  WriteRegStr HKCU "${KOK}" "DisplayIcon" "${EXE},0"
-  WriteRegStr HKCU "${KOK}" "Publisher" "SE Logic"
-  WriteRegStr HKCU "${KOK}" "Contact" "theselogic@gmail.com"
-  WriteRegStr HKCU "${KOK}" "Comments" "${ACIKLAMA}"
-  WriteRegStr HKCU "${KOK}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${KOK}" "UninstallString" '"$INSTDIR\Kaldir.exe"'
-  WriteRegStr HKCU "${KOK}" "QuietUninstallString" '"$INSTDIR\Kaldir.exe" /S'
-  ${GetTime} "" "L" $0 $1 $2 $3 $4 $5 $6
-  WriteRegStr HKCU "${KOK}" "InstallDate" "$2$1$0"
-  WriteRegDWORD HKCU "${KOK}" "EstimatedSize" ${BOY}
-  WriteRegDWORD HKCU "${KOK}" "NoModify" 1
-  WriteRegDWORD HKCU "${KOK}" "NoRepair" 1
+    ; Windows > Ayarlar > Uygulamalar
+    WriteRegStr HKCU "${KOK}" "DisplayName" "MarsPDF"
+    WriteRegStr HKCU "${KOK}" "DisplayVersion" "${SURUM}"
+    WriteRegStr HKCU "${KOK}" "DisplayIcon" "${EXE},0"
+    WriteRegStr HKCU "${KOK}" "Publisher" "SE Logic"
+    WriteRegStr HKCU "${KOK}" "Contact" "theselogic@gmail.com"
+    WriteRegStr HKCU "${KOK}" "Comments" "${ACIKLAMA}"
+    WriteRegStr HKCU "${KOK}" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKCU "${KOK}" "UninstallString" '"$INSTDIR\Kaldir.exe"'
+    WriteRegStr HKCU "${KOK}" "QuietUninstallString" '"$INSTDIR\Kaldir.exe" /S'
+    ${GetTime} "" "L" $0 $1 $2 $3 $4 $5 $6
+    WriteRegStr HKCU "${KOK}" "InstallDate" "$2$1$0"
+    WriteRegDWORD HKCU "${KOK}" "EstimatedSize" ${BOY}
+    WriteRegDWORD HKCU "${KOK}" "NoModify" 1
+    WriteRegDWORD HKCU "${KOK}" "NoRepair" 1
+  ${EndIf}
   Call tazele
   SetDetailsPrint textonly
   DetailPrint "Tamamlandı"

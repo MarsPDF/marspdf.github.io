@@ -48,6 +48,7 @@ resources/app/web/js/cevir.js
 resources/app/web/js/cloud.js
 resources/app/web/js/commands.js
 resources/app/web/js/config.js
+resources/app/web/js/depo.js
 resources/app/web/js/der.js
 resources/app/web/js/doc.js
 resources/app/web/js/duzen.js
