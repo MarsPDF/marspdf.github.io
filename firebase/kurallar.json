@@ -1,0 +1,34 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "k": {
+      "$oda": {
+        ".read": "$oda.matches(/^[0-9a-f]{32}$/)",
+        ".write": "$oda.matches(/^[0-9a-f]{32}$/)",
+        "p": { ".validate": "newData.isString() && newData.val().length <= 12000" },
+        "t": { ".validate": "newData.isString() && newData.val().length <= 12000" },
+        "a": { "$dosya": { ".validate": "$dosya.matches(/^[0-9a-f]{32}$/) && newData.isString() && newData.val().length <= 3000" } },
+        "b": { "$dosya": { ".validate": "$dosya.matches(/^[0-9a-f]{32}$/) && newData.isString() && newData.val().length <= 3000" } },
+        "$baska": { ".validate": false }
+      }
+    },
+    "d": {
+      "$dosya": {
+        ".read": "$dosya.matches(/^[0-9a-f]{32}$/)",
+        ".write": "$dosya.matches(/^[0-9a-f]{32}$/)",
+        "$n": { ".validate": "$n.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 800000" }
+      }
+    },
+    "z": {
+      "$hafta": {
+        ".read": "$hafta.matches(/^[0-9]{13}$/) && $hafta < '' + (now - 5184000000)",
+        ".write": "$hafta.matches(/^[0-9]{13}$/) && $hafta < '' + (now - 5184000000) && !newData.exists()",
+        "$dosya": {
+          ".write": "$hafta.matches(/^[0-9]{13}$/) && $dosya.matches(/^[0-9a-f]{32}$/) && (!newData.exists() || ($hafta <= '' + now && $hafta > '' + (now - 691200000)))",
+          ".validate": "newData.val() === true"
+        }
+      }
+    }
+  }
+}

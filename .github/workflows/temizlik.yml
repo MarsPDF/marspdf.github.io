@@ -1,0 +1,17 @@
+# QR kodla aktarmada iki ay alınmamış belgeleri geçici depodan siler (haftada bir)
+name: Temizlik
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: node scripts/temizlik.mjs
