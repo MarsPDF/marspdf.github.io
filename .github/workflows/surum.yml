@@ -1,0 +1,14 @@
+# GitHub'da sürüm yayımlanınca siteyi yeniler: indirme düğmesi yeni kurulum dosyasını gösterir
+name: Sürüm
+on:
+  release:
+    types: [published, edited, deleted]
+permissions:
+  actions: write
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run site.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
