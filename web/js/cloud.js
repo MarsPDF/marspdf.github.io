@@ -23,7 +23,7 @@ export const cloud = {
     try { await yenile(); return true; } catch (e) { console.warn('Google oturumu sessizce yenilenemedi:', e.message); return false; }
   },
   async signIn() {
-    if (native) { await native.google('signIn'); this._signed = true; delete localStorage.ghesap; return; }
+    if (native) { if (!await native.google('signIn', this.hesap)) return false; this._signed = true; delete localStorage.ghesap; return; } // false: kullanıcı vazgeçti
     const s = crypto.randomUUID(); localStorage.gdurum = s; location.assign(adres(s, this.hesap ? { login_hint: this.hesap } : { prompt: 'select_account' })); await new Promise(r => addEventListener('pageshow', r, { once: true })); throw new Error('Google girişi yarım kaldı.'); // sayfa Google'a gider; geri tuşuyla dönülürse buraya düşer
   },
   async signOut() { // izin Google hesabında kalır: geri alınsa öbür cihazdaki oturum da kapanırdı

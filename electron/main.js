@@ -26,6 +26,7 @@ function create() {
   win.on('close', e => { // kaydedilmemiş belge varsa soruyu programın kendi penceresi sorar
     if (quitOk || win.webContents.isCrashed()) return; if (asked && Date.now() - asked > 4000 && !acked) return; e.preventDefault(); asked ||= Date.now(); acked = false; win.webContents.send('closing'); });
 }
+const one = () => { if (win.isMinimized()) win.restore(); win.setAlwaysOnTop(true); win.show(); win.focus(); win.setAlwaysOnTop(false); }; // Windows odağı tarayıcıdan almaya izin vermese de pencere üste çıkar
 app.on('second-instance', async (_, argv) => { if (!win) return; if (win.isMinimized()) win.restore(); win.focus(); if (act(argv)) return called(argv); const l = await readAll(fromArgs(argv)); if (l.length) send('open', l); });
 app.on('window-all-closed', () => app.quit());
 
@@ -56,7 +57,7 @@ handle('save', async (p, b) => { p = path.resolve(p); if (!allowed.has(p)) throw
 handle('recents', () => recents().map(p => ({ path: p, name: path.basename(p) })));
 handle('openRecent', p => { if (!recents().includes(p)) throw new Error('Bulunamadı'); return read(p); });
 handle('initial', async () => { ready = true; setTimeout(() => { for (const x of held.splice(0)) win?.webContents.send(...x); }, 50); if (act(process.argv)) { called(process.argv); return []; } return readAll(fromArgs(process.argv)); });
-handle('google', async (a, x) => { if (!['configured', 'signedIn', 'signIn', 'signOut', 'token'].includes(a)) throw new Error('?'); const r = await google[a](x); if (a === 'signIn') win.focus(); return r; });
+handle('google', async (a, x) => { if (!['configured', 'signedIn', 'signIn', 'signOut', 'token', 'cancel', 'reopen'].includes(a)) throw new Error('?'); const r = await google[a](x); if (a === 'signIn' && r) one(); return r; });
 ipcMain.on('closing', (_, ok) => { acked = true; if (ok === true) { quitOk = true; win.close(); } else if (ok === false) asked = 0; });
 handle('full', on => { win.setFullScreen(!!on); });
 const later = ms => new Promise(r => setTimeout(r, ms));
