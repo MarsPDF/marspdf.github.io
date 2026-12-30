@@ -7,6 +7,7 @@ import { is } from './isci.js';
 import { kamera, kameraVar } from './kamera.js';
 import * as store from './store.js';
 import { oneBit } from './resim.js';
+import { pcler } from './telaktar.js';
 import * as O from '../vendor/pdf-lib.js';
 const { PDFDocument } = O;
 const koy = (e, ...k) => e.replaceChildren(...k.filter(x => x != null && x !== false));
@@ -122,11 +123,11 @@ function izgaraTel() { // telefonda bütün sayfalar: basılı tutup sürükleye
 // ---------- telefonda kaydetme satırı ----------
 function kayitSatiri() {
   const ekli = into && !eski; return h('div.salt', {}, h('button.btn.acik', { type: 'button', onclick: () => canli() ? kameraAc() : eklemeMenu({ currentTarget: root }) }, icon('camera', 20), h('span', {}, 'Sayfa ekle')), iconBtn('share-2', 'Kaydet ve paylaş', () => kaydetTel({ paylas: true })), h('div.ikili', {}, h('button.btn.primary.kay-d', { type: 'button', onclick: () => kaydetTel() }, h('span', {}, ekli ? 'Belgeye ekle' : eski ? 'Kaydet' : 'PDF kaydet')), h('button.btn.primary', { type: 'button', 'aria-label': 'Başka türlü kaydet', onclick: () => {
-    const y = yaprak({ baslik: 'Taramayı kaydet' }, [['file-text', ekli ? 'Yeni belge olarak kaydet' : 'PDF olarak kaydet', 'MarsPDF belgelerine', () => kaydetTel({ ayri: true })], ['share-2', 'Kaydet ve paylaş', 'WhatsApp, e-posta ve diğerleri', () => kaydetTel({ paylas: true, ayri: true })], ['image', 'Resim olarak ver (JPEG)', pages.length > 1 ? 'Her sayfa ayrı resim olur' : null, resimTel], ['pencil', 'Adını değiştir', title, adDegis]].map(([ic, l, d, fn]) => satir(ic, l, d, () => { y.kapat(); fn(); }))); } }, icon('chevron-up', 20))));
+    const y = yaprak({ baslik: 'Taramayı kaydet' }, [['file-text', ekli ? 'Yeni belge olarak kaydet' : 'PDF olarak kaydet', 'MarsPDF belgelerine', () => kaydetTel({ ayri: true })], pcler().length && ['monitor-up', 'Kaydet ve bilgisayara gönder', pcler().length === 1 ? pcler()[0].ad : `${pcler().length} bilgisayar bağlı`, () => kaydetTel({ pc: true, ayri: true })], ['share-2', 'Kaydet ve paylaş', 'WhatsApp, e-posta ve diğerleri', () => kaydetTel({ paylas: true, ayri: true })], ['image', 'Resim olarak ver (JPEG)', pages.length > 1 ? 'Her sayfa ayrı resim olur' : null, resimTel], ['pencil', 'Adını değiştir', title, adDegis]].filter(Boolean).map(([ic, l, d, fn]) => satir(ic, l, d, () => { y.kapat(); fn(); }))); } }, icon('chevron-up', 20))));
 }
 const bekleyenler = async () => { if (!pages.some(p => p.bekler)) return; const b = busy('Sayfalar hazırlanıyor…'); while (pages.some(p => p.bekler)) await new Promise(r => setTimeout(r, 80)); b.done(); };
-async function kaydetTel({ paylas, ayri } = {}) { // sormadan kaydeder: ad yukarıda yazılı, seçenekler okta
-  await bekleyenler(); if (!pages.length) return; const l = pages, add = !!into && !eski && !ayri, b = busy('PDF hazırlanıyor…'); try { const kop = l.map(temiz), bytes = await pdfYap(l, add ? '' : title, b); b.done(); l.forEach(birak); pages = []; G.kapandi('tara'); await onDone({ name: pdfName(title), sayfalar: kop, bytes, add, paylas }); await store.clear('scan'); } catch (e) { console.error(e); b.done(); if (!pages.length) pages = l; toast('Kaydedilemedi: ' + e.message, { error: true }); }
+async function kaydetTel({ paylas, ayri, pc } = {}) { // sormadan kaydeder: ad yukarıda yazılı, seçenekler okta
+  await bekleyenler(); if (!pages.length) return; const l = pages, add = !!into && !eski && !ayri, b = busy('PDF hazırlanıyor…'); try { const kop = l.map(temiz), bytes = await pdfYap(l, add ? '' : title, b); b.done(); l.forEach(birak); pages = []; G.kapandi('tara'); await onDone({ name: pdfName(title), sayfalar: kop, bytes, add, paylas, pc }); await store.clear('scan'); } catch (e) { console.error(e); b.done(); if (!pages.length) pages = l; toast('Kaydedilemedi: ' + e.message, { error: true }); }
 }
 async function resimTel() { await bekleyenler(); const b = busy('Resimler hazırlanıyor…'), f = []; try { for (const [i, p] of pages.entries()) f.push(new File([p.out.type === 'image/jpeg' ? p.out : await jpegYap(p.out)], pdfName(title).slice(0, -4) + (pages.length > 1 ? ` ${i + 1}` : '') + '.jpg', { type: 'image/jpeg' })); } catch (e) { return toast('Resim yapılamadı: ' + e.message, { error: true }); } finally { b.done(); } (await import('./posta.js')).cikti(f.map(x => [x.name, x, x.type])); }
 async function swap(i, d) { const j = i + d; if (j < 0 || j >= pages.length) return; [pages[i], pages[j]] = [pages[j], pages[i]]; await sirala(); draw(); }
