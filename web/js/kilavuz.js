@@ -103,6 +103,7 @@ export const KEYS = [
 ];
 export const NEWS = [
   ['0.5', 'Aralık 2026', [
+    ['Telefon ve bilgisayar bağlandı', 'İki cihazda aynı Google hesabıyla giriş yap: telefonda taradığın belge bilgisayarında kendiliğinden görünür. Belgeler yalnızca senin Drive\'ında durur.'],
     ['Telefon uygulaması yayında', 'marspdf.github.io/telefon adresinden açılıyor. Bilgisayarda "Telefonda aç"a tıklayıp kodu okutman yeterli. Belge listesi, önizleme ve düzenleme araçlarının hepsi telefonda da var.'],
     ['Telefonda tarama baştan yapıldı', 'Kamera belgeyi kendisi buluyor, sabit durunca çekiyor, sonra sıradaki sayfayı bekliyor. Kitap, kimlik kartı, beyaz tahta ve kartvizit için ayrı seçenek var.'],
     ['Taranan sayfaları düzenleme', 'Kırpma, süzgeç, parlaklık, leke silme, sayfa boyutu ve sıralama. Kıvrık sayfalar düzleşiyor, yan duranlar çevriliyor, gölgeler siliniyor.'],
