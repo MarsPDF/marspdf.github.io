@@ -1,16 +1,26 @@
 # MarsPDF
 
-Bilgisayarda çalışan PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla tarama yapan web uygulaması.
-Açık kaynaktır (MIT lisansı). **SE Logic** tarafından yapıldı. İletişim: **theselogic@gmail.com**
+Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla belge tarayan ve düzenleyen web uygulaması. Arayüzü Türkçedir, ücretsizdir ve açık kaynaktır (MIT lisansı).
 
-*English summary at the end.*
+- Tanıtım sayfası: **https://marspdf.github.io**
+- Telefon uygulaması: **https://marspdf.github.io/telefon/** (telefonunda aç, "Yükle"ye dokun)
+- Windows kurulumu: [Sürümler](https://github.com/MarsPDF/marspdf.github.io/releases) sayfasındaki `MarsPDF-Kurulum.exe`
+
+**SE Logic** tarafından yapıldı. İletişim: **theselogic@gmail.com** · *English summary at the end.*
+
+![MarsPDF'te bir gezi planının yazısı değiştiriliyor](site/resim/pc-duzenle.webp)
+
+| Kamera belgeyi kendisi bulur | PDF hemen önünde açılır | Araçlar altta |
+| --- | --- | --- |
+| ![Telefonda tarama](site/resim/tel-kamera.webp) | ![Telefonda önizleme](site/resim/tel-belge.webp) | ![Telefonda imzalama](site/resim/tel-imza.webp) |
 
 ## Neler yapar
 
 - **Oku:** sekmeler, küçük resimler, içindekiler, katmanlar, arama (klasörde de), karşılaştırma, sesli okuma
 - **Düzenle:** var olan metni, resmi ve çizimi değiştirme; bul ve değiştir; bağlantı, numara, filigran, arka plan
 - **Dönüştür:** PDF'ten Word, Excel, PowerPoint, web sayfası, e-kitap, RTF, Markdown, CSV, XML, resim ve PDF/A; bunlardan ve web sayfasından PDF
-- **Tara:** telefonla ya da masaüstü tarayıcıyla; eğrilik düzeltme, Türkçe dahil 8 dilde yazı tanıma
+- **Tara:** telefonla ya da masaüstü tarayıcıyla; belgeyi kendisi bulup çekme, kenar ve kıvrım düzeltme, gölge silme, Türkçe dahil 8 dilde yazı tanıma
+- **Telefonda:** belge listesi ve klasörler, önizleme, bütün düzenleme araçları, WhatsApp ve e-posta ile paylaşma; internetsiz de çalışır
 - **İmzala ve koru:** sertifikalı e-imza (PAdES), imza denetleme, parola, içeriği gerçekten silen karartma
 - **Formlar:** alan bulma, alan ekleme, denetim ve hesaplama
 - **Yapay zekâ (isteğe bağlı):** kendi Google Gemini anahtarınla özet, çeviri, soru sorma
@@ -45,7 +55,15 @@ Başka bir işletim sisteminde, Windows için indirilmiş Electron klasörünü 
 
 ## Google Drive eşitlemesi
 
-Telefon ile bilgisayar arasındaki aktarım için Google Cloud'da iki OAuth istemci kimliği (biri "Web", biri "Masaüstü") gerekir. Değerler `web/js/config.js` ve `electron/google-config.json` dosyalarına yazılır. Yalnızca `drive.file` izni istenir: program Drive'da sadece kendi yüklediği dosyaları görür. `web` klasörü herhangi bir HTTPS sunucusunda yayımlanabilir.
+Telefonda taranan belge, aynı Google hesabıyla girilen bilgisayarda kendiliğinden görünür. Yalnızca `drive.file` izni istenir: MarsPDF Drive'da sadece kendi yüklediği dosyaları görür. Arada başka bir sunucu yoktur.
+
+Kendi kopyanı yayımlayacaksan Google Cloud'da kendi istemci kimliklerini aç:
+
+1. Yeni bir proje aç, **Google Drive API**'yi etkinleştir ve izin ekranını doldur (kapsam: `.../auth/drive.file`).
+2. **Web uygulaması** türünde bir OAuth istemcisi ekle. JavaScript kaynağı sitenin adresi, yönlendirme adresi `<telefon sayfasının adresi>/oturum.html` olmalı. Kimliği `web/js/config.js` içindeki `WEB_CLIENT_ID`'ye yaz.
+3. **Masaüstü uygulaması** türünde bir istemci daha ekle ve kimliğini `electron/google-config.json`'a yaz. İki istemci aynı projede olmalı, yoksa birbirinin dosyalarını göremezler.
+
+Kimlikler boşsa giriş düğmeleri görünmez, geri kalan her şey çalışır. `web` klasörü herhangi bir HTTPS sunucusunda yayımlanabilir.
 
 ## Denemeler
 
@@ -57,6 +75,7 @@ Chrome kurulu bir bilgisayarda `npm test`. Kurulum denemesi (`test/kurulum.mjs`)
 | --- | --- |
 | `web/` | arayüz ve bütün PDF işlemleri; bilgisayar ile telefon aynı kodu kullanır |
 | `electron/` | Windows programı: pencere, dosyalar, yazıcı, tarayıcı, Office, e-imza kartı |
+| `site/` | tanıtım ve gizlilik sayfaları; `npm run site` telefon uygulamasıyla birleştirir, `main` dalına itilince GitHub Actions yayımlar |
 | `scripts/` | kütüphaneleri hazırlama, paketleme ve kurulum dosyası |
 | `test/` | denemeler |
 
@@ -64,4 +83,4 @@ Kullanılan kütüphaneler ve lisansları: `web/LICENSES.txt`
 
 ## English
 
-MarsPDF is an open-source (MIT) PDF reader, editor and converter for Windows, with a phone web app for scanning. The interface is in Turkish. Run it with `npm install`, `npm run vendor`, `npm start`; build the Windows folder with `npm run paket` and the installer with `npm run kurulum` (needs NSIS 3). Made by SE Logic, contact theselogic@gmail.com.
+MarsPDF is an open-source (MIT) PDF reader, editor and converter for Windows, with a phone web app that scans, previews and edits documents. The interface is in Turkish. Scans reach the PC through the user's own Google Drive (`drive.file` scope only). Run it with `npm install`, `npm run vendor`, `npm start`; build the Windows folder with `npm run paket` and the installer with `npm run kurulum` (needs NSIS 3). Made by SE Logic, contact theselogic@gmail.com.
