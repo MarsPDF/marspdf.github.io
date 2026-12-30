@@ -34,6 +34,7 @@ resources/app/web/icon-maske.png
 resources/app/web/icon.svg
 resources/app/web/index.html
 resources/app/web/js/agac.js
+resources/app/web/js/aktar.js
 resources/app/web/js/analiz.js
 resources/app/web/js/ara.js
 resources/app/web/js/arsiv.js
@@ -68,6 +69,7 @@ resources/app/web/js/kamera.js
 resources/app/web/js/karart.js
 resources/app/web/js/kilavuz.js
 resources/app/web/js/kisi.js
+resources/app/web/js/kopru.js
 resources/app/web/js/kutu.js
 resources/app/web/js/main.js
 resources/app/web/js/metin.js
@@ -91,6 +93,7 @@ resources/app/web/js/sutun.js
 resources/app/web/js/tarama-is.js
 resources/app/web/js/tarayici.js
 resources/app/web/js/tel.js
+resources/app/web/js/telaktar.js
 resources/app/web/js/telduzen.js
 resources/app/web/js/telkat.js
 resources/app/web/js/text.js
@@ -353,6 +356,7 @@ resources/app/web/vendor/pdfjs/wasm/qcms_bg.wasm
 resources/app/web/vendor/pdfjs/wasm/quickjs-eval.js
 resources/app/web/vendor/pdfjs/wasm/quickjs-eval.wasm
 resources/app/web/vendor/qr.js
+resources/app/web/vendor/qroku.js
 resources/app/web/vendor/tess/ara.traineddata.gz
 resources/app/web/vendor/tess/deu.traineddata.gz
 resources/app/web/vendor/tess/eng.traineddata.gz

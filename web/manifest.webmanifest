@@ -16,6 +16,12 @@
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icon-maske.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "screenshots": [
+    { "src": "../resim/tel-kamera.webp", "sizes": "600x1298", "type": "image/webp", "form_factor": "narrow", "label": "Kâğıdı göster, kendisi çeksin" },
+    { "src": "../resim/tel-ana.webp", "sizes": "600x1298", "type": "image/webp", "form_factor": "narrow", "label": "Belgelerin ana sayfada" },
+    { "src": "../resim/tel-belge.webp", "sizes": "600x1298", "type": "image/webp", "form_factor": "narrow", "label": "Önizle, düzenle" },
+    { "src": "../resim/tel-imza.webp", "sizes": "600x1298", "type": "image/webp", "form_factor": "narrow", "label": "İmzala ve gönder" }
+  ],
   "shortcuts": [
     { "name": "Belge tara", "short_name": "Tara", "url": "./?is=tara", "icons": [{ "src": "kisayol-tara.png", "sizes": "96x96", "type": "image/png" }] },
     { "name": "Kimlik tara", "short_name": "Kimlik", "url": "./?is=kimlik", "icons": [{ "src": "kisayol-kimlik.png", "sizes": "96x96", "type": "image/png" }] },
