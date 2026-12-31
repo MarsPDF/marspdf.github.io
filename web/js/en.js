@@ -3800,4 +3800,5 @@ export default [["Belgeler","Documents"],
 ["Hepsi numaralanınca düğmeye bas. Her kâğıt ayrı sayfa olur, yan duranlar kendiliğinden çevrilir.","When all of them have a number, tap the button. Each paper becomes its own page, and sideways ones are turned upright."],
 ["Kâğıtlardan biri numara almadıysa öbürlerinden biraz uzaklaştır.","If a paper gets no number, move it a little away from the others."],
 ["Titriyor, telefonu sabit tut","Shaking, hold the phone still"],
-["Önceki sayfalar hazırlanıyor","Preparing the previous pages"]];
+["Önceki sayfalar hazırlanıyor","Preparing the previous pages"],
+["Sayfadaki bütün yazıyı seç","Select all text on the page"]];

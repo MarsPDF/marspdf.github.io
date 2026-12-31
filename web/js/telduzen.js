@@ -8,6 +8,7 @@ import { ipucu, kapat as ipucuKapat } from './ipucu.js';
 import { bul } from './belgelik.js';
 import { siralanir } from './surukle.js';
 import * as G from './geri.js';
+import { secim, yaziSecme } from './telsecim.js';
 
 let A; const U = {}, T = { kat: null, izgara: null, kay: {} }; // izgara: 'git' sayfaya gitme, 'sec' sayfa düzenleme
 const dug = (ic, ad, fn, cls) => { const b = iconBtn(ic, ad, fn, cls); b.replaceChildren(icon(ic, 23)); return b; }, belge = () => bul(ed.doc?.bid);
@@ -21,7 +22,7 @@ export function kur(a) {
   siralanir(U.izgara, { sec: '.dsy', olur: () => T.izgara === 'sec' && !ed.doc.readOnly, grup: t => ed.picked.has(t._p) ? [...U.izgara.querySelectorAll('.dsy')].filter(q => ed.picked.has(q._p)) : [t], birak: (l, hedef, sonra) => { movePages(l.map(q => q._p), hedef._p, sonra); toast(l.length > 1 ? `${l.length} sayfa taşındı.` : 'Sayfa taşındı.', { action: 'Geri al', onaction: () => undo(true), ms: 4000 }); } });
   dokunuslar(); yaziSecimi(); formlar(); globalThis.visualViewport?.addEventListener('resize', () => { const i = alan(document.activeElement); if (i) setTimeout(alanGorunur, 60, i); else if (el.scroller.querySelector('.tedit')) setTimeout(imlec, 60); }); el.scroller.addEventListener('input', e => { if (e.target.closest('.tedit')) imlec(); });
 }
-function goster(d) { T.kat = null; T.kay = {}; T.izgara = null; U.izgara.hidden = true; U.izgara.replaceChildren(); U.secim.hidden = true; $('#editor').classList.remove('sade'); if (d) { ust(); cubuk(); serit(); if (!d.readOnly) ipucu('belge', () => U.nav.children[1], 1400); } else ipucuKapat(); }
+function goster(d) { T.kat = null; T.kay = {}; T.izgara = null; U.izgara.hidden = true; U.izgara.replaceChildren(); secim.birak(); U.secim.hidden = true; $('#editor').classList.remove('sade', 'secili'); if (d) { ust(); cubuk(); serit(); if (!d.readOnly) ipucu('belge', () => U.nav.children[1], 1400); } else ipucuKapat(); }
 
 // ---------- üst çubuk ----------
 function ust() {
@@ -33,7 +34,7 @@ function ust() {
 }
 const ad = d => d.name.replace(/\.pdf$/i, ''), kaydet = () => h('button.btn.primary.sm', { type: 'button', onclick: () => run('save') }, 'Kaydet');
 async function adDegis() { const b = belge(); if (b) { const y = await (await import('./tel.js')).adSor(b); if (y) ust(); } }
-export const baslik = ust, bosta = () => ed.tool === 'select' && !ed.sel && !editing() && !T.izgara && !T.kat && !ed.panel && el.find.hidden && !$('dialog[open]') && getSelection().isCollapsed; // yazı tanıma bitince belge sessizce yenilenebilir mi
+export const baslik = ust, bosta = () => ed.tool === 'select' && !ed.sel && !editing() && !T.izgara && !T.kat && !ed.panel && el.find.hidden && !$('dialog[open]') && !secim.var; // yazı tanıma bitince belge sessizce yenilenebilir mi
 
 // ---------- alt menüler ----------
 function cubuk() {
@@ -126,10 +127,13 @@ function imlec() { // yazarken imleç klavyenin ve menünün arkasında kalması
   const q = getSelection(), t = el.scroller.querySelector('.tedit'); if (!t || !q.rangeCount || !t.contains(q.anchorNode)) return; let r = q.getRangeAt(0).getBoundingClientRect(); if (!r.height) r = (q.anchorNode.nodeType === 3 ? q.anchorNode.parentElement : q.anchorNode).getBoundingClientRect(); const s = el.scroller, w = s.getBoundingClientRect(); if (r.bottom > w.bottom - 26) s.scrollTop += r.bottom - w.bottom + 60; else if (r.top < w.top + 16) s.scrollTop -= w.top + 40 - r.top; if (r.right > w.right - 14) s.scrollLeft += r.right - w.right + 60; else if (r.left < w.left + 8) s.scrollLeft -= w.left + 40 - r.left;
 }
 
-// ---------- seçilen yazı: alt çubukta işlemler ----------
+// ---------- seçilen yazı: alt çubukta işlemler (seçmenin kendisi telsecim.js) ----------
+const kopyala = t => navigator.clipboard.writeText(t).catch(() => { const a = h('textarea', { value: t, style: { position: 'fixed', opacity: 0 } }); document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); });
 function yaziSecimi() {
   let zam; const bak = () => {
-    const q = getSelection(), var_ = ed.doc && !$('#editor').hidden && !q.isCollapsed && q.rangeCount && metinMi(q.anchorNode?.parentElement) && q.toString().trim() && ed.tool === 'select'; if (!var_) { if (!U.secim.hidden) { U.secim.hidden = true; $('#editor').classList.remove('secili'); } return; } const t = q.toString(), ro = ed.doc.readOnly, k = (ic, adi, fn) => h('button.tool', { type: 'button', onpointerdown: e => e.preventDefault(), onclick: fn }, icon(ic, 23), h('span', {}, adi));
-    U.secim.replaceChildren(k('copy', 'Kopyala', async () => { await navigator.clipboard.writeText(t).catch(() => document.execCommand('copy')); getSelection().removeAllRanges(); toast('Kopyalandı.', { ms: 1500 }); }), ...(ro ? [] : [k('highlighter', 'Vurgula', () => markSel('hl')), k('underline', 'Altını çiz', () => markSel('ul')), k('strikethrough', 'Üstünü çiz', () => markSel('st')), k('message-square', 'Yorum', async () => { const r = q.getRangeAt(0).cloneRange(), n = await ask({ title: 'Yorum ekle', fields: [{ key: 't', label: 'Yorum', type: 'textarea' }], ok: 'Ekle' }); if (!n?.t.trim()) return; q.removeAllRanges(); q.addRange(r); markSel('hl', n.t.trim()); })]), k('share-2', 'Paylaş', () => navigator.share?.({ text: t }).catch(() => {})), k('ellipsis', 'Diğer', () => { const p = ed.doc.pages[ed.cur], y = yaprak({ baslik: 'Seçili yazı' }, contextFor(p, null, [0, 0], t).filter(Boolean).filter(x => !['Kopyala', 'Vurgula', 'Altını çiz', 'Üstünü çiz'].includes(x[1])).map(([ic, adi, fn, cls]) => satir(ic, adi, null, () => { y.kapat(); fn(); }, cls))); })); U.secim.hidden = false; $('#editor').classList.add('secili');
-  }; document.addEventListener('selectionchange', () => { clearTimeout(zam); zam = setTimeout(bak, 180); });
+    const t = ed.doc && !$('#editor').hidden && ed.tool === 'select' && secim.var ? secim.metin() : ''; if (!t.trim()) { if (!U.secim.hidden) { U.secim.hidden = true; $('#editor').classList.remove('secili'); } return; } document.dispatchEvent(new CustomEvent('yazisecimi', { detail: { t: t.trim(), p: secim.sayfa() } }));
+    const ro = ed.doc.readOnly, k = (ic, adi, fn) => h('button.tool', { type: 'button', onclick: fn }, icon(ic, 23), h('span', {}, adi));
+    U.secim.replaceChildren(k('copy', 'Kopyala', async () => { await kopyala(t); secim.birak(); toast('Kopyalandı.', { ms: 1500 }); }), ...(ro ? [] : [k('highlighter', 'Vurgula', () => markSel('hl')), k('underline', 'Altını çiz', () => markSel('ul')), k('strikethrough', 'Üstünü çiz', () => markSel('st')), k('message-square', 'Yorum', async () => { const n = await ask({ title: 'Yorum ekle', fields: [{ key: 't', label: 'Yorum', type: 'textarea' }], ok: 'Ekle' }); if (n?.t.trim()) markSel('hl', n.t.trim()); })]), k('share-2', 'Paylaş', () => navigator.share?.({ text: t }).catch(() => {})),
+      k('ellipsis', 'Diğer', () => { const p = secim.sayfa() || ed.doc.pages[ed.cur], y = yaprak({ baslik: 'Seçili yazı' }, [['text-select', 'Sayfadaki bütün yazıyı seç', () => secim.hepsi()], ...contextFor(p, null, [0, 0], t).filter(Boolean).filter(x => !['Kopyala', 'Vurgula', 'Altını çiz', 'Üstünü çiz'].includes(x[1]))].map(([ic, adi, fn, cls]) => satir(ic, adi, null, () => { y.kapat(); fn(); }, cls))); })); if (U.secim.hidden) requestAnimationFrame(() => { U.secim.scrollLeft = 0; }); U.secim.hidden = false; $('#editor').classList.add('secili');
+  }; yaziSecme(() => { clearTimeout(zam); if (!secim.suruyor) zam = setTimeout(bak, 60); }); kanca.secim = secim;
 }

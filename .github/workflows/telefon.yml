@@ -3,7 +3,7 @@ name: Telefon
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', 'test/kopru.mjs', 'test/gercek.mjs', 'test/pencere.mjs', 'test/icerik.mjs', 'test/rahat.mjs', 'test/dil.mjs', '.github/workflows/telefon.yml']
+    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', 'test/kopru.mjs', 'test/gercek.mjs', 'test/pencere.mjs', 'test/icerik.mjs', 'test/rahat.mjs', 'test/dil.mjs', 'test/secim.mjs', '.github/workflows/telefon.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,7 @@ jobs:
       - run: sudo apt-get install -y -q poppler-utils
       - run: node test/telefon.mjs
       - run: node test/mercek.mjs
+      - run: node test/secim.mjs
       - run: node test/kamera.mjs bitisik
       - run: node test/kamera.mjs coklu
       - run: node test/form.mjs
@@ -47,6 +48,9 @@ jobs:
       - run: npm ci --ignore-scripts && npm run vendor
       - run: npx playwright install webkit
       - run: node test/telefon.mjs
+        env: { MOTOR: webkit }
+      - run: node test/secim.mjs
+        if: always()
         env: { MOTOR: webkit }
       - run: node test/pencere.mjs 390x664 test/out/pen
         if: always()

@@ -45,3 +45,5 @@ Hepsi numaralanınca düğmeye bas. Her kâğıt ayrı sayfa olur, yan duranlar 
 Kâğıtlardan biri numara almadıysa öbürlerinden biraz uzaklaştır. => If a paper gets no number, move it a little away from the others.
 Titriyor, telefonu sabit tut => Shaking, hold the phone still
 Önceki sayfalar hazırlanıyor => Preparing the previous pages
+Seçili yazı => Selected text
+Sayfadaki bütün yazıyı seç => Select all text on the page

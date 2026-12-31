@@ -8,6 +8,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f6f3f1",
   "theme_color": "#f6f3f1",
   "categories": ["productivity", "utilities", "business"],
