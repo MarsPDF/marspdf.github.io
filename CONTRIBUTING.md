@@ -53,7 +53,7 @@ Electron tarafı ince tutulur. PDF ile ilgili hiçbir iş ana süreçte yapılma
 | `web/js/tani.js`, `tani-is.js`, `ocr.js`, `gozden.js` | Yazı tanıma, yerleşimi, emin olunmayan kelimeleri gözden geçirme |
 | `web/js/imza.js`, `der.js`, `karart.js`, `gizle.js` | Sertifikalı imza, ASN.1, kalıcı karartma, kişisel bilgi gizleme |
 | `web/js/toplu.js`, `toplubelge.js`, `zincir.js`, `boyut.js` | Toplu işlem, Excel listesinden belge, iş zinciri, istenen boyuta küçültme |
-| `web/js/kamera.js`, `scan.js`, `tarama-is.js`, `imgproc.js`, `bul.js` | Telefonda tarama |
+| `web/js/kamera.js`, `mercek.js`, `scan.js`, `tarama-is.js`, `imgproc.js`, `bul.js` | Telefonda tarama |
 | `web/js/tel*.js`, `belgelik.js`, `geri.js`, `yakin.js`, `kilit.js`, `yedek.js` | Telefonun ekranları, belge listesi, geri tuşu, yakınlaştırma, kilit, yedek |
 | `web/js/kopru.js`, `depo.js`, `aktar.js`, `telaktar.js` | QR ile bağlantı ve aktarma |
 | `electron/` | Pencere, dosyalar, Windows işleri (`ps` klasöründe PowerShell betikleri), güncelleme |
@@ -92,6 +92,8 @@ Modeller WebAssembly ile işçi (worker) içinde çalışır. Eğitilmiş ağır
 `yazim.js` sözlük, Türkçe ek çözümü (ünlü uyumu, kaynaştırma, yumuşama) ve sık yapılan yanlışlar listesiyle çalışır; internet ya da yapay zekâ kullanmaz. Büyük harfle başlayan sözcükler ve soyadları hata sayılmaz.
 
 ## Telefon uygulaması
+
+**Kamera.** `mercek.js` ana arka kamerayı açar. Android'de Chrome birden çok arka kamera görünce en yüksek numaralısını seçebilir; ana kamera en küçük numaralıdır. Görüntü 4:3 ve `resizeMode: none` ile istenir, çünkü 16:9 görüntü algılayıcının kesilmiş hâlidir. Ekranda karenin tamamı durur, boş kalan yeri aynı görüntünün bulanık hâli doldurur. Başka arka kamera varsa "Geniş" düğmesi çıkar: ilk dokunuşta kameralar sırayla açılır, görüntüleri ana kameranınkiyle karşılaştırılır, en geniş gören ve oranı (örneğin 0,6x) hatırlanır. Android Chrome yakınlaştırmayı 1'in altına indirmediği için başka yol yoktur.
 
 **Tarama.** `kamera.js` görüntüden saniyede birkaç kare alır, `bul.js` kâğıdın dört köşesini arar. Köşeler kısa bir süre yerinde durunca en yüksek çözünürlükte fotoğraf çekilir. `tarama-is.js` işçide kenarları inceltir, perspektifi ve kıvrımı düzeltir, gölgeyi siler. Bulanıklık, kenarların keskinliğinden ölçülür. Masadaki birkaç kâğıt ayrı ayrı bulunur ve ayrı sayfa olur.
 

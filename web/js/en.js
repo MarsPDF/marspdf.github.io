@@ -3788,4 +3788,7 @@ export default [["Belgeler","Documents"],
 ["Zinciri açık belgeye ya da dosyalara uygula","Run the workflow on the open document or on files"],
 ["Yazıyı tanıma, küçültme, numaralama ve adlandırma sırayla yapılır. Kendi zincirini de kurabilirsin.","Text recognition, shrinking, numbering and naming run in order. You can also build your own workflow."],
 ["İstersen bir klasörü izlet","Watch a folder if you like"],
-["Klasöre düşen her dosya kendiliğinden işlenir. Tarayıcısı olan ofisler için uygundur.","Every file that lands in the folder is processed by itself. Handy for offices with a scanner."]];
+["Klasöre düşen her dosya kendiliğinden işlenir. Tarayıcısı olan ofisler için uygundur.","Every file that lands in the folder is processed by itself. Handy for offices with a scanner."],
+["Geniş açı aranıyor","Looking for a wide lens"],
+["Geniş açı bulunamadı. Telefonu sabit tutup yeniden dene.","No wide lens found. Hold the phone still and try again."],
+["Bu telefonda tarayıcı geniş açılı kamerayı açamıyor.","The browser can’t open a wide lens on this phone."]];
