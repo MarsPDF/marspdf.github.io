@@ -123,7 +123,8 @@ function doldur(d, W, x0, y0, w, h, M) { // çek-it: boşluk, çevresinin küç�
 const kat0 = (L, k, c) => L[0].c[k * 3 + c];
 
 // ---------- sayfanın yönü ----------
-export function yonBul(d, W, H) { // yan duran sayfa için gereken dönüş: 90 ya da 270. Emin olunmazsa 0; baş aşağı sayfaya karar verilmez
+export const yonBul = (d, W, H) => yonBilgi(d, W, H).r;
+export function yonBilgi(d, W, H) { // r: yan duran sayfa için gereken dönüş, 90 ya da 270. Emin olunmazsa 0; baş aşağı sayfaya karar verilmez. n: bakılan harf sayısı, yatay: eksi ise satırlar dik
   const f = Math.max(1, Math.round(Math.max(W, H) / 1100)), w = W / f | 0, h = H / f | 0, g = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let b = 0; b < f; b++) for (let a = 0; a < f; a++) { const i = ((y * f + b) * W + x * f + a) * 4; s += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; } g[y * w + x] = Math.max(0, Math.min(1, (215 - s / (f * f)) / 130)); }
   // harf kutuları
   const no = new Int32Array(w * h), K = [], yig = []; for (let i0 = 0; i0 < w * h; i0++) { if (no[i0] || g[i0] < .4) continue; const c = [w, h, 0, 0, 0]; yig.push(i0); no[i0] = K.length + 1; while (yig.length) { const i = yig.pop(), x = i % w, y = i / w | 0; if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y; c[4]++; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (!no[j] && g[j] >= .4) { no[j] = K.length + 1; yig.push(j); } } } K.push(c); }
@@ -133,7 +134,7 @@ export function yonBul(d, W, H) { // yan duran sayfa için gereken dönüş: 90 
   const bak = (N, M, al) => { const L = []; for (let s = 0; s < 8; s++) { const a = Math.round(M * (.04 + .115 * s)), b = Math.round(M * (.155 + .115 * s)), P = new Float32Array(N); for (let i = 0; i < N; i++) { let t = 0; for (let j = a; j < b; j++) t += al(i, j); P[i] = t / (b - a); } L.push(P); } return L; };
   const taban = L => { let t = 0, n = 0, k = 0; for (const P of L) { const N = P.length; for (let i = 3; i < N - 3;) { if (P[i] < .035) { i++; continue; } let j = i, m = 0; while (j < N - 3 && P[j] >= .035 && j - i < 70) m = Math.max(m, P[j++]); if (j - i > 4 && j - i < 47 && m > .07 && m < .7) { let r = 0, z = 0; for (let q = i - 1; q <= j; q++) { const v = (P[q + 1] - P[q - 1]) / m; r = Math.max(r, v); z = Math.max(z, -v); } const v = (z - r) / (z + r + 1e-6); t += v; n += v * v; k++; } i = j + 1; } } return { o: k ? t / k : 0, z: t / Math.sqrt(n + 1e-6), k }; };
   const n = yan + ust, yatay = Math.log((yan + 8) / (ust + 8)), dik = yatay < 0, a = taban(dik ? bak(w, h, (i, j) => g[j * w + i]) : bak(h, w, (i, j) => g[i * w + j]));
-  return n > 99 && yatay < -1 && a.k > 20 && Math.abs(a.z) > 2.4 ? a.o > 0 ? 90 : 270 : 0;
+  return { n, yatay, r: n > 99 && yatay < -1 && a.k > 20 && Math.abs(a.z) > 2.4 ? a.o > 0 ? 90 : 270 : 0 };
 }
 
 // ---------- kimlik kartı: iki yüz tek A4'te, gerçek boyunda ----------

@@ -46,7 +46,6 @@ Bulanık çıkan sayfa için uyarı görürsün, dokununca yalnızca o sayfa yen
 Masadaki birkaç kâğıdı tek karede tarama => Scanning several papers on the table in one shot
 çok sayfa fiş fotoğraf hepsi birden => many pages receipts photos all at once
 Kamera açıkken altta "Diğer"e dokun ve "Birden çok kâğıt"ı seç. => With the camera open, tap "Other" at the bottom and choose "Several papers".
-Kâğıtları aralarında boşluk bırakarak diz, hepsini kareye al ve düğmeye bas. => Lay the papers out with space between them, get them all in the frame and press the button.
 Her kâğıt ayrı sayfa olur. => Each paper becomes a separate page.
 Fişleri listeleyip Excel'e alma => Listing receipts and getting them in Excel
 fiş fatura masraf gider kdv muhasebe harcama => receipt invoice expense vat accounting

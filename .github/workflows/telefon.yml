@@ -21,6 +21,9 @@ jobs:
       - run: npm ci --ignore-scripts && npm run vendor
       - run: sudo apt-get install -y -q poppler-utils
       - run: node test/telefon.mjs
+      - run: node test/mercek.mjs
+      - run: node test/kamera.mjs bitisik
+      - run: node test/kamera.mjs coklu
       - run: node test/form.mjs
       - run: node test/google.mjs
       - run: node test/icerik.mjs

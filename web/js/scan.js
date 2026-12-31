@@ -42,9 +42,9 @@ async function fromDevice() { // bilgisayara bağlı tarayıcı
     draw(); if (r.warn) toast(r.warn, { error: true }); else if (!r.n) toast(r.blank ? 'Taranan sayfalar boş görünüyordu, eklenmedi. Boş sayfa atlamayı kapatıp yeniden deneyebilirsin.' : 'Sayfa taranmadı.', { ms: 8000 }); else if (r.blank) toast(`${r.blank} boş sayfa atlandı.`); } catch (e) { console.error(e); toast(e.message, { error: true }); }
 }
 export const shoot = async () => addFiles(await pickFiles({ accept: 'image/*', capture: true }));
-async function addFiles(files) {
+async function addFiles(files, tur = 'belge') { // tur 'coklu' ise fotoğraftaki her kâğıt ayrı sayfa olur
   if (!files.length) return; const b = busy('Belge bulunuyor…'), ilk = pages.length; let bad = 0;
-  for (const [i, f] of [...files].entries()) { if (files.length > 1) b.set(`Belge bulunuyor… ${i + 1} / ${files.length}`, i / files.length); try { for (const r of await is('cek', { resim: await coz(f), tur: 'belge' })) await ekle(yeni(r)); } catch (e) { console.error(e); bad++; } }
+  for (const [i, f] of [...files].entries()) { if (files.length > 1) b.set(`Belge bulunuyor… ${i + 1} / ${files.length}`, i / files.length); try { for (const r of await is('cek', { resim: await coz(f), tur })) await ekle(yeni(r)); } catch (e) { console.error(e); bad++; } }
   b.done(); if (pages.length > ilk) su = ilk; if (tel && !pages.length) leave(); else draw(); if (bad) toast(`${bad} resim açılamadı.`, { error: true });
 }
 async function coz(f) { try { const b = await createImageBitmap(f, { imageOrientation: 'from-image' }); b.close(); return f; } catch { const im = await toImage(f), c = h('canvas', { width: im.naturalWidth || im.width, height: im.naturalHeight || im.height }); c.getContext('2d').drawImage(im, 0, 0); return new Promise((r, j) => c.toBlob(b => b ? r(b) : j(new Error('Resim açılamadı')), 'image/jpeg', .93)); } }
@@ -61,7 +61,7 @@ function kameraAc({ ilk = false, yerine = null, tur, don: donus } = {}) { // yer
   mod = 'kamera'; G.ac('tkamera', () => kam?.kapat()); kamera(root, { tur, tek: !!yerine, ev: ilk, hazir: k => { kam = k; }, cekildi, sayac: () => ({ n: pages.length + (yerine ? 0 : bekleyen - arka), kucuk: bekleyen || !pages.length ? null : kurl(pages.at(-1)), liste: pages.map(p => ({ kucuk: kurl(p), bulanik: !!p.bulanik && p.tur !== 'tahta' })) }),
     sayfa: async (i, kotu) => { const b = bekleyen ? busy('Sayfalar hazırlanıyor…') : null; await kuyruk.catch(() => {}); b?.done(); if (kotu && pages[i]) { G.kapandi('tkamera'); return kameraAc({ yerine: pages[i], don: tur }); } don(); if (pages[i]) { su = i; draw(); } },
     bitti: async () => { const b = bekleyen ? busy('Sayfalar hazırlanıyor…') : null; await kuyruk.catch(() => {}); b?.done(); don(); },
-    galeri: async () => { const f = await pickFiles({ accept: 'image/*', multiple: true }); G.kapandi('tkamera'); if (!f.length) return kameraAc({ ilk, yerine, tur }); await kuyruk.catch(() => {}); if (yerine) return cekildi(await coz(f[0]), { tur }).then(don); mod = 'sayfa'; await addFiles(f); },
+    galeri: async t => { const f = await pickFiles({ accept: 'image/*', multiple: true }); G.kapandi('tkamera'); if (!f.length) return kameraAc({ ilk, yerine, tur }); await kuyruk.catch(() => {}); if (yerine) return cekildi(await coz(f[0]), { tur }).then(don); mod = 'sayfa'; await addFiles(f, t === 'coklu' ? t : 'belge'); },
     kapat: async o => { const b = bekleyen ? busy('Sayfalar hazırlanıyor…') : null; await kuyruk.catch(() => {}); b?.done(); if (o?.hata) { G.kapandi('tkamera'); kamHata = o.hata; mod = 'sayfa'; draw(); if (pages.length) toast(o.hata, { error: true, ms: 9000 }); return; } if (yerine || pages.length > once || !ilk && pages.length) return don(); G.kapandi('tkamera'); mod = 'sayfa'; await leave(); } });
 }
 function kenarSor(l, tur) { setTimeout(async () => { if (mod !== 'kamera') return; await kam?.dur(); G.kapandi('tkamera'); mod = 'sayfa'; for (const p of l) if (pages.includes(p)) await new Promise(r => kirp(p, 0, r)); kameraAc({ tur }); }); } // ayarlarda seçildiyse her çekimden sonra köşeler gösterilir
