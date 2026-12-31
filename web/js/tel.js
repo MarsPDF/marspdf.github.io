@@ -22,10 +22,10 @@ const kucukHarf = t => t.toLocaleLowerCase('tr'), uygulama = () => matchMedia('(
 
 export function kur(a) {
   A = a; nav = h('nav.altnav', { 'aria-label': 'Ana menü' }); document.body.append(nav); B.degisti = () => { if (!ustunde++) queueMicrotask(() => { ustunde = 0; yenile(); }); YD.esitle(); };
-  addEventListener('kurulabilir', yenile); addEventListener('appinstalled', () => { globalThis.kurulum = null; toast('MarsPDF yüklendi. Uygulamalarının arasında bulabilirsin.'); yenile(); });
+  parmakIzle(); addEventListener('kurulabilir', yenile); addEventListener('appinstalled', () => { globalThis.kurulum = null; toast('MarsPDF yüklendi. Uygulamalarının arasında bulabilirsin.'); yenile(); });
   const vv = globalThis.visualViewport; if (vv) { const boy = () => { document.documentElement.style.setProperty('--boy', Math.round(vv.height) + 'px'); document.body.classList.toggle('klavye', screen.height - vv.height > 260 && innerWidth < innerHeight * 1.4 && /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || !!document.activeElement?.isContentEditable); if (vv.offsetTop) scrollTo(0, 0); }; vv.addEventListener('resize', boy); boy(); }
 }
-export const gorunur = v => { nav.hidden = !v; if (!v) ipucuKapat(); }; // belge ya da tarama açıkken çubuk gizlenir
+export const gorunur = v => { if (v && nav.hidden) basik = 0; nav.hidden = !v; if (!v) ipucuKapat(); }; // belge ya da tarama açıkken çubuk gizlenir
 
 // ---------- ekranlar arası geçiş ----------
 const temizle = () => { for (const k of ['sekme', 'klasor', 'ara', 'sec']) G.kapandi(k); Object.assign(S, { klasor: null, ara: null, sec: null }); };
@@ -35,10 +35,17 @@ const araAc = () => { const evden = S.ekran === 'ana'; if (evden) { ipucuKapat()
 const secAc = id => { if (S.ekran === 'ana') git('belgeler'); S.sec = new Set(id ? [id] : []); G.ac('sec', () => { S.sec = null; ciz(); }); ciz(); };
 const secKapat = () => { S.sec = null; G.kapandi('sec'); ciz(); };
 export const ekran = () => S.ekran;
-export function yenile() { if (nav && !nav.hidden) ciz(true); }
+export function yenile() { if (!nav || nav.hidden) return; if (basik) { borc = 1; return; } ciz(true); }
+// Arkadan gelen yenileme, parmak ekrandayken ve liste kayarken bekler: yoksa parmağın altındaki düğme değişir, dokunuş boşa gider, kaydırma durur
+let basik = 0, borc = 0, birakZ; const birak = ms => { clearTimeout(birakZ); birakZ = setTimeout(() => { basik = 0; if (borc) yenile(); }, ms); };
+function parmakIzle() {
+  const dinle = (ad, fn, k = globalThis) => k.addEventListener(ad, fn, { capture: true, passive: true });
+  dinle('pointerdown', () => { basik = 1; birak(5000); }); dinle('pointerup', () => birak(150)); dinle('pointercancel', () => birak(400)); // kaydırma başlayınca tarayıcı parmağı kendisi izler, "pointercancel" gelir
+  dinle('scroll', () => { if (basik) birak(400); }, $('#home')); dinle('click', () => { if (basik) { basik = 0; birak(0); } });
+}
 
 function ciz(ayniYer) {
-  const ev = $('#home'), once = ev.querySelector('.govde'), y = ayniYer && once ? once.scrollTop : 0, odak = document.activeElement?.closest?.('.arakutu') && document.activeElement, bas = odak?.selectionStart;
+  borc = 0;  const ev = $('#home'), once = ev.querySelector('.govde'), y = ayniYer && once ? once.scrollTop : 0, odak = document.activeElement?.closest?.('.arakutu') && document.activeElement, bas = odak?.selectionStart;
   ev.replaceChildren(...{ ana, belgeler, araclar, ayarlar }[S.ekran]()); const g = ev.querySelector('.govde'); if (y) g.scrollTop = y; else if (!ayniYer) g.classList.add('gir');
   if (odak) { const i = ev.querySelector('.arakutu input'); i?.focus(); i?.setSelectionRange(bas, bas); } g.addEventListener('scroll', () => ev.classList.toggle('kaydi', g.scrollTop > 4), { passive: true }); ev.classList.toggle('kaydi', g.scrollTop > 4); cubuk(); if (S.ekran === 'ana') ipucu('ana', () => nav.querySelector('.tara i')); else if (S.ekran === 'belgeler' && B.belge.length > 2 && !S.sec && S.ara == null) ipucu('belgeler', () => ev.querySelector('.belge'));
 }

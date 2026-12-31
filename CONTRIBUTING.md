@@ -134,6 +134,8 @@ Modeller WebAssembly ile işçi (worker) içinde çalışır. Eğitilmiş ağır
 
 **Geri tuşu.** Açık her ekran `geri.js` yığınında bir kattır. Android'de Chrome dokunulmadan eklenen geçmiş kayıtlarını atladığı için geçmişin yanında `CloseWatcher` da kullanılır.
 
+**Arkadan gelen yenileme.** Yazı tanıma, gönderme ve yedekleme arkada sürer ve bitince listeyi yeniler. Parmak ekrandaysa ya da liste kayıyorsa `tel.js` bu yenilemeyi parmak kalkana kadar bekletir. Yoksa parmağın altındaki düğme değişir, dokunuş boşa gider ve kaydırma durur.
+
 ## QR kodla aktarma
 
 ![Bilgisayardaki QR kodda gizli bir sayı vardır. İki cihaz bu sayıdan aynı anahtarı türetir. Belge doğrudan ya da şifreli depo üzerinden gider](site/resim/teknik-aktarim.svg)

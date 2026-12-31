@@ -92,7 +92,8 @@ function tekSayfa() {
   sahne.scrollLeft = su * sahne.clientWidth; const b = serit.children[su]; if (b) serit.scrollLeft = b.offsetLeft - serit.clientWidth / 2 + b.offsetWidth / 2; tekSayfa.alt = alt; tekSayfa.sahne = sahne; panelYaz(); void p;
 }
 const tazele = p => { // yalnızca değişen sayfanın resmi yenilenir
-  const i = pages.indexOf(p), e = tekSayfa.sahne; if (mod !== 'sayfa' || !e?.isConnected || i < 0 || !e.children[i]) return void (mod === 'izgara' && draw()); const y = e.children[i]; y.firstChild.src = url(p); y.firstChild.style.filter = ''; y.querySelector('.spin')?.remove(); if (p.bekler) y.append(h('i.spin')); const k = root.querySelector('.serit')?.children[i]; if (k) k.firstChild.src = kurl(p); };
+  const i = pages.indexOf(p), e = tekSayfa.sahne; if (mod === 'izgara' && i >= 0) { const g = root.querySelector('.tgrid2,.sgrid'), r = (g?.matches('.sgrid') ? g.children[i] : [...g?.children || []].find(x => x._p === p))?.querySelector('img'); if (r) r.src = kurl(p); else draw(); return; } // sayfa o sırada sürükleniyor olabilir, bütün ızgara yeniden çizilmez
+  if (mod !== 'sayfa' || !e?.isConnected || i < 0 || !e.children[i]) return; const y = e.children[i]; y.firstChild.src = url(p); y.firstChild.style.filter = ''; y.querySelector('.spin')?.remove(); if (p.bekler) y.append(h('i.spin')); const k = root.querySelector('.serit')?.children[i]; if (k) k.firstChild.src = kurl(p); };
 const degis = async (p, v) => { Object.assign(p, v); const s = isle(p); tazele(p); await s; if (!p.bekler) tazele(p); };
 const koruKart = async () => { // kimlik fotokopisine "Yalnızca … için" yazısı: taramadaki bütün kartlara birden
   const p = pages[su], b = busy('Önizleme hazırlanıyor…'); let r; try { r = await is('onizle', { p: temiz({ ...p, out: null, kucuk: null, koruma: null, rot: 0 }), uzun: 1500 }); } catch (e) { return toast(e.message, { error: true }); } finally { b.done(); }
