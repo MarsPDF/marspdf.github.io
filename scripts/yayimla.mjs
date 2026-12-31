@@ -9,5 +9,8 @@ const k = JSON.parse(fs.readFileSync(path.join(DIR, KANAL + '.json'))), b = G.do
 let kilit = (await oku('kilit'))?.kilit.stringValue; if (!kilit) { await isle([yaz('kilit', { acar: S(anahtar(0)), kilit: S(ozet(anahtar(1))) })]); kilit = ozet(anahtar(1)); console.log('depo açıldı'); }
 let n = 0; while (ozet(anahtar(n)) !== kilit) if (++n > 100000) throw new Error('Depodaki kilit bu tohuma ait değil.');
 const once = (await oku(KANAL))?.bilgi?.stringValue, o = once && JSON.parse(once).surum; if (o && G.kiyas(o, b.surum) > 0) throw new Error(`Depoda daha yeni sürüm var: ${o}`);
-await isle([yaz('kilit', { acar: S(anahtar(n)), kilit: S(ozet(anahtar(n + 1))) }), ...parca.map((x, i) => yaz(`${b.surum}-${i}`, { v: { bytesValue: x.toString('base64') } })), yaz(KANAL, { bilgi: S(k.bilgi), imza: S(k.imza) })]);
-const f = await oku(KANAL), son = G.dogrula({ bilgi: f.bilgi.stringValue, imza: f.imza.stringValue }, KANAL); for (const [i, h] of son.parca.entries()) if (ozet(Buffer.from((await oku(`${son.surum}-${i}`)).v.bytesValue, 'base64')) !== h) throw new Error('depodaki parça bozuk'); console.log(`yayımlandı: ${KANAL} ${o || '-'} -> ${son.surum}, ${(son.boy / 1024).toFixed(0)} KB, ${n + 1}. yazma`);
+// Google bir yazmada en çok 10 MB alır: parçalar altışar gider, künye en son yazılır. Yarıda kalırsa bilgisayarlar eski künyeyi görmeye devam eder.
+const ac = () => yaz('kilit', { acar: S(anahtar(n)), kilit: S(ozet(anahtar(++n))) });
+for (let i = 0; i < parca.length; i += 6) await isle([ac(), ...parca.slice(i, i + 6).map((x, j) => yaz(`${b.surum}-${i + j}`, { v: { bytesValue: x.toString('base64') } }))]);
+await isle([ac(), yaz(KANAL, { bilgi: S(k.bilgi), imza: S(k.imza) })]);
+const f = await oku(KANAL), son = G.dogrula({ bilgi: f.bilgi.stringValue, imza: f.imza.stringValue }, KANAL); for (const [i, h] of son.parca.entries()) if (ozet(Buffer.from((await oku(`${son.surum}-${i}`)).v.bytesValue, 'base64')) !== h) throw new Error('depodaki parça bozuk'); console.log(`yayımlandı: ${KANAL} ${o || '-'} -> ${son.surum}, ${(son.boy / 1024).toFixed(0)} KB, ${n}. yazma`);
