@@ -11,6 +11,11 @@ export const KONU = [
     ['Telefonu kâğıdın üstünde tut', 'Kâğıdı kendisi bulur ve çeker. Düğmeye basman gerekmez.'],
     ['“Kaydet”e dokun', 'Çektiğin sayfalar tek bir PDF olur, belgelerinde durur.'],
   ] },
+  { id: 'coklu', kapak: 2, t: 'Birkaç kâğıdı tek karede çekme', a: 'çoklu yan yana birden çok fiş fotoğraf toplu hepsi', s: [
+    ['Kamerada “Diğer”e dokun, “Birden çok kâğıt”ı seç', 'Kâğıtları masaya yan yana koy. Birbirine değseler de olur.'],
+    ['Hepsi kareye girsin, düğmeye bas', 'Bulduğu her kâğıdı çerçeveler ve numaralar.'],
+    ['Her kâğıt ayrı sayfa olur', 'Sırasını değiştirebilir, istemediğini silebilirsin.'],
+  ] },
   { id: 'imza', t: 'İmza atma', a: 'imzala çiz paraf', s: [
     ['Belgeyi aç, “İmzala”ya dokun', 'Çıkan araçlardan “İmza at”ı seç.'],
     ['Parmağınla imzanı çiz', 'İmzan saklanır, sonraki belgede hazır gelir.'],
@@ -21,6 +26,12 @@ export const KONU = [
     ['Kenarları düzelt', '“Kırp”a dokun, köşeleri sürükle. “Kenarları bul” yeniden arar.'],
     ['Lekeyi ve parmağı sil', '“Temizle”ye dokun, üstünü boya. Yerine kâğıdın rengi gelir.'],
     ['Eksik sayfayı ekle', '“Sayfa ekle” kamerayı yeniden açar. Bulanık çıkanı “Yeniden” ile bir daha çek.'],
+  ] },
+  { id: 'kimlik', kapak: 4, t: 'Kimlik fotokopisini koruma', a: 'nüfus cüzdanı ehliyet kart yalnızca için üstüne yazı dolandırıcılık', s: [
+    ['Kamerada “Kimlik”i seç, iki yüzünü çek', 'Ön yüzü çekince kartı çevirmeni ister. İkisi tek sayfada durur.'],
+    ['Çıkan öneride “Ekle”ye dokun', 'Kaydettiğin bir belgede “Koru”daki “Kimlik koruması” aynı işi yapar.'],
+    ['Ne için verdiğini seç ya da yaz', 'Kartın nasıl görüneceğini üstte görürsün. Sonra “Yazıyı ekle”ye dokun.'],
+    ['Kaydet ve gönder', 'Bilgiler okunur kalır, fotokopi başka bir işte kullanılamaz.'],
   ] },
   { id: 'gonder', t: 'PDF gönderme', a: 'paylaş whatsapp e-posta mail ilet gmail', s: [
     ['“Gönder”e dokun', 'Belge açıkken sağ alttadır. Ana sayfada belgenin yanındaki paylaş simgesi de aynı işi yapar.'],
@@ -36,6 +47,11 @@ export const KONU = [
     ['Yazıya dokun ve yaz', 'Yazı tipi, boyutu ve rengi olduğu gibi kalır.'],
     ['“Bitti”ye dokun', 'Üstteki “Kaydet” ile sakla. Yanlış olduysa geri al okuna dokun.'],
   ] },
+  { id: 'secme', t: 'Belgedeki yazıyı kopyalama', a: 'seç kopyala vurgula altını çiz çevir metin al', s: [
+    ['Bir sözcüğe basılı tut', 'Sözcük seçilir. Taradığın belgelerde de çalışır.'],
+    ['Uçlarından çekerek uzat', 'Satır satır seçebilirsin, sayfanın sonuna gelince belge kayar.'],
+    ['“Kopyala”ya dokun', 'Yanındaki düğmeler vurgular, altını çizer. “Diğer”de çeviri ve arama var.'],
+  ] },
   { id: 'birlestir', t: 'Belgeleri birleştirme', a: 'tek pdf yap seç çoklu', s: [
     ['Bir belgeye basılı tut', '“Belgeler” sayfasında belge seçmeye başlarsın.'],
     ['Öbürlerine dokun, “Birleştir”i seç', 'Seçtiklerini aynı yerden gönderebilir ya da silebilirsin.'],
@@ -49,6 +65,11 @@ export const KONU = [
     ['Kamerada “Fiş”i seç, çek', 'Uzun fişi de tek karede bulur.'],
     ['Okunan bilgilere bak', 'Firma, tarih, KDV ve toplam kendiliğinden yazılır. Yanlış olanı düzelt.'],
     ['“Excel’e aktar”a dokun', '“Araçlar”daki “Fişlerim” bütün fişleri ay ay toplar.'],
+  ] },
+  { id: 'takvim', t: 'Son günü takvime ekleme', a: 'fatura son ödeme vade bitiş duruşma randevu hatırlat hatırlatma google takvim', s: [
+    ['Belgenin yanındaki üç noktaya dokun, “Takvime ekle”yi seç', 'Taradığını kaydedince de önerilir.'],
+    ['Bulunan güne bak', 'Son ödeme, bitiş ya da duruşma günü belgeden okunur. Yanlışsa öbür tarihi seç ya da kendin yaz.'],
+    ['“Google Takvim’e ekle”ye dokun', 'Ne zaman hatırlatacağını seçebilirsin. Takvim dolu açılır, orada “Kaydet”i seç.'],
   ] },
   { id: 'kilit', t: 'Belgeleri koruma', a: 'parmak izi şifre parola kilit yedek silinme çöp', s: [
     ['“Ayarlar”da “Uygulama kilidi”ni aç', 'Parmak izi, yüz ya da parola seçersin. Belgelerin telefonda şifreli durur.'],

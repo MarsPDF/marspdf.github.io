@@ -26,6 +26,12 @@ export async function satirlar(c, lang = 'tur+eng') { // düzen aranmadan okuma,
     const r = await E.yeni.sayfa(c, s => dizi(s)), L = r.l.filter(o => !o.yan && o.p > .3), D = ([a, b], [x, y]) => Math.hypot(a - x, b - y); if (!L.length) return []; const q = L.reduce((a, b) => D(b.q[0], b.q[1]) > D(a.q[0], a.q[1]) ? b : a).q, n = D(q[0], q[1]) || 1, u = [(q[1][0] - q[0][0]) / n, (q[1][1] - q[0][1]) / n], l = L.map(o => { const x = (o.q[0][0] + o.q[2][0]) / 2, y = (o.q[0][1] + o.q[2][1]) / 2; return { t: o.t.replace(/\s+/g, ' ').trim(), b: D(o.q[0], o.q[3]), x: x * u[0] + y * u[1], y: y * u[0] - x * u[1] }; }).sort((a, b) => a.y - b.y);
     const R = []; for (const o of l) { const s = R.at(-1); if (s && o.y - s[0].y < .5 * Math.min(o.b, s[0].b)) s.push(o); else R.push([o]); } return R.flatMap((s, r) => s.sort((a, b) => a.x - b.x).map(({ t, b }) => ({ t, b, r }))); } finally { E.close(); }
 }
+export async function parcalar(c, E) { // düzen aranmadan okuma: satır parçaları yerleriyle -> [{ t, x0, x1, y: ortası, b: yüksekliği }]
+  if (!E.yeni) return linesOf(await E.read(c, '11')).filter(l => l.confidence > 30 && l.text.trim()).map(l => ({ t: l.text.replace(/\s+/g, ' ').trim(), x0: l.bbox.x0, x1: l.bbox.x1, y: (l.bbox.y0 + l.bbox.y1) / 2, b: l.bbox.y1 - l.bbox.y0 }));
+  const r = await E.yeni.sayfa(c, s => dizi(s, { don: false })); return r.l.filter(o => !o.yan && o.p > .3 && o.t.trim()).flatMap(o => {
+    const X = Math.min(o.q[0][0], o.q[3][0]), en = Math.max(o.q[1][0], o.q[2][0]) - X, y = (o.q[0][1] + o.q[2][1]) / 2, b = Math.hypot(o.q[3][0] - o.q[0][0], o.q[3][1] - o.q[0][1]), P = []; for (const s of o.s || []) { const x0 = X + s.b[0] * en, x1 = X + s.b[2] * en, a = P.at(-1); if (a && x0 - a.x1 < 1.2 * b) { a.t += ' ' + s.t; a.x1 = x1; } else P.push({ t: s.t, x0, x1, y, b }); } return P.length ? P : [{ t: o.t.trim(), x0: X, x1: X + en, y, b }]; // geniş boşlukla ayrılmış sözcükler ayrı parçadır
+  });
+}
 const linesOf = blocks => blocks.flatMap(b => b.paragraphs || []).flatMap(p => p.lines || []);
 
 // ---------- eğrilik ve yön ----------

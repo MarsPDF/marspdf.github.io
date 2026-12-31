@@ -8,15 +8,17 @@ export { pdfjs };
 export const OWN = PDFName.of('MarsPDFObj');
 
 export { open as openBytes };
-const open = (bytes, password) => pdfjs.getDocument({ data: bytes.slice(), password, cMapUrl: V + 'pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: V + 'pdfjs/standard_fonts/', wasmUrl: V + 'pdfjs/wasm/', iccUrl: V + 'pdfjs/iccs/', isEvalSupported: false, fontExtraProperties: true });
+const open = (bytes, password) => pdfjs.getDocument({ data: bytes.slice(), password, cMapUrl: V + 'pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: V + 'pdfjs/standard_fonts/', wasmUrl: V + 'pdfjs/wasm/', iccUrl: V + 'pdfjs/iccs/', isEvalSupported: false, fontExtraProperties: true, verbosity: 0 });
 export const entries = x => !x ? [] : x instanceof Map ? [...x] : Object.entries(x); // pdf.js yeni sürümde Map döndürüyor
-export async function loadPdf(bytes, password, quiet) { // quiet: parola sorma, hata ver (toplu işler)
+export async function loadPdf(bytes, password, quiet, ilerle, son) { // quiet: parola sorma, hata ver (toplu işler); ilerle(yazı, oran): onarma sürerken; son: onarılmış hâli açılıyor, bir daha onarma
   const task = open(bytes, password); let quit = false, used = password;
   task.onPassword = async (cb, reason) => { if (quiet) { quit = true; task.destroy(); return; }
     const r = await ask({ title: 'Bu PDF parolalı', text: reason === 2 ? 'Parola yanlış. Tekrar dene.' : 'Açmak için belgenin parolasını yaz.', fields: [{ key: 'p', label: 'Parola', type: 'password' }], ok: 'Aç' });
     if (!r) { quit = true; task.destroy(); } else { used = r.p; cb(r.p); }
   };
-  let pdf; try { pdf = await task.promise; } catch (e) { if (quit && quiet) throw new Error(password ? 'parola yanlış' : 'belge parolalı'); if (quit) return null; throw new Error(e.name === 'InvalidPDFException' ? 'Bu dosya bozuk ya da PDF değil.' : e.message); }
+  let pdf; try { pdf = await task.promise; if (!son) { await Promise.all(Array.from({ length: pdf.numPages }, (_, i) => pdf.getPage(i + 1))); let kosul = null; if (pdf.numPages === 1 && (await import('./onar.js')).sayfaGizli(bytes)) kosul = o => o.sayfa > 1; else if (supheli(bytes)) { let dolu = 0; for (let i = 1; i <= Math.min(3, pdf.numPages); i++) dolu += (await (await pdf.getPage(i)).getOperatorList().catch(() => null))?.fnArray.length > 2; kosul = o => o.crlf || !dolu && o.neden === 'metin'; }
+    if (kosul) { const s = await onarip(bytes, password, quiet, ilerle, kosul); if (s) { task.destroy(); return s; } } } }
+  catch (e) { if (e.bozuk) { task.destroy(); throw e; } if (quit && quiet) throw new Error(password ? 'parola yanlış' : 'belge parolalı'); if (quit) return null; if (son) throw new Error('Bu dosya bozuk ya da PDF değil.'); task.destroy(); return onarip(bytes, password, quiet, ilerle); }
   const info = (await pdf.getMetadata().catch(() => null))?.info || {}, src = { bytes, orig: bytes, pdf, info, encrypted: false }; // orig: dosyanın el değmemiş hâli (imzalar bozulmasın)
   if (info.EncryptFilterName) {
     const pm = await pdf.getPermissions(), perm = pm && [...pm], free = !perm || (perm.includes(pdfjs.PermissionFlag.MODIFY_CONTENTS) && perm.includes(pdfjs.PermissionFlag.COPY));
@@ -27,6 +29,11 @@ export async function loadPdf(bytes, password, quiet) { // quiet: parola sorma, 
   }
   if (entries(info.Custom).some(([k]) => k === 'MarsPDF') && !src.encrypted) try { await takeOwn(src); } catch (e) { console.warn('yorumlar', e); }
   return src;
+}
+const supheli = b => { let tek = 0, k = 0; const n = Math.min(b.length, 65536); for (let i = b.indexOf(10); i >= 0 && i < n; i = b.indexOf(10, i + 1)) if (b[i - 1] !== 13 && ++tek > 2) break; for (let i = b.indexOf(0xef); i >= 0 && i < n && k < 60; i = b.indexOf(0xef, i + 1)) if (b[i + 1] === 0xbf && b[i + 2] === 0xbd) k++; return tek < 3 || k > 59; }; // açılıyor ama içi aktarılırken bozulmuş olabilir: bütün satır sonları CR LF ya da yazı dosyası gibi kaydedilmiş
+async function onarip(bytes, password, quiet, ilerle, kosul) { // açılmayan dosya: sağlam yerleri toplanabiliyorsa onarılmış hâli açılır, asıl dosyaya dokunulmaz
+  const { onar, neden } = await import('./onar.js'); let o; try { o = await onar(bytes, { ilerle, ac: b => open(b, password).promise }); } catch (e) { console.warn('onarma', e); o = { neden: 'yok' }; }
+  if (kosul && !kosul(o)) return null; if (!o.bytes) throw Object.assign(new Error(neden(o)), { bozuk: o }); const src = await loadPdf(o.bytes, password, quiet, ilerle, true); if (src) src.onarim = { ...o, bytes: undefined }; return src;
 }
 export async function plain(d) { // eski çapraz başvuru nesneleri kalırsa çözülen dosya yine şifreli sanılıyor
   delete d.context.trailerInfo.Encrypt; for (const [ref, o] of d.context.enumerateIndirectObjects()) { const t = o.dict?.get?.(PDFName.of('Type')); if (t === PDFName.of('XRef') || (o.data && /\/Type\s*\/XRef/.test(new TextDecoder('latin1').decode(o.data.slice(0, 2000))))) d.context.delete(ref); }
@@ -81,8 +88,8 @@ export function moveObj(o, dx, dy) {
 let seq = 0; const KEEP = ['forms', 'meta', 'security', 'main', 'marks', 'files', 'clean', 'flat', 'fdata', 'ocg'];
 export class Doc {
   constructor(name) { Object.assign(this, { id: ++seq, name, sources: [], main: null, pages: [], forms: {}, meta: {}, security: null, marks: null, files: [], clean: false, flat: false, ocg: null, undo: [], redo: [], dirty: false, sid: 0, sids: 0, saved: 0, path: null, cloud: null, readOnly: false, scroll: 0 }); }
-  static async open(name, bytes, extra = {}, password) {
-    const d = new Doc(name), src = await loadPdf(bytes, password); if (!src) return null;
+  static async open(name, bytes, extra = {}, password, ilerle) {
+    const d = new Doc(name), src = await loadPdf(bytes, password, false, ilerle); if (!src) return null; d.onarim = src.onarim || null;
     d.pages = await d.addSource(src); d.main = 0; d.readOnly = src.encrypted;
     if (src.password !== undefined && !src.encrypted) d.security = src.password ? { user: src.password, owner: src.password } : null;
     d.marks = await readMarks(src.pdf, d).catch(() => null);

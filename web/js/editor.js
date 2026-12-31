@@ -25,7 +25,7 @@ export const kanca = {}; // telefondaki belge ekranı (telduzen.js) araç çubu�
 export function initEditor(a) {
   ed.app = a; const root = $('#editor');
   Object.assign(el, { tabs: h('nav.rtabs', { 'aria-label': 'Menüler' }), ribbon: h('div.ribbon'), props: h('div.props'), rail: h('nav.rail', { 'aria-label': 'Yan paneller' }), panel: h('aside.panel'), scroller: h('div.scroller', { tabIndex: -1 }), find: h('form.find', { hidden: true, onsubmit: e => { e.preventDefault(); nextHit(1); } }), status: h('div.status'), pop: h('div.pop', { hidden: true }) });
-  root.append(h('div.rhead', {}, el.tabs), el.ribbon, el.props, h('div.work', {}, el.rail, el.panel, el.scroller, el.find, el.pop), el.status);
+  el.taraf = h('div.ytaraf', {}, el.scroller, el.find); el.yalan = h('div.yalan', {}, el.taraf); root.append(h('div.rhead', {}, el.tabs), el.ribbon, el.props, h('div.work', {}, el.rail, el.panel, el.yalan, el.pop), el.status); // yalan: yan yana iki belge açılınca ikinci taraf buraya gelir (yanyana.js)
   el.q = h('input', { type: 'search', placeholder: 'Bul', 'aria-label': 'Bul', enterKeyHint: 'search', oninput: () => { clearTimeout(el.q._t); el.q._t = setTimeout(search, 250); } }); el.r = h('input', { type: 'text', placeholder: 'Yerine yaz', 'aria-label': 'Yerine yaz' }); el.count = h('span.count'); const tg = (k, ic, l) => { const b = iconBtn(ic, l, () => { opt[k] = !opt[k]; b.classList.toggle('on', opt[k]); b.setAttribute('aria-pressed', opt[k]); search(); }); return b; };
   el.rrow = h('div.frow', { hidden: true }, el.r, h('button.btn.sm', { type: 'button', onclick: () => replace(false) }, 'Değiştir'), h('button.btn.sm', { type: 'button', onclick: () => replace(true) }, 'Tümünü değiştir'));
   el.find.append(h('div.frow', {}, el.q, el.count, tg('cs', 'case-sensitive', 'Büyük/küçük harfe dikkat et'), tg('ww', 'whole-word', 'Yalnızca tam sözcük'), iconBtn('list-filter', 'Sonuçları listele', () => { const q = el.q.value.trim(); closeFind(); openSearch(q); }), iconBtn('chevron-up', 'Önceki', () => nextHit(-1)), iconBtn('chevron-down', 'Sonraki', () => nextHit(1)), iconBtn('x', 'Aramayı kapat', closeFind)), el.rrow);
@@ -44,7 +44,7 @@ export function show(d) {
   Object.assign(ed, { doc: d, sel: null, cur: 0 }); hits = []; hit = -1; picked.clear(); el.find.hidden = true; el.pop.hidden = true; for (const v of views.values()) io.unobserve(v); views.clear(); el.scroller.replaceChildren(); el.panel.replaceChildren(); kanca.goster?.(d); if (!d) return;
   ed.tool = 'select'; setPanel(ed.panel, true); if (d.scale && !d.fit) ed.scale = d.scale; else fit(d.fit || 'w', true);
   setTool('select'); layoutPages(); el.scroller.scrollTop = d.scroll; recall(d); loadLayers(d).then(n => { if (n && ed.doc === d) setPanel(ed.panel, true); });
-  if (d.readOnly) toast('Bu PDF\'in sahibi düzenlemeyi kapatmış. Okuyabilir, arayabilir ve yazdırabilirsin.', { ms: 8000 });
+  kanca.yan?.goster(); if (d.readOnly) toast('Bu PDF\'in sahibi düzenlemeyi kapatmış. Okuyabilir, arayabilir ve yazdırabilirsin.', { ms: 8000 });
 }
 
 // ---------- görünüm ----------
@@ -53,7 +53,7 @@ export function fit(mode, silent) {
   doc.fit = mode; setScale(mode === 'p' ? Math.min(W / w, H / p.size[1]) : mode === '1' ? 96 / 72 : Math.min(W / w, small ? 3 : 1.6), silent); if (mode === '1') doc.fit = null; if (mode === 'p' && !silent) goto(p);
 }
 export function zoom(f) { ed.doc.fit = null; setScale(ed.scale * f); }
-export function setScale(s, silent) { s = Math.min(5, Math.max(0.2, s)); const r = s / ed.scale, top = el.scroller.scrollTop; if (Math.abs(r - 1) < 1e-4 && !silent) return; commitText(); ed.scale = ed.doc.scale = s; if (!silent) { layoutPages(true); el.scroller.scrollTop = top * r; } }
+export function setScale(s, silent) { s = Math.min(5, Math.max(0.2, s)); const r = s / ed.scale, top = el.scroller.scrollTop; if (Math.abs(r - 1) < 1e-4 && !silent) return; commitText(); ed.scale = ed.doc.scale = s; if (!silent) { layoutPages(true); el.scroller.scrollTop = top * r; kanca.yan?.olcek(); } }
 export function setTwo(v) { ed.two = v; el.scroller.classList.toggle('two', v); fit('w'); layoutPages(); ribbon(); }
 export function setNight(v) { ed.night = v; localStorage.night = v ? '1' : '0'; document.body.classList.toggle('night', v); ribbon(); }
 export function layoutPages(keepPanel) {
@@ -69,7 +69,7 @@ async function paint(p) {
   const v = views.get(p); if (!v || v._painted === v._key) return; const key = v._painted = v._key; if (!p.pdf) { v.querySelector('canvas')?.remove(); return; } v._task?.cancel();
   const dpr = Math.min(devicePixelRatio || 1, 2), [w, hh] = p.size, s = Math.min(ed.scale * dpr, Math.sqrt((isTouch ? 8e6 : 2.4e7) / (w * hh))), vp = p.vp(s), c = h('canvas', { width: Math.floor(vp.width), height: Math.floor(vp.height) });
   const hide = nesne.hidden(p), task = v._task = p.pdf.render({ canvas: c, viewport: vp, ...(hide ? { operationsFilter: i => !hide.has(i) } : {}), ...layerOpt(p), annotationMode: formsOk(p) ? pdfjs.AnnotationMode.ENABLE_FORMS : pdfjs.AnnotationMode.ENABLE });
-  try { await task.promise; } catch (e) { if (v._painted === key && e.name !== 'RenderingCancelledException') { console.error(e); v._painted = null; } return; }
+  try { await task.promise; } catch (e) { if (v._painted === key && e.name !== 'RenderingCancelledException') { console.error(e); v._painted = null; if (ed.doc?.pages.includes(p)) ed.app.cizilemedi?.(ed.doc, p); } return; }
   if (v._key !== key || !views.has(p)) return; v.querySelector('canvas')?.remove(); v.prepend(c); const it = await pageItems(p); if (v._key !== key) return;
   const tl = h('div.textLayer'); v.querySelector('.textLayer')?.remove(); c.after(tl); try { await new pdfjs.TextLayer({ textContentSource: it.content, container: tl, viewport: p.vp(ed.scale) }).render(); } catch (e) { console.warn(e); }
   tl.append(h('div.endOfContent')); tl.onpointerdown = () => tl.classList.add('selecting'); ocrSpans(p, tl); overlay(p); await formLayer(p, v, key);
@@ -379,7 +379,7 @@ export function undo(back) { if (ed.im || ed.crop) { if (ed.crop) nesne.cropEnd(
 export const reOcr = p => { const tl = views.get(p)?.querySelector('.textLayer'); if (tl) ocrSpans(p, tl); };
 export function status() { const { doc, scale, cur } = ed; if (!doc) return; if (kanca.status) return kanca.status(); if (!el.sp) { const go = d => { const p = ed.doc.pages[ed.cur + d]; if (p) goto(p, 0, true); }; el.sp = h('input', { type: 'text', inputMode: 'numeric', 'aria-label': 'Sayfaya git', onchange: e => { const p = ed.doc.pages[(parseInt(e.target.value) || 1) - 1]; if (p) goto(p); status(); }, onfocus: e => e.target.select() }); el.sn = h('span'); el.sx = h('span.grow'); el.sz = h('input', { type: 'range', min: -100, max: 100, 'aria-label': 'Yakınlaştırma', oninput: e => { ed.doc.fit = null; setScale(1.333 * 3 ** (e.target.value / 100)); } }); el.st = h('button', { type: 'button', title: 'Gerçek boyuta dön', onclick: () => fit('1') }); el.status.append(iconBtn('chevron-up', 'Önceki sayfa', () => go(-1)), iconBtn('chevron-down', 'Sonraki sayfa', () => go(1)), el.sp, el.sn, el.sx, iconBtn('zoom-out', 'Uzaklaş', () => zoom(1 / 1.2)), el.sz, iconBtn('zoom-in', 'Yakınlaş', () => zoom(1.2)), el.st); }
   if (document.activeElement !== el.sp) el.sp.value = Math.min(cur + 1, doc.pages.length); el.sn.textContent = `/ ${doc.pages.length} sayfa`; el.sx.textContent = picked.size > 1 ? `${picked.size} sayfa seçili` : ''; el.sz.value = Math.log(scale / 1.333) / Math.log(3) * 100; el.st.textContent = `%${Math.round(scale * 75)}`; }
-let raf, place0; function onScroll() { clearTimeout(place0); place0 = setTimeout(remember, 900); el.pop.hidden = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const { doc } = ed; if (!doc) return; const y = el.scroller.scrollTop + el.scroller.clientHeight / 3; let n = 0; doc.pages.forEach((p, i) => { if (views.get(p)?.offsetTop <= y) n = i; }); if (n !== ed.cur && !(ed.two && Math.abs(n - ed.cur) < 2)) { ed.cur = n; status(); if (ed.panel === 'pages') drawPanel(el.panel, 'cur'); } }); }
+let raf, place0; function onScroll() { kanca.yan?.kay(); clearTimeout(place0); place0 = setTimeout(remember, 900); el.pop.hidden = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const { doc } = ed; if (!doc) return; const y = el.scroller.scrollTop + el.scroller.clientHeight / 3; let n = 0; doc.pages.forEach((p, i) => { if (views.get(p)?.offsetTop <= y) n = i; }); if (n !== ed.cur && !(ed.two && Math.abs(n - ed.cur) < 2)) { ed.cur = n; status(); if (ed.panel === 'pages') drawPanel(el.panel, 'cur'); } }); }
 function onKey(e) {
   if (!ed.doc || $('#editor').hidden || $('dialog[open]')) return; const k = e.key.toLowerCase(), typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable, m = e.ctrlKey || e.metaKey;
   if (k === 'f1') { e.preventDefault(); return ed.app.palette(); } if (k === 'f11') { e.preventDefault(); return run('full'); }

@@ -43,6 +43,11 @@ export const KONU = [
     ['Yerini değiştirmek için sürükle', ''],
     ['"Sayfalar" sekmesinden döndür, sil ya da ayır', 'Yanlış olursa Ctrl+Z geri alır.'],
   ] },
+  { id: 'yan', t: 'İki belgeyi yan yana açma', c: 'yan', kapak: 2, s: [
+    ['"Görünüm" sekmesinde "İki belge"ye tıkla', 'Yanında duracak belgeyi seç. Sekmeye sağ tıklayıp "Yanına belge aç"ı seçmen de yeter.'],
+    ['Çalışmak istediğin tarafa tıkla', 'İkisi de düzenlenebilir ve birlikte kayar.'],
+    ['Düzeni başlıktaki düğmelerden değiştir', 'Zincir ikisini ayrı ayrı kaydırır, yanındaki düğme alt alta koyar. Aradaki çizgiyi sürükleyerek genişlikleri ayarla.'],
+  ] },
   { id: 'telefon', t: 'Telefonla tarayıp bilgisayara gönderme', kapak: 2, s: [
     ['Ana sayfada "Telefonu bağla"ya tıkla', 'Çıkan QR kodu telefonunun kamerasıyla okut. Bunu yalnızca bir kez yaparsın.'],
     ['Telefonda "Tara"ya dokun', 'Telefonu kâğıdın üstünde tut. Kâğıdı kendisi bulup çeker.'],
@@ -52,6 +57,11 @@ export const KONU = [
     ['"Koru ve imzala" sekmesinde "Telefondan imzala"ya tıkla', 'Telefonun henüz bağlı değilse çıkan kodu okutman yeter.'],
     ['Telefonunda imzanı parmağınla at', 'İmza ekranı telefonunda kendiliğinden açılır. Bitince "Bilgisayara gönder"e dokun.'],
     ['İmza açık belgeye gelir, yerine taşı', '"Sayfalar" sekmesindeki "Telefondan sayfa" da aynı yolla fotoğrafını çektiğin sayfayı ekler.'],
+  ] },
+  { id: 'kimlik', t: 'Kimlik fotokopisini koruma', c: 'kimlik', kapak: 3, s: [
+    ['"Koru ve imzala" sekmesinde "Kimlik koruması"na tıkla', 'Kimliğin olduğu belge açık olsun.'],
+    ['Ne için verdiğini yaz ya da seç', 'Kartın nasıl görüneceğini aynı anda görürsün.'],
+    ['Yazı kartın üstüne işlenir', 'Bilgiler okunur kalır, fotokopi başka bir işte kullanılamaz. Kaydedince yazısız hâli dosyada kalmaz.'],
   ] },
   { id: 'kucult', t: 'Dosyayı istenen boyuta indirme', c: 'compress', kapak: 2, s: [
     ['"Dönüştür" sekmesinde "Dosyayı küçült"e tıkla', ''],
@@ -72,6 +82,16 @@ export const KONU = [
     ['"Dönüştür" sekmesinde "Yazıyı tanı"ya tıkla', ''],
     ['Belgenin dilini seç', 'Tanıma bu bilgisayarda yapılır, belge internete gitmez.'],
     ['Artık yazıyı seç, ara, kopyala', 'Sayfanın görünüşü değişmez.'],
+  ] },
+  { id: 'ekran', t: 'Ekrandaki yazıyı kopyalama', c: 'ekran', kapak: 2, s: [
+    ['"Dönüştür" sekmesinde "Ekrandan yazı"ya tıkla', 'Başka bir programdayken Windows+Shift+Y tuşları da aynı işi yapar.'],
+    ['Yazının olduğu yeri sürükleyerek seç', 'Web sitesi, resim, video ya da başka bir program olabilir.'],
+    ['Yazı kopyalandı, istediğin yere yapıştır', "Tablolar Excel'e sütunlarıyla gider. Yazı bilgisayarında okunur, internete gitmez."],
+  ] },
+  { id: 'onar', t: 'Bozuk PDF kurtarma', c: 'onar', s: [
+    ['Dosyayı her zamanki gibi aç', 'Bozuk yer varsa MarsPDF kendiliğinden onarır ve neyi kurtardığını söyler.'],
+    ['Açılıyor ama eksikse "Bozuk PDF onar"a tıkla', '"Dönüştür" sekmesinin sonundadır.'],
+    ['Onarılmış hâlini kaydet', 'Asıl dosyan değişmez.'],
   ] },
 ];
 const yol = (id, n) => `rehber/${id}-${n}.webp`;

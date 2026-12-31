@@ -22,7 +22,7 @@ const icerle = (q, W, H, sabit) => { // kitap sayfasının dış kenarları kıl
 };
 
 async function cikti(p, uzun) { // sayfa kaydı -> bitmiş resim
-  let o; if (p.tur === 'kimlik') { const yuz = []; for (const f of [p, p.arka].filter(Boolean)) { let c = process(await ac(f.orig), { corners: f.corners, filter: p.filter, par: p.par, kon: p.kon, uzun: 1500, yuvarlak: f.found ? .055 : 0 }); c = don(c, (f.yon || 0) + (c.height > c.width * 1.1 ? 90 : 0)); yuz.push(c); } o = don(kimlikSayfa(yuz, uzun ? 300 * uzun / 3508 : 300), p.rot || 0); }
+  let o; if (p.tur === 'kimlik') { const yuz = []; for (const f of [p, p.arka].filter(Boolean)) { let c = process(await ac(f.orig), { corners: f.corners, filter: p.filter, par: p.par, kon: p.kon, uzun: 1500, yuvarlak: f.found ? .055 : 0 }); c = don(c, (f.yon || 0) + (c.height > c.width * 1.1 ? 90 : 0)); yuz.push(c); } o = don(kimlikSayfa(yuz, uzun ? 300 * uzun / 3508 : 300, p.koruma, p.filter === 'bw'), p.rot || 0); }
   else o = process(await ac(p.orig, p.dpi ? 1e5 : uzun ? Math.max(1400, uzun * 1.5) : 3600), { ...p, uzun: uzun || 2800 });
   return o;
 }
@@ -54,7 +54,7 @@ export const ISLER = {
     const kb = kucult(c, 1600), kd = veri(kb); const out = []; for (const s of l) { const p = { ...ortak, ...s }, en = tur === 'tahta' ? 0 : kenarEni(kd, kb.width, kb.height, s.corners), boy = Math.max(...s.corners.map(([x, y], i) => { const [a, b] = s.corners[(i + 1) % 4]; return Math.hypot((a - x) * W, (b - y) * H); })), kw = tur === 'tahta' ? 0 : olc(c, W, H, [s.corners]).w; p.bulanik = en > 6.2 || kw > TITREK && kw > boy * .001; /* odak dışı ya da elin oynadığı sayfa */ out.push(tur === 'kimlik' ? p : { ...p, ...await bitir(L ? { ...p, cok: 1 } : p, tur === 'belge' || tur === 'kitap' || tur === 'fis' || !!L) }); } return L ? cokDuzen(out, W, H) : out; // yan duran sayfa kendiliğinden çevrilir
   },
   async isle({ p, yon }) { return bitir(p, yon); },
-  async onizle({ p, uzun = 1000 }) { const o = await cikti(p, uzun); return { resim: await yaz(o, 'image/jpeg', .85), w: o.width, h: o.height }; },
+  async onizle({ p, uzun = 1000 }) { const o = await cikti(p, uzun); return { resim: await yaz(o, 'image/jpeg', .85), w: o.width, h: o.height, kutu: o.kutu }; },
   async suzgecler({ p, liste, uzun = 220 }) { const c = await ac(p.orig, 700), o = []; for (const filter of liste) o.push(await yaz(process(c, { ...p, dpi: 0, filter, uzun, leke: null }), 'image/jpeg', .8)); return o; },
   async kenar({ orig, tur }) { return kagit(await ac(orig), { tur }); },
 };

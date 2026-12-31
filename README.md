@@ -20,18 +20,23 @@ Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla
 
 **Bilgisayarda**
 
-- **Oku:** sekmeler, küçük resimler, içindekiler, katmanlar, arama (klasörde de), karşılaştırma, sesli okuma, yazıyı akıtıp büyüten rahat okuma
+- **Oku:** sekmeler, küçük resimler, içindekiler, katmanlar, arama (klasörde de), iki belgeyi yan yana açma, karşılaştırma, sesli okuma, yazıyı akıtıp büyüten rahat okuma
 - **Düzenle:** var olan metni, resmi ve çizimi değiştirme; bul ve değiştir; Türkçe yazım denetimi; bağlantı, numara, filigran, arka plan
 - **Dönüştür:** PDF'ten Word, Excel, PowerPoint, web sayfası, e-kitap, RTF, Markdown, CSV, XML, resim ve PDF/A; bunlardan, UDF'den ve web sayfasından PDF
 - **Yazıyı tanı:** taranmış belgede Türkçe ve İngilizce birlikte, toplam 8 dil; bilgisayarın içinde, internetsiz
+- **Ekrandan yazı al:** ekranda seçtiğin yerin yazısını ya da tablosunu kopyalar; resimde, videoda ve web sayfasında da çalışır
+- **Bozuk PDF'i onar:** açılmayan ya da eksik görünen dosyanın sağlam kalan sayfalarını yeni bir belgede toplar
 - **Toplu işler:** Excel listesindeki her satır için belge, iş zinciri, izlenen klasör, "en çok 5 MB" gibi istenen boyuta küçültme ve bölme
-- **İmzala ve koru:** telefondan parmakla imza, sertifikalı e-imza (PAdES), imza denetleme, e-Devlet barkod doğrulama, parola, içeriği gerçekten silen karartma
+- **İmzala ve koru:** telefondan parmakla imza, sertifikalı e-imza (PAdES), imza denetleme, e-Devlet barkod doğrulama, parola, içeriği gerçekten silen karartma, kimlik fotokopisinin üstüne "yalnızca … için" yazısı
 - **Formlar:** alan bulma, alan ekleme, denetim ve hesaplama
 
 **Telefonda**
 
 - **Tara:** kâğıdı kendisi bulup çeker, kenarı, kıvrımı ve gölgeyi düzeltir; masadaki birkaç kâğıdı tek karede ayırır, bulanık çıkanı söyler
 - **Fişler:** firma, tarih, KDV ve toplamı okur, Excel listesi yapar
+- **Kimlik fotokopisi:** kartın iki yüzünü bir sayfaya koyar, istersen ne için verdiğini üstüne işler
+- **Son tarihler:** faturadaki son ödeme gününü, poliçenin bitişini, duruşmanın gününü bulur, takvimine ekler
+- **Seç ve kopyala:** taradığın belgede de yazıya basılı tut; kopyala, vurgula, çevir
 - **Belgeler:** içinde arama, ad önerisi, klasörler, Son silinenler, telefonda bir klasöre ya da kendi Drive'ına ikinci kopya, parmak iziyle kilit
 - **Gönder:** WhatsApp, e-posta ya da tek dokunuşla bilgisayar; QR kodu bir kez okutmak yeter, hesap ve aynı Wi-Fi gerekmez, uçtan uca şifreli
 - İnternetsiz çalışır, resimli rehberi içindedir
@@ -127,8 +132,8 @@ Kullanılan kütüphaneler ve lisansları: `web/LICENSES.txt`
 
 MarsPDF is a free, open-source (MIT) PDF reader, editor and converter for Windows, with a phone web app that scans, previews and edits documents. The interface comes in Turkish and English (Settings, "Dil / Language"). No account, card or subscription is needed.
 
-- **On the PC:** edit existing text in place, convert to and from Word, Excel and PowerPoint, recognise text in scans offline (Turkish and English together, 8 languages in total), sign (drawn, from your phone, or certificate-based PAdES), redact for real, fill and build forms, shrink to a size limit, create one document per row of an Excel list, chain steps into one button, watch a folder.
-- **On the phone:** automatic capture, edge and shadow correction, several papers in one shot, receipts to Excel, search inside documents, fingerprint lock. Works offline.
+- **On the PC:** edit existing text in place, convert to and from Word, Excel and PowerPoint, recognise text in scans offline (Turkish and English together, 8 languages in total), copy text or a table from any part of the screen, work on two documents side by side, recover the intact pages of a damaged PDF, sign (drawn, from your phone, or certificate-based PAdES), redact for real, fill and build forms, shrink to a size limit, create one document per row of an Excel list, chain steps into one button, watch a folder.
+- **On the phone:** automatic capture, edge and shadow correction, several papers in one shot, receipts to Excel, ID copies marked with what they are for, due dates to your calendar, search inside documents, fingerprint lock. Works offline.
 - **Between them:** pair once by scanning a QR code. Files go over a direct WebRTC link, or through an end-to-end encrypted temporary store (Firebase) when the devices cannot see each other. Syncing through the user's own Google Drive (`drive.file` scope only) is optional.
 
 Run it with `npm install`, `npm run vendor`, `npm start`; build the Windows folder with `npm run paket` and the installer with `npm run kurulum` (needs NSIS 3). Architecture, network addresses and deployment notes are in [CONTRIBUTING.md](CONTRIBUTING.md) (in Turkish). Made by SE Logic, contact theselogic@gmail.com.

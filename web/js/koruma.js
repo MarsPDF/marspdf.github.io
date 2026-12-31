@@ -1,0 +1,31 @@
+// Kimlik koruması: "Yalnızca … için" yazısı fotokopinin resmine işlenir. Yazı resmin parçası olduğu için PDF düzenleyicide seçilip silinemez
+const YAZI = '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', KIRMIZI = '150,24,32', LACIVERT = '22,44,120';
+export function dokuma(x, [X, Y, W, H], yazi, f, sb) { // x: tuvalin çizim yüzeyi; f: harf boyu. Satırlar çapraz ve şaşırtmalı; iki ayrı renk, tek renk süzülünce yazı kaybolmasın diye. sb: siyah beyaz sayfada yalnızca ince kenar çizgisi; fotoğraf gibi geniş siyah yerlerde beyaz, kalan yerde siyah. Harflerin üstünden beyaz çizgi geçmez, numaralar okunur kalır
+  if (sb && sb !== 'cizgi') return dokumaSb(x, [X, Y, W, H], yazi, f); x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.translate(X + W / 2, Y + H / 2); x.rotate(-22 * Math.PI / 180); x.font = `700 ${f}px ${YAZI}`; x.textBaseline = 'middle'; x.textAlign = 'left'; x.lineJoin = 'round'; const en = x.measureText(yazi).width + 1.6 * f, R = Math.hypot(W, H) / 2, adim = 2.5 * f;
+  for (let k = 0, y = -Math.ceil(R / adim) * adim; y <= R; y += adim, k++) for (let s = -Math.ceil(R / en) * en - (k % 3) * en / 3; s <= R; s += en) { if (sb === 'cizgi') { x.strokeText(yazi, s, y); continue; } x.strokeStyle = 'rgba(255,255,255,.34)'; x.lineWidth = .16 * f; x.strokeText(yazi, s, y); x.fillStyle = `rgba(${k % 2 ? LACIVERT : KIRMIZI},.42)`; x.fillText(yazi, s, y); }
+  x.restore();
+}
+const tuval = (w, h) => typeof document === 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
+function dokumaSb(x, [X, Y, W, H], yazi, f) {
+  const w = Math.max(1, Math.round(W)), h = Math.max(1, Math.round(H)), c = tuval(w, h), k = Math.max(3, Math.round(.22 * f)), a = Math.max(1, Math.round(w / k)), b = Math.max(1, Math.round(h / k)), m = tuval(a, b), g = c.getContext('2d'), z = m.getContext('2d', { willReadFrequently: true });
+  z.fillStyle = '#fff'; z.fillRect(0, 0, a, b); z.imageSmoothingQuality = 'high'; z.drawImage(x.canvas, X, Y, W, H, 0, 0, a, b); const d = z.getImageData(0, 0, a, b), n = d.data; for (let i = 0; i < n.length; i += 4) { n[i + 3] = n[i] + n[i + 1] + n[i + 2] < 150 ? 255 : 0; } z.putImageData(d, 0, 0); // yalnızca baştan aşağı siyah olan yerler: harf çizgileri küçültülünce grileşir, elenir
+  g.lineWidth = Math.max(1, .04 * f); for (const [renk, kip] of [['#fff', 'destination-in'], ['#000', 'destination-out']]) { g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.strokeStyle = renk; dokuma(g, [0, 0, w, h], yazi, f, 'cizgi'); g.globalCompositeOperation = kip; g.imageSmoothingEnabled = false; g.drawImage(m, 0, 0, w, h); x.drawImage(c, X, Y, W, H); }
+}
+export function altYazi(x, yazi, orta, y, en, f) { // kartların altındaki açıklama, gerekirse iki üç satır -> altının yeri
+  x.save(); x.font = `600 ${f}px ${YAZI}`; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillStyle = '#1d1512'; const l = []; for (const w of yazi.split(' ')) { const s = l.length ? l.at(-1) + ' ' + w : w; if (l.length && x.measureText(s).width > en) l.push(w); else l.splice(-1, 1, s); } for (const s of l) { x.fillText(s, orta, y); y += 1.4 * f; } x.restore(); return y;
+}
+export function kartlara(x, L, W, ko, sb) { // kimlik sayfası: L kartların yeri, W sayfanın eni (A4, 210 mm)
+  const mm = W / 210; for (const k of L) dokuma(x, k, ko.yazi, 3.6 * mm, sb); altYazi(x, ko.alt, W / 2, Math.max(...L.map(k => k[1] + k[3])) + 12 * mm, 150 * mm, 4 * mm);
+}
+// ---------- kaydedilmiş belgede: sayfadaki kartlar bulunur, yazı onların üstüne işlenir ----------
+export function doluluk(c) { // sayfada mürekkep olan yerler -> [[x, y, w, h]] tuval noktasıyla
+  const N = 90, k = N / Math.max(c.width, c.height), w = Math.max(1, Math.round(c.width * k)), h = Math.max(1, Math.round(c.height * k)), t = document.createElement('canvas'); t.width = w * 4; t.height = h * 4; const x = t.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, t.width, t.height); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, t.width, t.height); const d = x.getImageData(0, 0, t.width, t.height).data, m = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) { let n = 0; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const o = ((y * 4 + j) * t.width + X * 4 + i) * 4; if (Math.min(d[o], d[o + 1], d[o + 2]) < 232) n++; } m[y * w + X] = n > 1 ? 1 : 0; }
+  const L = [], gor = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) { if (!m[i] || gor[i]) continue; const b = [w, h, 0, 0], st = [i]; gor[i] = 1; while (st.length) { const j = st.pop(), X = j % w, y = (j / w) | 0; b[0] = Math.min(b[0], X); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], X + 1); b[3] = Math.max(b[3], y + 1); for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const a = X + p, e = y + q; if (a < 0 || e < 0 || a >= w || e >= h) continue; const z = e * w + a; if (m[z] && !gor[z]) { gor[z] = 1; st.push(z); } } } L.push(b); }
+  for (let degisti = true; degisti;) { degisti = false; for (let i = 0; i < L.length && !degisti; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a[0] <= b[2] + 1 && b[0] <= a[2] + 1 && a[1] <= b[3] + 1 && b[1] <= a[3] + 1) { L[i] = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; L.splice(j, 1); degisti = true; break; } } }
+  const s = L.filter(b => (b[2] - b[0]) * (b[3] - b[1]) > .012 * w * h).map(b => [b[0] / w * c.width, b[1] / h * c.height, (b[2] - b[0]) / w * c.width, (b[3] - b[1]) / h * c.height]); return s.length ? s.sort((a, b) => a[1] - b[1]) : [[0, 0, c.width, c.height]];
+}
+export function sayfaya(c, ko) { // c: beyaz zeminli sayfa tuvali
+  const x = c.getContext('2d'), L = doluluk(c), K = Math.min(c.width, c.height), kart = L.length <= 6 && L.every(b => b[2] < .85 * c.width && b[3] < .6 * c.height); if (!kart) { dokuma(x, [0, 0, c.width, c.height], ko.yazi, .026 * K); return c; }
+  for (const b of L) dokuma(x, b, ko.yazi, Math.max(.012 * K, Math.min(.024 * K, .046 * Math.max(b[2], b[3])))); const son = L.at(-1), y = Math.max(...L.map(b => b[1] + b[3])) + .045 * K; if (y + .12 * K < c.height) altYazi(x, ko.alt, son[0] + son[2] / 2, y, .8 * c.width, .019 * K); return c;
+}

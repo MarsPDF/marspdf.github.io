@@ -1,5 +1,5 @@
 // Tarama görüntü işleme: kenarları inceltme, düzleştirme (eğik ve kıvrık sayfa), süzgeçler, leke silme. Sayfada da işçide de çalışır.
-import { bul, enBoy } from './bul.js';
+import { bul, enBoy } from './bul.js'; import { kartlara } from './koruma.js';
 export const tuval = (w, h) => { if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const cx2 = c => c.getContext('2d', { willReadFrequently: true });
 export const TAM = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -148,4 +148,4 @@ export function yonBilgi(d, W, H) { // r: yan duran sayfa için gereken dönüş
 }
 
 // ---------- kimlik kartı: iki yüz tek A4'te, gerçek boyunda ----------
-export function kimlikSayfa(yuzler, dpi = 300) { const mm = dpi / 25.4, W = Math.round(210 * mm), H = Math.round(297 * mm), o = tuval(W, H), x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; let y = 40 * mm; for (const c of yuzler) { const g = (c.width >= c.height ? 85.6 : 54) * mm, b = g * c.height / c.width; x.drawImage(c, (W - g) / 2, y, g, b); y += b + 18 * mm; } return o; }
+export function kimlikSayfa(yuzler, dpi = 300, koruma, sb) { const kutu = []; const mm = dpi / 25.4, W = Math.round(210 * mm), H = Math.round(297 * mm), o = tuval(W, H), x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; let y = 40 * mm; for (const c of yuzler) { const g = (c.width >= c.height ? 85.6 : 54) * mm, b = g * c.height / c.width; x.drawImage(c, (W - g) / 2, y, g, b); kutu.push([(W - g) / 2, y, g, b]); y += b + 18 * mm; } if (koruma) kartlara(x, kutu, W, koruma, sb); o.kutu = kutu; return o; }

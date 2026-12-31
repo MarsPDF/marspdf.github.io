@@ -1,0 +1,11 @@
+// Ekrandan yazı alma: donmuş ekranın üstündeki seçim. Sayfanın kendi betiği yoktur, işi bu ön yükleme yapar
+const { ipcRenderer } = require('electron');
+addEventListener('DOMContentLoaded', () => {
+  const $ = s => document.querySelector(s), sec = $('#sec'), B = document.body; let a = null, b = null, son = null, bitti = false; const bit = r => { if (!bitti) { bitti = true; ipcRenderer.send('ekran-bitti', r); } };
+  const kutu = () => { const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]); return [x, y, Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])]; }, ciz = () => { const [x, y, w, h] = kutu(); Object.assign(sec.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }, yer = e => [Math.max(0, Math.min(innerWidth, e.clientX)), Math.max(0, Math.min(innerHeight, e.clientY))], birak = () => { a = null; B.classList.remove('suruk'); sec.removeAttribute('style'); };
+  ipcRenderer.once('ekran-goster', async (_, resim, yazi, vazgec) => { const im = $('#resim'); im.src = URL.createObjectURL(new Blob([resim], { type: 'image/jpeg' })); $('#ipucu > span').textContent = yazi; $('#ipucu button span').textContent = vazgec; try { await im.decode(); } catch {} ipcRenderer.send('ekran-cizildi'); }); ipcRenderer.send('ekran-hazir');
+  $('#ipucu button').onclick = () => bit(null); addEventListener('keydown', e => { if (e.key === 'Escape') bit(null); }); addEventListener('contextmenu', e => { e.preventDefault(); bit(null); });
+  addEventListener('pointerdown', e => { if (e.button || e.target.closest?.('button')) return; e.preventDefault(); B.setPointerCapture(e.pointerId); a = b = son = yer(e); B.classList.add('suruk'); ciz(); });
+  addEventListener('pointermove', e => { if (!a) return; const p = yer(e); if (e.shiftKey) { const dx = p[0] - son[0], dy = p[1] - son[1]; a = [a[0] + dx, a[1] + dy]; b = [b[0] + dx, b[1] + dy]; } else b = p; son = p; ciz(); }); // Shift basılıyken seçim taşınır
+  addEventListener('pointerup', () => { if (!a) return; const [x, y, w, h] = kutu(); if (w < 6 || h < 6) return birak(); const s = v => Math.max(0, Math.min(1, v)), x0 = s(x / innerWidth), y0 = s(y / innerHeight); bit({ x: x0, y: y0, w: Math.min(1 - x0, w / innerWidth), h: Math.min(1 - y0, h / innerHeight) }); }); addEventListener('pointercancel', birak);
+});

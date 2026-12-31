@@ -2,11 +2,11 @@ const { app, BrowserWindow, dialog, ipcMain, protocol, net, shell, Notification,
 const path = require('path'), os = require('os'), fs = require('fs'), fsp = fs.promises, { pathToFileURL } = require('url');
 const WEB = path.join(__dirname, '..', 'web'), ORIGIN = 'app://marspdf';
 if (process.env.MARSPDF_USERDATA) app.setPath('userData', process.env.MARSPDF_USERDATA);
-const google = require('./google.js'), W = require('./windows.js'), G = require('./guncel.js'), DL = require('./dil.js'); DL.yukle(path.join(__dirname, '..'), app.getPath('userData')); DL.sarmala(dialog);
+const google = require('./google.js'), W = require('./windows.js'), G = require('./guncel.js'), DL = require('./dil.js'), EK = require('./ekran.js'); DL.yukle(path.join(__dirname, '..'), app.getPath('userData')); DL.sarmala(dialog);
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit(); else if (G.toparla()) { app.relaunch(); app.exit(0); return; } // yarıda kalmış bir güncelleme varsa önce o tamamlanır
 app.setAppUserModelId('com.marspdf.app'); app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns'); // telefon aynı ağdaysa bilgisayarı doğrudan bulsun; ağa yayın yapıp güvenlik duvarı sorusu çıkarmasın
-let win, quitOk = false, asked = 0, acked = false; const allowed = new Set(); // arayüz yalnızca kullanıcının seçtiği dosyalara yazabilir
+const ekranla = process.argv.includes('--ekran'); /* görev çubuğundan "Ekrandan yazı al" ile açıldı: pencere seçim bitince görünür */ let win, quitOk = false, asked = 0, acked = false; const allowed = new Set(); // arayüz yalnızca kullanıcının seçtiği dosyalara yazabilir
 const recFile = () => path.join(app.getPath('userData'), 'son-acilanlar.json');
 const recents = () => { try { return JSON.parse(fs.readFileSync(recFile(), 'utf8')).filter(p => fs.existsSync(p)); } catch { return []; } };
 const remember = p => { try { fs.writeFileSync(recFile(), JSON.stringify([p, ...recents().filter(x => x !== p)].slice(0, 10))); } catch {} };
@@ -20,14 +20,14 @@ const readAll = async l => (await Promise.all(l.map(p => read(p).catch(() => nul
 function create() {
   win = new BrowserWindow({ width: 1320, height: 860, minWidth: 760, minHeight: 520, show: false, backgroundColor: '#f3f1f0', titleBarStyle: 'hidden', titleBarOverlay: { color: '#2b1c19', symbolColor: '#f3e7e3', height: 40 }, icon: W.WIN ? path.join(__dirname, 'mars.ico') : path.join(WEB, 'mars-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false } });
-  Menu.setApplicationMenu(null); win.once('ready-to-show', () => { win.maximize(); win.show(); }); win.loadURL(ORIGIN + '/index.html');
+  Menu.setApplicationMenu(null); win.once('ready-to-show', () => { if (ekranla) { setTimeout(() => { if (!win.isDestroyed() && !win.isVisible() && !EK.acik() && win._ekran === undefined) { win.maximize(); win.show(); } }, 15000); return; } win.maximize(); win.show(); }); win.loadURL(ORIGIN + '/index.html');
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?|mailto):/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, u) => { if (!u.startsWith(ORIGIN + '/')) e.preventDefault(); });
   win.on('close', e => { // kaydedilmemiş belge varsa soruyu programın kendi penceresi sorar
     if (quitOk || win.webContents.isCrashed()) return; if (asked && Date.now() - asked > 4000 && !acked) return; e.preventDefault(); asked ||= Date.now(); acked = false; win.webContents.send('closing'); });
 }
 const one = () => { if (win.isMinimized()) win.restore(); win.setAlwaysOnTop(true); win.show(); win.focus(); win.setAlwaysOnTop(false); }; // Windows odağı tarayıcıdan almaya izin vermese de pencere üste çıkar
-app.on('second-instance', async (_, argv) => { if (!win) return; if (win.isMinimized()) win.restore(); win.focus(); if (act(argv)) return called(argv); const l = await readAll(fromArgs(argv)); if (l.length) send('open', l); });
+app.on('second-instance', async (_, argv) => { if (!win) return; if (argv.includes('--ekran')) return send('ekran', {}); if (!win.isVisible() && !EK.acik()) win.show(); if (win.isMinimized()) win.restore(); win.focus(); if (act(argv)) return called(argv); const l = await readAll(fromArgs(argv)); if (l.length) send('open', l); });
 app.on('window-all-closed', () => app.quit());
 // güncelleme: hazir inmiş ve denetlenmiş sürüm, kurulacak kapanırken yerine konacak olan. Sonuç guncelleme.json'a yazılır, yeniden açılan program oradan okuyup söyler
 const aciklar = l => (Array.isArray(l) ? l : []).map(p => path.resolve(String(p))).filter(p => allowed.has(p) && /\.pdf$/i.test(p) && fs.existsSync(p));
@@ -106,7 +106,7 @@ handle('save', async (p, b) => { p = path.resolve(p); if (!allowed.has(p)) throw
 handle('recents', () => recents().map(p => { let s; try { s = fs.statSync(p); } catch {} return { path: p, name: path.basename(p), zaman: s?.mtimeMs, boy: s?.size }; }));
 handle('recentBytes', async p => recents().includes(p) && (await fsp.stat(p)).size < 6e7 ? fsp.readFile(p) : null); // ana sayfadaki küçük resim için; belgeyi açılmış saymaz
 handle('openRecent', p => { if (!recents().includes(p)) throw new Error('Bulunamadı'); return read(p); });
-handle('initial', async () => { ready = true; setTimeout(() => { for (const x of held.splice(0)) win?.webContents.send(...x); }, 50); if (act(process.argv)) { called(process.argv); return []; } return readAll(fromArgs(process.argv)); });
+handle('initial', async () => { ready = true; setTimeout(() => { for (const x of held.splice(0)) win?.webContents.send(...x); }, 50); if (ekranla) { send('ekran', { ilk: true }); return []; } if (act(process.argv)) { called(process.argv); return []; } return readAll(fromArgs(process.argv)); });
 handle('google', async (a, x) => { if (!['configured', 'signedIn', 'signIn', 'signOut', 'token', 'cancel', 'reopen'].includes(a)) throw new Error('?'); const r = await google[a](x); if (a === 'signIn' && r) one(); return r; });
 ipcMain.on('closing', (_, ok) => { acked = true; if (ok === true) { quitOk = true; win.close(); } else if (ok === false) { asked = 0; kurulacak = null; } });
 handle('guncel', async (op, v) => {
@@ -141,6 +141,10 @@ handle('yerel', async ({ tur, yol, govde, id } = {}) => { const kok = YEREL[tur]
 handle('yerelDur', id => { surenYz.get(String(id))?.abort(); return true; });
 handle('system', async (op, v) => { if (op === 'dil') { DL.sec(v?.dil); if (Array.isArray(v?.ac)) { kurulacak = { is: null, ac: aciklar(v.ac) }; win.close(); } return true; } // dil seçimi; ac: program yeni dille bu belgelerle yeniden açılsın
   if (op === 'state') return { win: W.WIN, ad: os.hostname(), menu: await W.menuState(), version: app.getVersion(), electron: process.versions.electron, os: `${W.WIN ? 'Windows' : os.type()} ${os.release()} ${process.arch}`, office: { ...await W.office(), libre: W.libre() } }; if (op === 'menu') { if (!W.WIN) throw new Error("Bu özellik yalnızca Windows'ta çalışır."); await W.menuOn(!!v); return W.menuState(); } if (op === 'default') return W.makeDefault(); if (op === 'shortcut') return W.shortcut(); if (op === 'forget') { fs.rmSync(recFile(), { force: true }); return true; } if (op === 'source') { const e = await shell.openPath(app.getAppPath()); if (e) throw new Error(e); return true; } throw new Error('?'); });
+handle('ekran', async (op, v) => {
+  if (op === 'sec') return EK.sec(win, !!v?.gizle); if (op === 'don') { EK.don(win); return true; } if (op === 'kopyala') return EK.kopyala(v); if (op === 'bildir') return EK.bildir({ baslik: DL.dl(v?.baslik), metin: DL.dl(v?.metin) }, () => { one(); send('ekran', { goster: true }); });
+  if (op === 'kisayol') return EK.kisayol(v ? () => send('ekran', {}) : null); if (op === 'kapan') { win.close(); return true; } throw new Error('?');
+});
 handle('clip', async () => { // panodaki yazı, biçimli yazı ve resim
   const out = { text: '', html: '', image: null }; for (const it of await clipboard.read()) { const get = async t => { try { return Buffer.from(await (await it.getType(t)).arrayBuffer()); } catch { return null; } }, im = it.types.find(t => /^image\/(png|jpe?g|webp|bmp)$/.test(t)); if (!out.text && it.types.includes('text/plain')) out.text = (await get('text/plain'))?.toString('utf8') || ''; if (!out.html && it.types.includes('text/html')) out.html = (await get('text/html'))?.toString('utf8') || ''; if (!out.image && im) out.image = await get(im); }
   if (!out.text) out.text = await clipboard.readText().catch(() => ''); return out; });
@@ -152,5 +156,5 @@ async function sweep() { // e-posta için hazırlanan kopyalar ve yarım kalan g
 app.whenReady().then(() => {
   setTimeout(() => sweep().catch(() => {}), 20000);
   protocol.handle('app', r => { const u = new URL(r.url), f = path.normalize(path.join(WEB, decodeURIComponent(u.pathname))); if (u.host !== 'marspdf' || !f.startsWith(WEB + path.sep)) return new Response('', { status: 404 }); return net.fetch(pathToFileURL(f).href); });
-  create();
+  create(); EK.gorevler();
 });

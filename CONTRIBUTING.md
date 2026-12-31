@@ -51,6 +51,11 @@ Electron tarafı ince tutulur. PDF ile ilgili hiçbir iş ana süreçte yapılma
 | `web/js/analiz.js`, `duzen.js`, `sutun.js` | Sayfa çözümleme: harf, satır, paragraf, sütun, tablo |
 | `web/js/word.js`, `excel.js`, `sunum.js`, `htmlyaz.js`, `rtf.js`, `metin.js`, `arsiv.js` | Çeviri yazıcıları |
 | `web/js/tani.js`, `tani-is.js`, `ocr.js`, `gozden.js` | Yazı tanıma, yerleşimi, emin olunmayan kelimeleri gözden geçirme |
+| `web/js/ekran.js`, `electron/ekran.js` | Ekranda seçilen yerin yazısını ve tablosunu kopyalama |
+| `web/js/onar.js`, `onarfont.js`, `onarac.js` | Bozuk PDF onarma, kaybolan yazı tipleri, onarma penceresi |
+| `web/js/yanyana.js` | İki belgeyi yan yana açma |
+| `web/js/koruma.js`, `kimlik.js` | Kimlik fotokopisine işlenen "yalnızca … için" yazısı |
+| `web/js/sontarih.js`, `takvim.js` | Belgedeki son tarihi bulma, takvime verme |
 | `web/js/imza.js`, `der.js`, `karart.js`, `gizle.js` | Sertifikalı imza, ASN.1, kalıcı karartma, kişisel bilgi gizleme |
 | `web/js/toplu.js`, `toplubelge.js`, `zincir.js`, `boyut.js` | Toplu işlem, Excel listesinden belge, iş zinciri, istenen boyuta küçültme |
 | `web/js/kamera.js`, `mercek.js`, `scan.js`, `tarama-is.js`, `imgproc.js`, `bul.js`, `bul-cok.js` | Telefonda tarama |
@@ -75,6 +80,18 @@ Word, Excel, PowerPoint ve öbür biçimler ortak bir ara gösterimden yazılır
 
 Taranmış sayfada harf yoksa önce yazı tanıma çalışır, sonra aynı yol izlenir.
 
+## Bozuk PDF'i onarma
+
+Bir PDF'in sonunda, içindeki nesnelerin yerini söyleyen bir çizelge vardır. Dosya yarım indiyse ya da aktarılırken bozulduysa bu çizelge kaybolur ve çoğu program dosyayı açmaz. `onar.js` çizelgeye hiç bakmaz:
+
+1. Önce dosyanın gerçekte ne olduğuna bakar. Adı PDF olan bir web sayfası, ZIP ya da Word dosyasıysa bunu söyler.
+2. Dosyayı baştan sona tarar, `12 0 obj` gibi başlangıçları arar ve her nesneyi tek tek okur. Aynı numaradan birkaç tane varsa sonuncusu geçerlidir. Sıkıştırılmış nesne kümeleri yarım kalmışsa sağlam başı okunur.
+3. Sayfa listesini yeniden kurar. Listeden kopan sayfalar kendi kayıtlarından bulunur. Sayfa kaydı hiç kalmadıysa sayfa içerikleri, onlar da yoksa büyük resimler birer sayfa yapılır.
+4. Yarım kalan sayfa içeriği son düzgün komutunda kesilir, yarım resim görünebildiği yere kadar gösterilir. Yazı tipi kaybolduysa `onarfont.js` yerine bilgisayardakini ya da benzerini koyar ve harflerin kodunu kalan bilgilerden çözer.
+5. Sonucu yeni bir PDF olarak yazar, pdf.js ile açar ve zarar görmüş sayfaları çizerek denetler. Kaç sayfanın kurtulduğunu ve hangilerinde eksik olabileceğini söyler.
+
+Açılmayan her dosyada bu yol kendiliğinden denenir. Asıl dosyaya dokunulmaz, onarılmış hâli kaydedilmemiş yeni bir belge olarak açılır.
+
 ## Yazı tanıma
 
 Tanıma cihazda yapılır, sayfa hiçbir yere gönderilmez.
@@ -86,6 +103,8 @@ Tanıma cihazda yapılır, sayfa hiçbir yere gönderilmez.
 5. Sonuç PDF'e görünmeyen yazı olarak eklenir. Emin olunmayan kelimeler "Tanınanı düzelt" ekranında resmiyle gösterilir.
 
 Modeller WebAssembly ile işçi (worker) içinde çalışır. Eğitilmiş ağırlıklar 8 bit saklanır, yüklenirken açılır. Desteklenen diller: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca. Rusça ve Arapça ile eski cihazlarda tesseract.js devreye girer. El yazısı ve çok eğik fotoğraflarda sonuç zayıftır.
+
+**Ekrandan yazı.** `electron/ekran.js` ekranların o anki görüntüsünü alır, her ekranın üstüne bu görüntüyü gösteren bir seçim penceresi açar. Seçilen yer kesilir ve aynı modellerle okunur. Parçalar baştan aşağı boşluklarla ayrılıyorsa tablo sayılır; panoya hem sekmeyle ayrılmış yazı hem HTML tablosu olarak konur, Excel'e yapıştırınca sütunlarına oturur. Görüntü diske yazılmaz. Program açıkken Windows+Shift+Y kısayolu her programda çalışır, Ayarlar'dan kapatılabilir.
 
 ## Yazım denetimi
 
@@ -106,6 +125,10 @@ Modeller WebAssembly ile işçi (worker) içinde çalışır. Eğitilmiş ağır
 **Çevrimdışı.** `sw.js` açılış için gereken dosyaları kurulumda önbelleğe alır (`sw-liste.js`, `scripts/liste.mjs` yazar). Yazı tanıma dosyaları gibi büyük parçalar ayrı önbellektedir, her sürümde yeniden inmez.
 
 **Uygulama kilidi.** Açılınca belgeler, kapaklar ve içlerindeki yazı AES-256-GCM ile şifrelenir. Anahtar rastgeledir. Paroladan PBKDF2 (SHA-256, 600.000 tur) ile, istenirse parmak izinden WebAuthn PRF ile türetilen anahtarlar onu ayrı ayrı sarar. Klasördeki ve Drive'daki ikinci kopyalar şifrelenmez.
+
+**Kimlik koruması.** `koruma.js` "yalnızca … için" yazısını fotokopinin noktalarına çizer; ayrı bir PDF öğesi olmadığı için düzenleyicide seçilip silinemez. Satırlar çapraz ve iki ayrı renktedir, tek renk süzülünce de yazı kalır. Siyah beyaz taramada yalnızca ince kenar çizgileri çizilir, alttaki harfler ve numaralar okunur kalır. Bilgisayarda kaydedilmiş belgeye uygulanınca sayfa resme çevrilir, yazısız hâli dosyada kalmaz. Resim düzenleyen biri yazıyı yine de boyayabilir: amaç fotokopinin başka bir iş için kullanılmasını zorlaştırmaktır.
+
+**Son tarihler.** `sontarih.js` belgenin yazısındaki tarihleri bulur, sonra "son ödeme", "bitiş", "duruşma" gibi sözlerle eşleştirir: aynı satırda solda, sütununda üstte ya da aynı cümlede. Fatura kesim ya da doğum tarihi gibi geçmişi anlatanlar elenir. Bulunan tarih kullanıcıya gösterilir, onaylanınca `takvim.js` Google Takvim'i dolu bir kayıtla açar ya da öbür takvimler için `.ics` dosyası verir. MarsPDF takvimi okuyamaz ve kendisi kayıt eklemez.
 
 **Yazı seçme.** Belgenin yazısı telefonda tarayıcının seçimine kapalıdır (`user-select: none`): açık olsa Android'in Kopyala/Çevir menüsü sayfanın, Chrome'un arama paneli de alt menünün üstünü kapatır. Seçimi `telsecim.js` yapar: basılı tutulan sözcüğü bulur, uçlardaki tutamaklar genişletir, işlemler alt çubukta çıkar. Seçim sayfa, yazı parçası ve harf sırası olarak tutulur, bu yüzden yakınlaştırınca kaybolmaz; uzaktaki sayfanın yazısı bellekten atılınca son bilinen yerleri kullanılır, kopyalama ve vurgulama birkaç sayfa boyunca eksiksiz çalışır. Uygulama yüklenince ekran dik kalır (`manifest.webmanifest`), telefon kâğıdın üstünde yatık tutulurken yan dönmez.
 
@@ -139,6 +162,8 @@ Okuma ve yazma kuralları `firebase/firestore.rules` dosyasındadır: görüşme
 
 **Windows işleri.** `electron/windows.js` ve `electron/ps` içindeki betikler Office'i (COM), tarayıcıyı (WIA), Outlook'u ve Windows sertifika deposunu kullanır. E-imzayı Windows'un kendi şifreleme hizmeti atar, özel anahtar karttan ya da depodan dışarı çıkmaz.
 
+**İki belge.** `yanyana.js` öbür belgeyi düzenleyicinin yanına yalnızca görüntü olarak çizer. O tarafa tıklanınca düzenleyici oraya geçer, belgeler yerinden oynamaz. Birlikte kaydırma sayfa sırasına göre yapılır, sayfa boyları ayrı olsa da aynı yer görünür.
+
 **İzlenen klasör.** Ana süreç klasörü izler, yeni dosyanın yazılmasının bitmesini bekler, arayüze verir. Sonuç `Hazır`, asıl dosya `İşlenen` klasörüne konur.
 
 ## Kendini güncelleme
@@ -168,12 +193,13 @@ Electron'un değiştiği sürümler bu yolla kurulamaz, program o zaman kurulum 
 | `stun.l.google.com:19302` (UDP) | Telefona doğrudan bağlanırken | Ağ adresi sorusu |
 | `accounts.google.com`, `oauth2.googleapis.com`, `www.googleapis.com` | Kullanıcı Google ile giriş yaparsa | Giriş ve kendi Drive'ındaki MarsPDF klasörü |
 | `generativelanguage.googleapis.com` | Kullanıcı Gemini anahtarı eklerse | Sorulan yazı, kişisel bilgiler gizlenmiş olarak |
+| `calendar.google.com` | Telefonda "Google Takvim'e ekle" seçilince | Kaydın adı, günü ve notu; tarayıcı ya da takvim uygulaması açar |
 
 Kullanım istatistiği ve hata bildirimi gönderilmez. Güncelleme bakışı Ayarlar'dan kapatılabilir. Telefon ile bilgisayar aynı ağda olmak zorunda değildir, içeriye doğru kapı açmak gerekmez.
 
 ## Diller
 
-Metinler kodda Türkçedir. Ayarlar'dan İngilizce seçilince `dil.js` ekrana gelen her yazıyı `en.js` sözlüğünden çevirir; belgenin içine, dosya adlarına ve kullanıcının yazdıklarına dokunmaz. Sözlük `scripts/en/` içindeki metin dosyalarından `node scripts/ingilizce.mjs` ile üretilir. Yeni bir Türkçe metin eklersen `scripts/en/ek5.txt` dosyasına `Türkçe => English` satırı yaz, `node test/dil.mjs pc` ve `node test/dil.mjs tel` çevrilmemiş metin kalmadığını denetler.
+Metinler kodda Türkçedir. Ayarlar'dan İngilizce seçilince `dil.js` ekrana gelen her yazıyı `en.js` sözlüğünden çevirir; belgenin içine, dosya adlarına ve kullanıcının yazdıklarına dokunmaz. Sözlük `scripts/en/` içindeki metin dosyalarından `node scripts/ingilizce.mjs` ile üretilir. Yeni bir Türkçe metin eklersen `scripts/en/ek6.txt` dosyasına `Türkçe => English` satırı yaz, `node test/dil.mjs pc` ve `node test/dil.mjs tel` çevrilmemiş metin kalmadığını denetler.
 
 ## Denemeler ve yayın
 
@@ -203,5 +229,6 @@ Rehberdeki resimler ve videolar da programın kendisinden çekilir: `node script
 
 - Karmaşık çizim içeren sayfada karartma, sayfayı resme çevirerek yapılır.
 - El yazısı tanıma zayıftır.
+- Hem parolalı hem bozuk PDF'lerin çoğu onarılamaz. Dosyanın hiç gelmemiş bölümündeki sayfalar geri gelmez.
 - iPhone'da ana ekrana eklenen uygulama ile Safari ayrı depolar kullanır; QR kodu uygulamanın içinden okutmak gerekir.
 - Mac ve Linux için hazır paket yoktur, kaynaktan `npm start` ile çalışır ama Windows'a özel işler kapalıdır.
