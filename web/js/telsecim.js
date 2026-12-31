@@ -9,7 +9,7 @@ let degisti = () => {};
 const yeri = p => { const R = views.get(p).getBoundingClientRect(), k = ed.scale; return r => [(r.left - R.left) / k, (r.top - R.top) / k, r.width / k, r.height / k]; }; // ekrandaki kutu -> sayfa ölçüsünde [x, y, en, boy]
 
 function parcalar(p) { // sayfadaki yazı parçaları ve yerleri (sayfa ölçüsünde). r: yazının kendi kutusu, br: parçadan sonra satır bitiyor. Uzaktaki sayfanın yazısı bellekten atılır, o zaman son bilinen kullanılır
-  const t = views.get(p)?.querySelector('.textLayer'), n = t?.childNodes.length; if (!n) return S.yazi.get(p) || []; if (t._sec?.n === n && t._sec.k === ed.scale) return t._sec.l;
+  const t = views.get(p)?.querySelector('.textLayer'), n = t?.childNodes.length; if (!n) return S.yazi.get(p) || []; if (t._sec?.n === n && t._sec.k === ed.scale && t._sec.l.at(-1)?.n.isConnected) return t._sec.l;
   const yer = yeri(p), k = ed.scale, l = [], w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
   for (let e = w.nextNode(); e; e = w.nextNode()) { if (e.nodeType === 1) { if (e.tagName === 'BR' && l.length) l.at(-1).br = true; continue; } if (!e.data) continue; const [x, y, w_, h_] = yer(e.parentElement.getBoundingClientRect()); l.push({ n: e, x, y, w: w_, h: h_, r: yer(kutu(e, 0, e.length)) }); }
   t._sec = { n, k, l }; return l;
