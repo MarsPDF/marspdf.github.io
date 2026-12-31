@@ -6,6 +6,7 @@ import { GUIDE, KEYS, NEWS } from './kilavuz.js';
 import { VERSION, MAIL, MAKER, SOURCE } from './config.js';
 import { KAT, YAP, katOf } from './telkat.js';
 import { kutu, guncelle } from './guncelle.js';
+import { yazi } from './logo.js';
 
 const here = a => native ? !a.tel : !a.pc, say = t => fold(t), web = u => { const a = h('a', { href: u, target: '_blank', rel: 'noopener' }); a.click(); };
 const kbd = k => h('span.keys', {}, k.split(/(\+| \/ )/).filter(Boolean).map(x => x === '+' || x === ' / ' ? h('i', {}, x.trim()) : h('kbd', {}, x)));
@@ -35,7 +36,7 @@ const tools = close => Object.entries(TABS).filter(([t]) => t !== 'Yardım').map
 const keys = () => [h('div.kgrid', {}, KEYS.map(([t, l]) => h('section', {}, h('h3', {}, t), h('dl', {}, l.flatMap(([k, d]) => [h('dt', {}, kbd(k)), h('dd', {}, d)])))))];
 const news = yeni => [...yeni ? [[yeni.surum.replace(/\.0$/, ''), 'hazır bekliyor', yeni.notlar, btn('download', 'Güncelle', guncelle, 'sm')]] : [], ...NEWS.filter(n => n[4] !== (native ? 'tel' : 'pc'))].map(([v, when, l, dug]) => h('section', {}, h('h3', {}, `Sürüm ${v}`, h('small', {}, when)), dug || '', h('ul.news', {}, l.map(([t, d]) => h('li', {}, h('b', {}, t), h('span', {}, d))))));
 function about() {
-  return [h('div.abt', {}, h('img', { src: 'icon.svg', alt: '', width: 72, height: 72 }), h('div', {}, h('h3', {}, 'MarsPDF'), native ? '' : h('p', {}, `Sürüm ${VERSION}`), h('p', {}, 'PDF okuyucu, düzenleyici ve dönüştürücü'), native && kutu())),
+  return [h('div.abt', {}, h('img', { src: 'icon.svg', alt: '', width: 76, height: 76 }), h('div', {}, h('h3', {}, yazi(20)), native ? '' : h('p', {}, `Sürüm ${VERSION}`), h('p', {}, 'PDF okuyucu, düzenleyici ve dönüştürücü'), native && kutu())),
     h('div.facts', {}, h('section', {}, icon('code-xml', 22), h('div', {}, h('h4', {}, 'Açık kaynak'), h('p', {}, 'MarsPDF açık kaynaklı ve ücretsiz bir programdır. Kodunu inceleyebilir, değiştirebilir ve paylaşabilirsin (MIT lisansı).'), h('div.row', {}, SOURCE && btn('external-link', 'Kaynak koda git', () => web(SOURCE), 'sm'), native && btn('folder-open', 'Kaynak kodu aç', () => native.system('source').catch(e => toast(e.message, { error: true })), 'sm'), btn('scale', 'Lisans', () => text('LICENSE.txt', 'MarsPDF lisansı'), 'sm'), btn('heart-handshake', 'Kullanılan yazılımlar', () => text('LICENSES.txt', 'Kullanılan açık kaynak yazılımlar'), 'sm')))),
       h('section', {}, icon('badge-info', 22), h('div', {}, h('h4', {}, 'Yapan'), h('p', {}, `${MAKER} tarafından yapıldı.`))),
       h('section', {}, icon('mail', 22), h('div', {}, h('h4', {}, 'İletişim'), h('p', {}, h('a', { href: 'mailto:' + MAIL, target: '_blank', rel: 'noopener' }, MAIL)), h('div.row', {}, btn('send', 'Bize yaz', () => feedback(), 'sm'), btn('copy', 'Adresi kopyala', copyMail, 'sm')))),

@@ -23,6 +23,7 @@ Unicode true
 
 !define KOK "Software\Microsoft\Windows\CurrentVersion\Uninstall\MarsPDF"
 !define EXE "$INSTDIR\MarsPDF.exe"
+!define SIMGE "$INSTDIR\resources\app\electron\mars.ico" ; program kendini güncelleyince logo da yenilensin diye .exe'den değil dosyadan
 !define N "$\r$\n"
 !ifdef TABAN
   !define ILERI "Güncelle"
@@ -75,8 +76,8 @@ Var YaziBaslik
 Var Kopya       ; 1: kurulmamış, klasörden çalışan bir MarsPDF güncelleniyor; kısayol ve kayıt yazılmaz
 
 ; ---------- görünüm ----------
-!define MUI_ICON "${KAYNAK}/scripts/mars.ico"
-!define MUI_UNICON "${KAYNAK}/scripts/mars.ico"
+!define MUI_ICON "${KAYNAK}/electron/mars.ico"
+!define MUI_UNICON "${KAYNAK}/electron/mars.ico"
 !define MUI_BGCOLOR FFFFFF
 !define MUI_TEXTCOLOR 241B19
 !define MUI_HEADERIMAGE
@@ -760,7 +761,7 @@ Function kisayol
   Push $5
   Push $6
   SetOutPath "$INSTDIR"
-  CreateShortcut "$0" "${EXE}" "" "${EXE}" 0 SW_SHOWNORMAL "" "${ACIKLAMA}"
+  CreateShortcut "$0" "${EXE}" "" "${SIMGE}" 0 SW_SHOWNORMAL "" "${ACIKLAMA}"
   !insertmacro ComHlpr_CreateInProcInstance ${CLSID_ShellLink} ${IID_IShellLink} r1 ""
   ${If} $1 P<> 0
     ${IUnknown::QueryInterface} $1 '("${IID_IPersistFile}", .r2)'
@@ -852,7 +853,7 @@ Section "MarsPDF"
     ; Windows > Ayarlar > Uygulamalar
     WriteRegStr HKCU "${KOK}" "DisplayName" "MarsPDF"
     WriteRegStr HKCU "${KOK}" "DisplayVersion" "${SURUM}"
-    WriteRegStr HKCU "${KOK}" "DisplayIcon" "${EXE},0"
+    WriteRegStr HKCU "${KOK}" "DisplayIcon" "${SIMGE}"
     WriteRegStr HKCU "${KOK}" "Publisher" "SE Logic"
     WriteRegStr HKCU "${KOK}" "Contact" "theselogic@gmail.com"
     WriteRegStr HKCU "${KOK}" "Comments" "${ACIKLAMA}"

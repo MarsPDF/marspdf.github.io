@@ -8,6 +8,7 @@ import { KAT, YAP } from './telkat.js';
 import { LANGS } from './ocr.js';
 import { WEB_URL, VERSION } from './config.js';
 import * as TA from './telaktar.js';
+import { logo as logolu } from './logo.js';
 
 let A, nav, ustunde = 0; // A: main.js'in verdiği işler
 const S = { ekran: 'ana', klasor: null, ara: null, sec: null, tur: 'hepsi', sira: localStorage.telSira || 'tarih', gor: localStorage.telGor || 'liste' };
@@ -43,7 +44,7 @@ function cubuk() {
 
 // ---------- ortak parçalar ----------
 const dug = (ic, ad, fn, cls) => { const b = iconBtn(ic, ad, fn, cls); b.replaceChildren(icon(ic, 23)); return b; };
-const ust = ({ sol, baslik, logo }, ...sag) => h('header.ustbar', {}, sol, logo && h('img.logo', { src: 'icon.svg', alt: '' }), h('h1', {}, baslik), h('span.grow'), sag);
+const ust = ({ sol, baslik, logo }, ...sag) => h('header.ustbar', {}, sol, h('h1' + (logo ? '.lg' : ''), {}, logo ? logolu(32, 16) : baslik), h('span.grow'), sag);
 const govde = (...k) => h('div.govde', {}, ...k), bolum = (ad, ...sag) => h('div.bolum', {}, h('h2', {}, ad), h('span.grow'), sag);
 const GUN = 864e5; export function gun(t) { const d = new Date(t), s = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), b = new Date(); b.setHours(0, 0, 0, 0); return t >= +b ? `Bugün ${s}` : t >= b - GUN ? `Dün ${s}` : d.toLocaleDateString('tr-TR', d.getFullYear() === b.getFullYear() ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short', year: 'numeric' }); }
 const bilgi = (b, kisa) => [gun(b.zaman), b.n && `${b.n} sayfa`, !kisa && fmtSize(b.boy)].filter(Boolean).map(x => x.replace(/ /g, '\u00a0')).join(' · '); // satır yalnızca noktalardan bölünür

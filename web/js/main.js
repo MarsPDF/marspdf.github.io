@@ -15,6 +15,7 @@ import * as G from './geri.js';
 import { siteSabit } from './yakin.js';
 import * as AK from './aktar.js';
 import * as GU from './guncelle.js';
+import { logo } from './logo.js';
 const T = tel ? await import('./tel.js') : null, TD = tel ? await import('./telduzen.js') : null, TA = tel ? await import('./telaktar.js') : null; // telefon uygulamasının ekranları; TA: QR kodla bilgisayara aktarma
 
 let docs = [], cur = null, files = null, err = null, seen = null, filter = '', scanning = false, recents = [], saving = false, yarim = null, okunan = null; // yarim: bitmemiş tarama, okunan: yazısı arka planda tanınan belge
@@ -24,7 +25,7 @@ const app = { output, docs: () => docs, select, run, undo: () => undo(true), ope
 function view() { $('#home').hidden = !!cur || scanning; $('#editor').hidden = !cur || scanning; $('#scan').hidden = !scanning; $('#tabs').hidden = scanning || tel; T?.gorunur(!cur && !scanning); if (tel) theme(); tabs(); if (!cur && !scanning) home(); }
 function tabs() {
   if (tel) { document.title = cur ? adi(cur) + ' - MarsPDF' : 'MarsPDF'; return TD.baslik(); }
-  $('#tabs').replaceChildren(h('button.tab.home' + (cur ? '' : '.on'), { type: 'button', onclick: () => select(null) }, h('img.logo', { src: 'icon.svg', alt: '' }), h('span', {}, 'Belgeler')),
+  $('#tabs').replaceChildren(h('button.marka', { type: 'button', title: 'Ana sayfaya git', onclick: () => select(null) }, logo(24, 11)), h('button.tab.home' + (cur ? '' : '.on'), { type: 'button', onclick: () => select(null) }, icon('house', 16), h('span', {}, 'Ana sayfa')),
     ...docs.map(d => h('div.tab' + (d === cur ? '.on' : ''), {}, h('button', { type: 'button', title: d.name, onclick: () => select(d) }, d.cloud && icon('cloud', 14), h('span', {}, d.name.replace(/\.pdf$/i, '')), d.dirty && h('i.dirty', { title: 'Kaydedilmedi' })), iconBtn('x', 'Kapat', () => close(d)))), ...(cur ? [] : [h('span.grow'), ...(GU.durum.yeni ? [h('button.top.gun', { type: 'button', title: GU.durum.tam ? 'Yeni sürüm çıktı' : 'Yeni sürüm hazır, program birkaç saniye kapanıp açılır', onclick: GU.guncelle }, icon('download', 17), h('span', {}, 'Güncelle'))] : []), h('button.top', { type: 'button', title: 'Ayarlar', onclick: settings }, icon('settings', 17), h('span', {}, 'Ayarlar')), h('button.top', { type: 'button', title: 'Yardım', onclick: () => CMD.help.fn() }, icon('circle-question-mark', 17), h('span', {}, 'Yardım'))]));
   document.title = cur ? cur.name + ' - MarsPDF' : 'MarsPDF';
 }

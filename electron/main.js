@@ -18,7 +18,7 @@ let calls = null; async function called(argv) { const a = act(argv), l = await o
 const readAll = async l => (await Promise.all(l.map(p => read(p).catch(() => null)))).filter(Boolean);
 
 function create() {
-  win = new BrowserWindow({ width: 1320, height: 860, minWidth: 760, minHeight: 520, show: false, backgroundColor: '#f3f1f0', titleBarStyle: 'hidden', titleBarOverlay: { color: '#2b1c19', symbolColor: '#f3e7e3', height: 40 }, icon: path.join(WEB, 'icon-512.png'),
+  win = new BrowserWindow({ width: 1320, height: 860, minWidth: 760, minHeight: 520, show: false, backgroundColor: '#f3f1f0', titleBarStyle: 'hidden', titleBarOverlay: { color: '#2b1c19', symbolColor: '#f3e7e3', height: 40 }, icon: W.WIN ? path.join(__dirname, 'mars.ico') : path.join(WEB, 'mars-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false } });
   Menu.setApplicationMenu(null); win.once('ready-to-show', () => { win.maximize(); win.show(); }); win.loadURL(ORIGIN + '/index.html');
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?|mailto):/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -121,7 +121,7 @@ handle('clip', async () => { // panodaki yazı, biçimli yazı ve resim
   const out = { text: '', html: '', image: null }; for (const it of await clipboard.read()) { const get = async t => { try { return Buffer.from(await (await it.getType(t)).arrayBuffer()); } catch { return null; } }, im = it.types.find(t => /^image\/(png|jpe?g|webp|bmp)$/.test(t)); if (!out.text && it.types.includes('text/plain')) out.text = (await get('text/plain'))?.toString('utf8') || ''; if (!out.html && it.types.includes('text/html')) out.html = (await get('text/html'))?.toString('utf8') || ''; if (!out.image && im) out.image = await get(im); }
   if (!out.text) out.text = await clipboard.readText().catch(() => ''); return out; });
 ipcMain.on('dropped', (e, p) => { if (!e.senderFrame?.url.startsWith(ORIGIN + '/')) return; p = path.resolve(p); if (/\.pdf$/i.test(p)) { allowed.add(p); remember(p); } readable.add(p); });
-ipcMain.on('notify', (_, t, b) => { if (win && !win.isFocused() && Notification.isSupported()) { const n = new Notification({ title: t, body: b, icon: path.join(WEB, 'icon-192.png') }); n.on('click', () => { win.show(); win.focus(); }); n.show(); } });
+ipcMain.on('notify', (_, t, b) => { if (win && !win.isFocused() && Notification.isSupported()) { const n = new Notification({ title: t, body: b, icon: path.join(WEB, 'mars-192.png') }); n.on('click', () => { win.show(); win.focus(); }); n.show(); } });
 async function sweep() { // e-posta için hazırlanan kopyalar ve yarım kalan geçici klasörler: bir günden eskiyse sil
   const t = app.getPath('temp'), old = async p => Date.now() - (await fsp.stat(p)).mtimeMs > 864e5, clear = async (d, re) => { for (const n of await fsp.readdir(d).catch(() => [])) if (re.test(n)) { const p = path.join(d, n); try { if (await old(p)) await fsp.rm(p, { recursive: true, force: true }); } catch {} } };
   await clear(path.join(t, 'MarsPDF-posta'), /^\d{13}$/); await clear(t, /^marspdf-\d+-\d{13}(-\w+|\.html)$/); }

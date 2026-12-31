@@ -11,7 +11,7 @@ if (window.native || telefon || yerel) import('./main.js');
 else {
   const h = (tag, o = {}, ...k) => { const e = Object.assign(document.createElement(tag), o); e.append(...k); return e; };
   document.title = 'MarsPDF telefon uygulaması'; document.body.className = 'kapi';
-  document.body.replaceChildren(h('main', {}, h('img', { src: 'icon.svg', alt: '', width: 72, height: 72 }), h('h1', {}, 'Bu sayfa telefon için'), h('p', {}, 'Telefonunun kamerasını karekoda tut. MarsPDF telefonunda açılır.'),
-    h('img', { className: 'kod', src: 'karekod.svg', alt: 'MarsPDF telefon sayfasının karekodu', width: 240, height: 240 }), h('p', { className: 'adres' }, (location.host + location.pathname).replace(/\/(index\.html)?$/, '')), h('p', {}, 'Bilgisayarda MarsPDF\'in Windows programı kullanılır. ', h('a', { href: '../' }, 'MarsPDF ana sayfasına git'))));
+  document.body.replaceChildren(h('main', {}, h('div', { className: 'ad' }, h('img', { src: 'icon.svg', alt: '', width: 64, height: 64 })), h('h1', {}, 'Bu sayfa telefon için'), h('p', {}, 'Telefonunun kamerasını karekoda tut. MarsPDF telefonunda açılır.'),
+    h('img', { className: 'kapikod', src: 'karekod.svg', alt: 'MarsPDF telefon sayfasının karekodu', width: 240, height: 240 }), h('p', { className: 'adres' }, (location.host + location.pathname).replace(/\/(index\.html)?$/, '')), h('p', {}, 'Bilgisayarda MarsPDF\'in Windows programı kullanılır. ', h('a', { href: '../' }, 'MarsPDF ana sayfasına git')))); import('./logo.js').then(m => document.querySelector('.kapi .ad').append(m.yazi(27)));
   navigator.serviceWorker?.getRegistrations().then(l => l.forEach(r => r.unregister())).catch(() => {}); globalThis.caches?.keys().then(k => k.filter(x => /^mars/.test(x)).forEach(x => caches.delete(x))).catch(() => {}); // sayfa daha önce bilgisayarda açıldıysa eski kopya kalmasın
 }

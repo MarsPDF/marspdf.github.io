@@ -1,4 +1,4 @@
-# MarsPDF
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="site/logo-koyu.svg"><img src="site/logo.svg" alt="MarsPDF" width="265" height="60"></picture></h1>
 
 Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla belge tarayan ve düzenleyen web uygulaması. Arayüzü Türkçedir, ücretsizdir ve açık kaynaktır (MIT lisansı).
 
@@ -39,6 +39,8 @@ npm start
 ```
 
 `npm run vendor` kütüphaneleri `node_modules` içinden `web/vendor` klasörüne hazırlar. `web/vendor/fonts` kaynakla birlikte gelir.
+
+Logo `web/icon.svg`, yazısı `web/js/logo.js` içindedir. Değiştirince `node scripts/png.mjs` bütün simgeleri, `node scripts/kurulum/gorsel.mjs` kurulum sihirbazının resimlerini yeniden üretir.
 
 ## Windows programını hazırlama
 

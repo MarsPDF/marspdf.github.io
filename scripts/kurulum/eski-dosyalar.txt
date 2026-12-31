@@ -13,11 +13,13 @@ locales/en-US.pak
 locales/tr.pak
 MarsPDF.exe
 resources.pak
+resources/app/electron/belge.ico
 resources/app/electron/google-config.json
 resources/app/electron/google.js
 resources/app/electron/guncel.js
 resources/app/electron/kayit.js
 resources/app/electron/main.js
+resources/app/electron/mars.ico
 resources/app/electron/preload.js
 resources/app/electron/ps/imza.ps1
 resources/app/electron/ps/ofis.ps1
@@ -74,6 +76,7 @@ resources/app/web/js/kilavuz.js
 resources/app/web/js/kisi.js
 resources/app/web/js/kopru.js
 resources/app/web/js/kutu.js
+resources/app/web/js/logo.js
 resources/app/web/js/main.js
 resources/app/web/js/metin.js
 resources/app/web/js/nesne.js
@@ -118,6 +121,10 @@ resources/app/web/kisayol-tara.png
 resources/app/web/LICENSE.txt
 resources/app/web/LICENSES.txt
 resources/app/web/manifest.webmanifest
+resources/app/web/mars-192.png
+resources/app/web/mars-512.png
+resources/app/web/mars-apple.png
+resources/app/web/mars-maske.png
 resources/app/web/oturum.html
 resources/app/web/style.css
 resources/app/web/sw-liste.js

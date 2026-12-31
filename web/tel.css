@@ -12,7 +12,7 @@
 /* ana ekranlar */
 .tel #home{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
 .ustbar{display:flex;align-items:center;gap:2px;min-height:58px;padding:6px 6px 6px 16px;padding-top:calc(6px + env(safe-area-inset-top));flex:none;background:var(--bg);border-bottom:1px solid transparent;position:relative;z-index:2}.kaydi .ustbar{border-color:var(--line)}.ustbar:has(>.ibtn:first-child){padding-left:4px}
-.ustbar h1{font-size:23px;font-weight:700;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ustbar .logo{width:30px;height:30px;margin-right:9px}.ustbar .ibtn+h1{font-size:19px;padding-left:4px}
+.ustbar h1{font-size:23px;font-weight:700;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ustbar .lg{display:flex;align-items:center;gap:10px;overflow:visible}.ustbar .lg img{display:block}.ustbar .ibtn+h1{font-size:19px;padding-left:4px}
 .metin,.tumu{color:var(--ac);font-weight:600;min-height:44px;padding:0 12px;white-space:nowrap}.arakutu input{flex:1;min-width:0;border:0!important;background:none;outline:0}
 .govde{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px var(--yan) 34px;-webkit-overflow-scrolling:touch}.govde.gir{animation:gir .16s ease-out}@keyframes gir{from{opacity:0;translate:0 6px}}
 .altnav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);height:calc(66px + var(--alt));padding:0 4px var(--alt);background:var(--card);border-top:1px solid var(--line);position:relative;z-index:6}.klavye .altnav{display:none}
