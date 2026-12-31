@@ -3798,4 +3798,6 @@ export default [["Belgeler","Documents"],
 ["{0} sayfa alındı","{0} pages captured"],
 ["Kâğıtları yan yana diz ve hepsini kareye al. Bulunan her kâğıdın çevresi ve numarası ekranda görünür.","Lay the papers side by side and get them all in the frame. Every paper that is found gets an outline and a number on the screen."],
 ["Hepsi numaralanınca düğmeye bas. Her kâğıt ayrı sayfa olur, yan duranlar kendiliğinden çevrilir.","When all of them have a number, tap the button. Each paper becomes its own page, and sideways ones are turned upright."],
-["Kâğıtlardan biri numara almadıysa öbürlerinden biraz uzaklaştır.","If a paper gets no number, move it a little away from the others."]];
+["Kâğıtlardan biri numara almadıysa öbürlerinden biraz uzaklaştır.","If a paper gets no number, move it a little away from the others."],
+["Titriyor, telefonu sabit tut","Shaking, hold the phone still"],
+["Önceki sayfalar hazırlanıyor","Preparing the previous pages"]];

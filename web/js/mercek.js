@@ -5,8 +5,9 @@ const md = () => navigator.mediaDevices, oku = () => { try { return JSON.parse(l
 export async function arkalar() { // [{ id, no }] ana kamera başta. Adlar yalnızca izin verildikten sonra okunur; numarasız adlarda (iPhone) seçim tarayıcıya kalır
   return (await md().enumerateDevices()).map(d => ({ id: d.deviceId, no: d.kind === 'videoinput' ? +(/camera2?\s+(\d+),\s*facing back(?!.*infrared)/i.exec(d.label)?.[1] ?? -1) : -1 })).filter(d => d.id && d.no >= 0).sort((a, b) => a.no - b.no);
 }
+export const tamBoy = () => localStorage.kamBoy !== 'orta' && !(navigator.deviceMemory < 4); // sayfa kameranın görüntüsünden alınır, o yüzden telefon kaldırıyorsa algılayıcının tamamı istenir
 async function iste(id, foto) { // önce kesilmemiş 4:3, olmazsa kesilmemiş başka boy, o da olmazsa ne verirse
-  const b = { width: { ideal: foto ? 2560 : 3840 }, height: { ideal: foto ? 1920 : 2880 } }, kim = id ? { deviceId: { exact: id } } : { facingMode: { ideal: 'environment' } }; let hata = null;
+  const [en, boy] = !foto ? [3840, 2880] : tamBoy() ? [4096, 3072] : [2560, 1920], b = { width: { ideal: en }, height: { ideal: boy } }, kim = id ? { deviceId: { exact: id } } : { facingMode: { ideal: 'environment' } }; let hata = null;
   for (const v of [{ ...(id ? kim : { facingMode: { exact: 'environment' } }), ...b, aspectRatio: { min: 1.3, max: 1.36 }, resizeMode: { exact: 'none' } }, { ...kim, ...b, resizeMode: { ideal: 'none' } }]) try { return await md().getUserMedia({ audio: false, video: v }); } catch (e) { hata = e; if (!/constrain/i.test(e?.name + (e?.message || ''))) throw e; } throw hata;
 }
 const boyu = async a => { const s = a.getVideoTracks()[0].getSettings?.() || {}; return Math.max(s.width || 0, s.height || 0); };

@@ -1,13 +1,19 @@
 // Taramanın ağır işleri. İşçide (worker) çalışır; tarayıcı desteklemiyorsa aynı işlevler sayfada çağrılır.
 import { bul, imza, benzer } from './bul.js';
 import { bulCok } from './bul-cok.js';
-import { kagit, incelt, kucult, veri, ortala, bolKitap, process, don, kimlikSayfa, netlik, yonBilgi, TAM, kenarEni } from './imgproc.js';
+import { olc, TITREK } from './net-kare.js';
+import { kagit, incelt, kucult, veri, ortala, bolKitap, process, don, kimlikSayfa, tuval, yonBilgi, TAM, kenarEni } from './imgproc.js';
 const yaz = async (c, tip = 'image/jpeg', q = .86) => { const b = c.convertToBlob ? await c.convertToBlob({ type: tip, quality: q }) : await new Promise(r => c.toBlob(r, tip, q)); if (!b) throw new Error('Resim işlenemedi'); return b; };
-const ac = async (x, uzun = 3600) => { if (!(x instanceof Blob)) { const c = kucult(x, uzun); x.close?.(); return c; } let b; try { b = await createImageBitmap(x, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(x)); } catch (e) { if (typeof Image === 'undefined') throw e; b = new Image(); b.src = URL.createObjectURL(x); await b.decode(); } const c = kucult(b, uzun, b.naturalWidth || b.width, b.naturalHeight || b.height); b.close?.(); return c; };
+const ac = async (x, uzun = 4200) => { if (!(x instanceof Blob)) { const c = kucult(x, uzun); x.close?.(); return c; } let b; try { b = await createImageBitmap(x, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(x)); } catch (e) { if (typeof Image === 'undefined') throw e; b = new Image(); b.src = URL.createObjectURL(x); await b.decode(); } const c = kucult(b, uzun, b.naturalWidth || b.width, b.naturalHeight || b.height); b.close?.(); return c; };
 const ORAN = { kimlik: 1.586, kart: 1.6 };
 const izi = (c, q) => { const k = kucult(c, 320); return imza(veri(k), k.width, k.height, q); };
-function sec(c, k, y, { tur, ipucu, iz }) { // fotoğraf çekilirken sayfa çevrildiyse ya da el titrediyse çekim anındaki görüntü daha iyidir
-  const uyar = k.found && (!iz || benzer(iz, izi(c, k.corners)) > .6); let t = null; const bak = () => t ||= kagit(y, { tur, ipucu }); if (uyar) { const a = kucult(c, 1200), b = kucult(y, 1200), n = netlik(veri(a), a.width, a.height, k.corners); if (n > 260) return null; const m = netlik(veri(b), b.width, b.height, bak().corners); return t.found && n < m * .35 ? t : null; }
+const ayrinti = (c, q) => { // sayfadaki ince ayrıntı: iki kaynaktaki sayfa aynı büyüklüğe getirilip ölçülür, ışık farkı çıkarılır
+  const p = process(c, { corners: q, filter: 'photo', uzun: 1700, duz: false }), f = 1700 / Math.max(p.width, p.height), t = f > 1.01 ? tuval(Math.round(p.width * f), Math.round(p.height * f)) : p; if (t !== p) { const x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p, 0, 0, t.width, t.height); }
+  const o = olc(t, t.width, t.height), d = veri(kucult(p, 160)), l = []; for (let i = 0; i < d.length; i += 4) l.push(d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11); l.sort((a, b) => a - b); return { e: o.e / Math.max(20, l[l.length * .97 | 0] - l[l.length * .03 | 0]) ** 2, w: o.w };
+};
+const dahaIyi = (a, b) => a.e < b.e * .8 || a.w > TITREK && b.w && b.w < a.w * .75; // b, a'dan belirgin biçimde net mi
+function sec(c, k, y, { tur, ipucu, iz }) { // fotoğraf çekilirken sayfa çevrildiyse ya da el oynadıysa kameranın görüntüsünden alınan en net kare daha iyidir
+  const uyar = k.found && (!iz || benzer(iz, izi(c, k.corners)) > .6); let t = null; const bak = () => t ||= kagit(y, { tur, ipucu }); if (uyar) return bak().found && dahaIyi(ayrinti(c, k.corners), ayrinti(y, t.corners)) ? t : null;
   return bak().found && (!iz || benzer(iz, izi(y, t.corners)) > .6) ? t : null;
 }
 const icerle = (q, W, H, sabit) => { // kitap sayfasının dış kenarları kıl payı içeri alınır, cilt kenarı kalır
@@ -39,13 +45,13 @@ export const ISLER = {
     const r = bulCok(new Uint8ClampedArray(d), w, h, { once }); return { l: r.l.map(x => x.q), isik: r.isik };
   },
   async cek({ resim, yedek, iz, tur = 'belge', ipucu, filter = 'doc' }) { // çekilen fotoğraf -> bir ya da iki sayfa. yedek: çekim anındaki kamera görüntüsü, iz: o görüntüdeki sayfanın izi
-    let c = await ac(resim), L = tur === 'coklu' ? cokKagit(c, ipucu) : null; if (L && yedek && L.length < Math.max(1, ipucu?.length || 0)) { const y = await ac(yedek), M = cokKagit(y, ipucu); if (M.length > L.length) { c = y; L = M; } } let k = tur === 'tahta' || L?.length ? null : kagit(c, { tur, ipucu: L ? null : ipucu }); if (yedek && !L) { const y = await ac(yedek), t = k && sec(c, k, y, { tur, ipucu, iz }); if (t) { c = y; k = t; } } const orig = await yaz(c, 'image/jpeg', .9), W = c.width, H = c.height, ortak = { orig, tur, rot: 0, par: 0, kon: 0, duz: true }; let l;
+    let c = await ac(resim), L = tur === 'coklu' ? cokKagit(c, ipucu) : null; if (L && yedek) { const y = await ac(yedek), M = cokKagit(y, ipucu); if (M.length > L.length || L.length && M.length === L.length && L.slice(0, 2).every((s, i) => dahaIyi(ayrinti(c, s.corners), ayrinti(y, M[i].corners)))) { c = y; L = M; } } let k = tur === 'tahta' || L?.length ? null : kagit(c, { tur, ipucu: L ? null : ipucu }); if (yedek && !L) { const y = await ac(yedek), t = k && sec(c, k, y, { tur, ipucu, iz }); if (t) { c = y; k = t; } } const orig = await yaz(c, 'image/jpeg', .9), W = c.width, H = c.height, ortak = { orig, tur, rot: 0, par: 0, kon: 0, duz: true }; let l;
     if (tur === 'tahta') l = [{ corners: TAM, found: true, filter: 'tahta' }]; else if (L) { l = (L.length ? L : [k]).map(x => ({ corners: x.corners, egri: x.egri || null, found: x.found, filter })); ortak.tur = 'belge'; }
     else { let q = k.corners;
       if (tur === 'kitap') { const Q = q.map(([x, y]) => [x * W, y * H]), u = (a, b) => Math.hypot(Q[a][0] - Q[b][0], Q[a][1] - Q[b][1]); if (u(0, 1) + u(3, 2) < (u(0, 3) + u(1, 2)) * .85) q = [q[3], q[0], q[1], q[2]]; // kitap yan duruyor
         const b = kucult(c, 1500), d = veri(b); l = bolKitap(q, W, H, ortala(c, q)).map((s, i) => { const r = k.found ? incelt(d, b.width, b.height, s, { sabit: i ? 3 : 1 }) : { q: s, egri: null }; return { corners: k.found ? icerle(r.q, W, H, i ? 3 : 1) : r.q, egri: r.egri, found: k.found, filter, cilt: i ? 3 : 1 }; }); }
       else l = [{ corners: q, egri: k.egri, found: k.found, filter: tur === 'kimlik' ? 'photo' : filter }]; }
-    const kb = kucult(c, 1600), kd = veri(kb); const out = []; for (const s of l) { const p = { ...ortak, ...s }, en = tur === 'tahta' ? 0 : kenarEni(kd, kb.width, kb.height, s.corners); p.bulanik = en > 6.2; out.push(tur === 'kimlik' ? p : { ...p, ...await bitir(L ? { ...p, cok: 1 } : p, tur === 'belge' || tur === 'kitap' || tur === 'fis' || !!L) }); } return L ? cokDuzen(out, W, H) : out; // yan duran sayfa kendiliğinden çevrilir
+    const kb = kucult(c, 1600), kd = veri(kb); const out = []; for (const s of l) { const p = { ...ortak, ...s }, en = tur === 'tahta' ? 0 : kenarEni(kd, kb.width, kb.height, s.corners), boy = Math.max(...s.corners.map(([x, y], i) => { const [a, b] = s.corners[(i + 1) % 4]; return Math.hypot((a - x) * W, (b - y) * H); })), kw = tur === 'tahta' ? 0 : olc(c, W, H, [s.corners]).w; p.bulanik = en > 6.2 || kw > TITREK && kw > boy * .001; /* odak dışı ya da elin oynadığı sayfa */ out.push(tur === 'kimlik' ? p : { ...p, ...await bitir(L ? { ...p, cok: 1 } : p, tur === 'belge' || tur === 'kitap' || tur === 'fis' || !!L) }); } return L ? cokDuzen(out, W, H) : out; // yan duran sayfa kendiliğinden çevrilir
   },
   async isle({ p, yon }) { return bitir(p, yon); },
   async onizle({ p, uzun = 1000 }) { const o = await cikti(p, uzun); return { resim: await yaz(o, 'image/jpeg', .85), w: o.width, h: o.height }; },
