@@ -3,7 +3,8 @@ import { $, h, icon, iconBtn, ask, toast, yaprak, satir, soz } from './ui.js';
 import { ed, el, kanca, views, fit, setScale, setTool, run, goto, undo, setPanel, setNight, commitText, markSel, editing, closeFind, deselect, svgFor, drag } from './editor.js';
 import { CMD, TOOLNAME, movePages, contextFor } from './commands.js';
 import { KAT, katOf } from './telkat.js';
-import { pcAlt, drive } from './tel.js';
+import { pcAlt, drive, kalYaz } from './tel.js';
+import { ipucu, kapat as ipucuKapat } from './ipucu.js';
 import { bul } from './belgelik.js';
 import { siralanir } from './surukle.js';
 import * as G from './geri.js';
@@ -20,7 +21,7 @@ export function kur(a) {
   siralanir(U.izgara, { sec: '.dsy', olur: () => T.izgara === 'sec' && !ed.doc.readOnly, grup: t => ed.picked.has(t._p) ? [...U.izgara.querySelectorAll('.dsy')].filter(q => ed.picked.has(q._p)) : [t], birak: (l, hedef, sonra) => { movePages(l.map(q => q._p), hedef._p, sonra); toast(l.length > 1 ? `${l.length} sayfa taşındı.` : 'Sayfa taşındı.', { action: 'Geri al', onaction: () => undo(true), ms: 4000 }); } });
   dokunuslar(); yaziSecimi(); formlar(); globalThis.visualViewport?.addEventListener('resize', () => { const i = alan(document.activeElement); if (i) setTimeout(alanGorunur, 60, i); else if (el.scroller.querySelector('.tedit')) setTimeout(imlec, 60); }); el.scroller.addEventListener('input', e => { if (e.target.closest('.tedit')) imlec(); });
 }
-function goster(d) { T.kat = null; T.kay = {}; T.izgara = null; U.izgara.hidden = true; U.izgara.replaceChildren(); U.secim.hidden = true; $('#editor').classList.remove('sade'); if (d) { ust(); cubuk(); serit(); } }
+function goster(d) { T.kat = null; T.kay = {}; T.izgara = null; U.izgara.hidden = true; U.izgara.replaceChildren(); U.secim.hidden = true; $('#editor').classList.remove('sade'); if (d) { ust(); cubuk(); serit(); if (!d.readOnly) ipucu('belge', () => U.nav.children[1], 1400); } else ipucuKapat(); }
 
 // ---------- üst çubuk ----------
 function ust() {
@@ -28,7 +29,7 @@ function ust() {
   if (U.kip) { const { ad, vaz, bitti } = U.kip; return U.ust.replaceChildren(vaz ? dug('x', 'Vazgeç', () => vaz.click()) : dug('arrow-left', 'Geri', G.geri), h('b.kipad', {}, ad), ...(vaz ? [] : gy()), h('button.btn.primary.sm.bitti', { type: 'button', onclick: () => bitti ? bitti.click() : (setTool('select'), deselect()) }, 'Bitti')); }
   if (T.izgara) { const n = ed.picked.size, hep = n === d.pages.length, sec = T.izgara === 'sec' && !d.readOnly; return U.ust.replaceChildren(dug('arrow-left', 'Geri', G.geri), h('b.kipad', {}, sec && n ? `${n} seçili` : `${d.pages.length} sayfa`), ...(sec ? gy() : []), sec ? h('button.metin', { type: 'button', onclick: () => { ed.picked.clear(); if (!hep) d.pages.forEach(p => ed.picked.add(p)); sayfalar(); ust(); } }, hep ? 'Hiçbiri' : 'Hepsi') : '', sec && d.dirty ? kaydet() : ''); }
   U.ust.replaceChildren(dug('arrow-left', 'Belgeyi kapat', G.geri), h('button.dad', { type: 'button', 'aria-label': `Belgenin adı: ${ad(d)}. Değiştir`, disabled: !d.bid, onclick: adDegis }, h('b', {}, ad(d)), d.readOnly ? h('small', {}, 'Yalnızca okunur') : A.okunan() === d.bid && d.bid ? h('small', {}, 'Yazılar tanınıyor…') : d.dirty ? h('small', {}, 'Kaydedilmedi') : h('small', {}, `${d.pages.length} sayfa`)),
-    ...gy(), ...(d.dirty && !d.readOnly ? [kaydet()] : [dug('search', 'Belgede ara', () => run('find')), dug('share-2', 'Paylaş', paylasMenusu)]), dug('ellipsis-vertical', 'Diğer', digerMenu));
+    ...gy(), ...(d.dirty && !d.readOnly ? [kaydet()] : [dug('search', 'Belgede ara', () => run('find'))]), dug('ellipsis-vertical', 'Diğer', digerMenu));
 }
 const ad = d => d.name.replace(/\.pdf$/i, ''), kaydet = () => h('button.btn.primary.sm', { type: 'button', onclick: () => run('save') }, 'Kaydet');
 async function adDegis() { const b = belge(); if (b) { const y = await (await import('./tel.js')).adSor(b); if (y) ust(); } }
@@ -37,9 +38,10 @@ export const baslik = ust, bosta = () => ed.tool === 'select' && !ed.sel && !edi
 // ---------- alt menüler ----------
 function cubuk() {
   const d = ed.doc; if (!d) return; const kay = U.nav.scrollLeft, b = belge(), k = (id, ic, adi, fn, on) => h('button' + (on ? '.on' : ''), { type: 'button', 'aria-pressed': on, onclick: fn }, h('i', {}, icon(ic, 23)), h('span', {}, adi));
-  U.nav.replaceChildren(k('tumu', 'layout-grid', 'Tümü', () => A.palette(), false), ...(b?.sayfa ? [k('tarama', 'scan-line', 'Tarama', () => A.yeniden(b), false)] : []), ...Object.entries(KAT).map(([id, x]) => k(id, x.ic, x.ad, () => katAc(id === T.kat ? null : id), T.kat === id))); U.nav.scrollLeft = kay;
+  const ucu = ['duzenle', 'imzala', 'sayfa'], oteki = T.kat && !ucu.includes(T.kat) ? KAT[T.kat] : null; void b; void kay;
+  U.nav.replaceChildren(...ucu.map(id => k(id, KAT[id].ic, KAT[id].ad, () => katAc(id === T.kat ? null : id), T.kat === id)), oteki ? k('oteki', oteki.ic, oteki.ad, () => katAc(null), true) : k('tumu', 'layout-grid', 'Tümü', () => A.palette(), false), h('button.btn.primary.gon', { type: 'button', onclick: paylasMenusu }, icon('send', 20), h('span', {}, 'Gönder')));
 }
-export function katAc(id) { // alt menüden bir küme: araçları hemen üstünde açılır
+export function katAc(id) { ipucuKapat(); // alt menüden bir küme: araçları hemen üstünde açılır
   if (editing()) commitText(); if (ed.tool !== 'select') setTool('select'); deselect(); if (T.izgara === 'git') izgaraKapat(); const once = T.kat; T.kat = id; if (id && !once) G.ac('kat', () => { T.kat = null; tazele(); }); if (!id && once) G.kapandi('kat'); tazele();
   U.nav.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
 }
@@ -60,7 +62,7 @@ function secenek(l, yazi) {
 }
 
 // ---------- sayfa göstergesi ve sayfa ızgarası ----------
-let hapT; function sayfaNo() { const d = ed.doc; if (!d) return; U.hap.hidden = d.pages.length < 2 || !!T.izgara || !!ed.panel; U.hap.replaceChildren(h('span', {}, `${Math.min(ed.cur + 1, d.pages.length)} / ${d.pages.length}`), icon('chevron-up', 15)); U.hap.classList.remove('soluk'); clearTimeout(hapT); hapT = setTimeout(() => U.hap.classList.add('soluk'), 2500); }
+let hapT; function sayfaNo() { const d = ed.doc; if (!d) return; clearTimeout(sayfaNo.t); sayfaNo.t = setTimeout(() => { if (ed.doc === d) kalYaz(d.bid, ed.cur, d.pages.length); }, 900); U.hap.hidden = d.pages.length < 2 || !!T.izgara || !!ed.panel; U.hap.replaceChildren(h('span', {}, `${Math.min(ed.cur + 1, d.pages.length)} / ${d.pages.length}`), icon('chevron-up', 15)); U.hap.classList.remove('soluk'); clearTimeout(hapT); hapT = setTimeout(() => U.hap.classList.add('soluk'), 2500); }
 function izgaraAc(kip) { T.izgara = kip; U.izgara.hidden = false; U.izgara.replaceChildren(); sayfalar(); yerineGel(); G.ac('izgara', () => { izgaraKapat(true); }); serit(); ust(); sayfaNo(); }
 function izgaraKapat(geri) { T.izgara = null; U.izgara.hidden = true; U.izgara.replaceChildren(); if (!geri) G.kapandi('izgara'); ust(); sayfaNo(); }
 const yerineGel = () => { const t = U.izgara.children[ed.cur + (U.izgara.firstChild?.matches('p') ? 1 : 0)]; t?.scrollIntoView({ block: 'center' }); };
@@ -85,7 +87,7 @@ export function paylasMenusu() {
 }
 function digerMenu() {
   const d = ed.doc, b = belge(), is = (ic, adi, alt, fn, cls) => satir(ic, adi, alt, () => { y.kapat(); fn(); }, cls), pn = [['marks', 'table-of-contents', 'İçindekiler'], ['notes', 'message-square-text', 'Yorumlar'], ['clips', 'paperclip', 'Ekler'], (d.signed || ed.panel === 'signs') && ['signs', 'badge-check', 'İmzalar'], d._layers && ['layers', 'layers', 'Katmanlar']].filter(Boolean);
-  const y = yaprak({ baslik: ad(d) }, h('div.dkutu', {}, pn.map(([k, ic, adi]) => h('button', { type: 'button', onclick: () => { y.kapat(); setPanel(k, true); } }, h('i', {}, icon(ic, 22)), h('span', {}, adi)))), is('share-2', 'Paylaş', 'WhatsApp, e-posta ve diğerleri', paylasMenusu), is('search', 'Belgede ara', null, () => run('find')), b?.sayfa && is('scan-line', 'Taramayı düzenle', 'Sayfa ekle, kırp, sırala', () => A.yeniden(b)), b && is('pencil', 'Yeniden adlandır', null, adDegis), is('copy-plus', 'Kopyasını kaydet', 'Bu hâliyle ayrı bir belge olur', () => A.kopya()), is('download', 'Telefona kaydet', 'İndirilenler klasörüne PDF olarak', () => A.indir()), is('printer', 'Yazdır', null, () => run('print')), h('hr'),
+  const y = yaprak({ baslik: ad(d) }, h('div.dkutu', {}, pn.map(([k, ic, adi]) => h('button', { type: 'button', onclick: () => { y.kapat(); setPanel(k, true); } }, h('i', {}, icon(ic, 22)), h('span', {}, adi)))), is('share-2', 'Paylaş', 'WhatsApp, e-posta ve diğerleri', paylasMenusu), is('book-open-text', 'Rahat oku', 'Yazı tek sütuna akar, harfleri büyütebilirsin', () => run('rahat')), is('search', 'Belgede ara', null, () => run('find')), b?.sayfa && is('scan-line', 'Taramayı düzenle', 'Sayfa ekle, kırp, sırala', () => A.yeniden(b)), b && is('pencil', 'Yeniden adlandır', null, adDegis), is('copy-plus', 'Kopyasını kaydet', 'Bu hâliyle ayrı bir belge olur', () => A.kopya()), is('download', 'Telefona kaydet', 'İndirilenler klasörüne PDF olarak', () => A.indir()), is('printer', 'Yazdır', null, () => run('print')), h('hr'),
     is(ed.night ? 'sun' : 'moon', ed.night ? 'Gece modunu kapat' : 'Gece modu', 'Sayfalar koyu görünür, dosya değişmez', () => setNight(!ed.night)), is('maximize-2', 'Tam ekran oku', 'Menüler gizlenir, dokununca geri gelir', sadeAc), is('info', 'Belge bilgileri', null, () => run('info')));
 }
 function sadeAc() { $('#editor').classList.add('sade'); G.ac('sade', sadeKapat); }

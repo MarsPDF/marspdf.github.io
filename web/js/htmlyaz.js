@@ -26,6 +26,10 @@ function maker({ base, src, images, xhtml, width }) { // düğümleri HTML'e çe
 }
 const titleOf = (pgs, name) => { let t = ''; for (const pg of pgs) { walk(pg.items || [], i => { if (!t && i.k === 'p' && i.h) t = i.t.replace(/\s+/g, ' ').slice(0, 120); }); if (t) break; } return t || name; };
 
+export async function okumaIcin(pages, { an, scans, note, stop } = {}) { // rahat okuma: sayfa sayfa akan HTML -> {punto, dil, liste: [{no, html}]}
+  an ||= await analyze(pages, { scans, note, stop }); const pgs = an.pages; await fonts(pgs); const base = mainFont(pgs), pics = new Pics({ dpi: 150 }), yap = images => maker({ base, images, width: Math.max(...pgs.map(p => p.R - p.L)), src: p => `data:image/${p.ext};base64,${p.b64 ||= b64(p.bytes)}` }), out = yap(true), yalin = yap(false), liste = []; for (const { no, nodes } of tree(pgs, { join: true })) liste.push({ no, html: await (scans?.has(pages[no - 1]) ? yalin : out)(nodes, { pics, stop }) }); // taranmış sayfada kâğıdın lekeleri resim diye araya girmesin
+  return { punto: base.s, dil: language(pgs).slice(0, 2), liste };
+}
 export async function toHtml(pages, { an, words, lines, scans, note, stop, mode = 'flow', images = true, name = 'Belge', split = false } = {}) { // split: her sayfa ayrı dosya (zip)
   an ||= await analyze(pages, { words, lines, scans, note, stop }); const pgs = an.pages; await fonts(pgs); const lang = language(pgs).slice(0, 2), title = titleOf(pgs, name), base = mainFont(pgs), pics = new Pics({ dpi: 200 });
   const doc = (css, body, t = title) => `<!DOCTYPE html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="generator" content="MarsPDF">\n<title>${esc(t)}</title>\n<style>${css}</style>\n</head>\n<body>\n${body}\n</body>\n</html>\n`; let css, list;

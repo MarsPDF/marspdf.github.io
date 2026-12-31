@@ -24,7 +24,7 @@ export class S {
   kapat() { return this.c.close(); }
 }
 export const ORNEK = 'test/out/ornek.pdf', FOTO = 'test/out/foto.jpg', ekle = async s => { await s.dosyaSec(() => s.dokun('.hizli button', 'PDF aç', 100), [ORNEK]); await s.bekle('!!__app.cur'); await uyu(700); };
-export const cek = async (s, n = 1) => { await s.dokun('nav.altnav button.tara'); await s.bekle('!!document.querySelector(".kam")'); await uyu(1500); for (let i = 1; i <= n; i++) { await s.dokun('.kam .deklansor'); await s.bekle(`+(document.querySelector('.son:not([hidden]) b')?.textContent || 0) >= ${i}`); await uyu(300); } }, bitti = async s => { await s.dokun('.son'); await s.bekle('!!document.querySelector(".kaydir")'); await uyu(900); };
+export const cek = async (s, n = 1) => { await s.dokun('nav.altnav button.tara'); await s.bekle('!!document.querySelector(".kam")'); await uyu(1500); for (let i = 1; i <= n; i++) { await s.dokun('.kam .deklansor'); await s.bekle(`+(/\\d+/.exec(document.querySelector('.son:not([hidden])')?.textContent || '')?.[0] || 0) >= ${i}`); await uyu(300); } }, bitti = async s => { await s.dokun('.son'); await s.bekle('!!document.querySelector(".kaydir")'); await uyu(900); };
 export const EL = { scanOto: '0', scanAra: '0' }, AKIS = { // her akış bir ekranda biter; sonra geri tuşuna basılır. beklenen: her geride varılacak ekran
   sekme: [async s => { await s.dokun('nav.altnav button', 'Belgeler'); }, ['Ana sayfa', 'DIŞARI']],
   ayarlar: [async s => { await s.dokun('nav.altnav button', 'Ayarlar'); }, ['Ana sayfa', 'DIŞARI']],
@@ -38,13 +38,19 @@ export const EL = { scanOto: '0', scanAra: '0' }, AKIS = { // her akış bir ekr
   kamerageri: [async s => { await cek(s); }, ['tarama', 'Ana sayfa', 'DIŞARI'], EL],
   cekim: [async s => { await cek(s, 2); await bitti(s); }, ['Ana sayfa', 'DIŞARI'], EL],
   kirp: [async s => { await cek(s); await bitti(s); await s.dokun('.arac', 'Kırp'); }, ['tarama', 'Ana sayfa', 'DIŞARI'], EL],
-  suzgec: [async s => { await cek(s); await bitti(s); await s.dokun('.arac', 'Süzgeç'); }, ['tarama', 'Ana sayfa', 'DIŞARI'], EL],
+  digeri: [async s => { await cek(s); await bitti(s); await s.dokun('.arac', 'Diğer'); }, ['tarama', 'Ana sayfa', 'DIŞARI'], EL],
+  rehber: [async s => { await s.dokun('button.nasil'); await uyu(400); await s.dokun('dialog[open] .tizg button'); }, ['pencere', 'Ana sayfa', 'DIŞARI']],
+  arama: [async s => { await s.dokun('.aramak'); }, ['Ana sayfa', 'DIŞARI']],
+  aramaac: [async s => { await ekle(s); await s.geri(); await s.dokun('.aramak'); await s.dokun('[aria-label="ornek aç"]'); await s.bekle('!!__app.cur'); await uyu(700); }, ['Belgeler', 'Ana sayfa', 'DIŞARI']],
+  fisler: [async s => { await s.dokun('nav.altnav button', 'Araçlar'); await s.dokun('#home button', 'Fişlerim'); await s.bekle('!!document.querySelector("dialog.fisler[open]")'); await uyu(500); }, ['Araçlar', 'Ana sayfa', 'DIŞARI']],
+  tumu: [async s => { await ekle(s); await s.dokun('.dnav button', 'Tümü'); }, ['belge', 'Ana sayfa', 'DIŞARI']],
   sirala: [async s => { await cek(s, 2); await bitti(s); await s.dokun('[aria-label="Sayfaları sırala ve seç"]'); }, ['tarama', 'Ana sayfa', 'DIŞARI'], EL],
   sayfaekle: [async s => { await cek(s); await bitti(s); await s.dokun('.salt button', 'Sayfa ekle'); await s.bekle('!!document.querySelector(".kam")'); await uyu(900); }, ['tarama', 'Ana sayfa', 'DIŞARI'], EL],
-  kaydet: [async s => { await cek(s); await bitti(s); await s.dokun('.salt button', 'PDF kaydet'); await s.bekle('!!__app.cur', 20000); await uyu(1500); }, ['Ana sayfa', 'DIŞARI'], EL],
+  kaydet: [async s => { await cek(s); await bitti(s); await s.dokun('.salt .kay-d'); await s.bekle('!!document.querySelector("dialog.kayd[open]")', 20000); await uyu(1500); }, ['Ana sayfa', 'DIŞARI'], EL],
+  kayitbelge: [async s => { await cek(s); await bitti(s); await s.dokun('.salt .kay-d'); await s.bekle('!!document.querySelector("dialog.kayd[open]")', 20000); await uyu(900); await s.dokun('dialog.kayd header .metin'); await s.bekle('!!__app.cur', 20000); await uyu(1200); }, ['Ana sayfa', 'DIŞARI'], EL],
   yarim: [async s => { await cek(s); await bitti(s); await s.geri(); await s.dokun('#home button', 'Devam et'); await s.bekle('!!document.querySelector(".kaydir")'); await uyu(700); }, ['Ana sayfa', 'DIŞARI'], EL],
   galeri: [async s => { await s.dosyaSec(() => s.dokun('#home button', 'Galeriden', 100), [FOTO]); await s.bekle('!!document.querySelector("#scan .salt")', 20000); await uyu(900); }, ['Ana sayfa', 'DIŞARI']],
-  menu: [async s => { await ekle(s); await s.dokun('.ustbar [aria-label="Paylaş"]'); }, ['belge', 'Ana sayfa', 'DIŞARI']],
+  menu: [async s => { await ekle(s); await s.dokun('.dnav .gon'); }, ['belge', 'Ana sayfa', 'DIŞARI']],
   kisayol: [async () => {}, ['Ana sayfa', 'DIŞARI'], EL, '/?is=tara'],
 };
 if (import.meta.url === 'file://' + path.resolve(process.argv[1])) {

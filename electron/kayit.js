@@ -1,5 +1,5 @@
 // Windows kayıtları: program (windows.js) ve kurulum dosyası (scripts/kurulum.mjs) aynı listeyi kullanır. Hepsi HKEY_CURRENT_USER altında. Kayıt: [anahtar, ad ('' = varsayılan), içerik (null = boş değer)]
-const OFFICE = ['doc', 'docx', 'docm', 'rtf', 'odt', 'xls', 'xlsx', 'xlsm', 'ods', 'ppt', 'pptx', 'pptm', 'odp'], IMG = ['jpg', 'jpeg', 'png', 'tif', 'tiff', 'bmp', 'webp', 'gif', 'heic'], TXT = ['txt', 'md', 'csv', 'html', 'htm'];
+const OFFICE = ['doc', 'docx', 'docm', 'rtf', 'odt', 'xls', 'xlsx', 'xlsm', 'ods', 'ppt', 'pptx', 'pptm', 'odp'], IMG = ['jpg', 'jpeg', 'png', 'tif', 'tiff', 'bmp', 'webp', 'gif', 'heic'], TXT = ['txt', 'md', 'csv', 'html', 'htm', 'udf'];
 const C = 'Software\\Classes\\', PROG = C + 'MarsPDF.pdf', KIMLIK = 'com.marspdf.app', ACIKLAMA = 'PDF okuyucu ve düzenleyici';
 // simgeler MarsPDF.exe'nin içinden değil yanındaki dosyalardan: program kendini güncellerken yalnızca resources/app değişir, logo da onunla yenilensin
 const simge = (x, ad) => `"${x.replace(/[^\\]*$/, '')}resources\\app\\electron\\${ad}.ico",0`;

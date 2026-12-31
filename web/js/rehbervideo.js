@@ -1,0 +1,2 @@
+// scripts/video.mjs yazar: her videonun süresi ve adımlarının başladığı saniye
+export default {"ac":[11.6,0,3.1,6],"birlestir":[11.6,0,3.9,7.3],"imza":[14.3,0,3.6,8.9],"ocr":[12.9,0,2.4,6.1],"sayfa":[12.9,0,2.8,5.4],"telefon":[16.7,0,5.6,12.1],"word":[11.9,0,3.7,6.8],"yazi":[11.5,0,3.8,9.2],"kucult":[12.9,0,2.5,9.1],"liste":[17,2,4.2,9.3],"tanit":[39.5],"telimza":[14.9,0,4.7,9.9],"zincir":[16.5,0,2.4,10.9]};

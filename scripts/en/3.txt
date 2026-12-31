@@ -1,0 +1,499 @@
+900|New
+901|{0} options
+902|Rename
+903|Delete the document?
+904|"{0}" is moved to the Google Drive trash.
+906|watched folder
+907|Delete the unfinished scan?
+908|The pages you captured are permanently deleted.
+909|The phone's storage could not be opened. If you are in a private tab, try a normal one.
+910|A new version of the app is ready.
+911|The file sent could not be received. Save the file and choose it with "Open PDF".
+912|preloading
+913|Text
+914|Stamp
+915|Highlight
+916|Underline
+917|Strikethrough
+918|Wavy line
+919|Covered area
+920|Redaction mark
+921|Link
+922|Form field
+923|Rectangle
+924|Ellipse
+925|Line
+926|Arrow
+927|Distance
+928|Polygon
+929|Area
+930|Drawing
+931|Note
+932|Place
+933|Mark
+934|You can select text with the mouse and click things you added to move them.
+935|Click the paragraph you want to change.
+936|Click an image or drawing. Drag around several to select them together.
+937|Click where the text should start.
+938|Click where you want to put it.
+939|Drag over the text.
+940|Click where the note should stay.
+941|Drag from what you want to point at to where the callout should be.
+942|Click the corners, finish at the first one.
+943|Drag between the two points you want to measure.
+944|Drag over what should be hidden, then press "Apply permanently".
+945|Draw the area to cover. The text underneath stays in the file; use "Redact" for confidential information.
+946|Draw the area you want to keep.
+947|Draw the area to copy.
+948|Draw where the signature should appear or click the spot.
+949|Draw the area that should be clickable.
+950|Draw the area or click.
+951|Click where the box should go.
+952|Click once for every option.
+953|Shift makes a square.
+954|Shift makes a circle.
+955|Shift makes it straight.
+956|Did not work:
+957|Stopped.
+958|All ({0})
+959|{0} selected pages
+960|This page ({0})
+961|Odd pages
+962|Even pages
+963|Type a range
+964|Page range (1-{0})
+965|This image could not be opened.
+966|Signature
+967|Use
+968|Sign by typing your name
+969|Photo of signature
+970|Use the saved signature
+971|Click your saved signature or prepare a new one.
+972|Draw your signature in the box, type your name or choose a photo of your signature.
+973|Keep on this device
+974|The signature box is empty.
+975|Your signature is on the document. Drag it into place, resize from the corner.
+976|Keep this signature
+977|Saved. It will be ready in "Add signature".
+978|Text size
+979|Distance from the edge (mm)
+980|Number format
+981|Swap left and right on even pages (book printing)
+982|Page number
+983|Header and footer
+984|{sayfa} (page), {toplam} (total), {tarih} (date), {saat} (time) and {dosya} (file) are replaced with their values.
+985|Position
+986|Bottom center
+987|Bottom right
+988|Bottom left
+989|Top center
+990|Top right
+991|Top left
+992|Format
+993|Page 1
+994|Start number
+995|Minimum digits (document no.)
+996|Remove what was added
+997|Type a valid page number.
+998|Watermark
+999|What to add
+1000|Like DRAFT, CONFIDENTIAL
+1001|Logo or emblem
+1002|Removes the watermark you added
+1003|Opacity (%)
+1004|Orientation
+1005|Diagonal
+1006|Horizontal
+1007|Vertical
+1008|Size (%)
+1009|Center of the page
+1010|Spread over the whole page
+1011|On top
+1012|Behind
+1013|Apply
+1014|At least one page must stay in the document.
+1015|{0} pages deleted.
+1016|{0} is protected and could not be added.
+1017|{0} pages added.
+1018|Extract pages
+1019|The pages you type open as a new document.
+1020|Pages (1-{0})
+1021|Also remove from this document
+1022|Extract
+1023|Extracting…
+1024|{0} - extracted.pdf
+1025|Could not extract:
+1026|Split document
+1027|Each part becomes a separate PDF.
+1028|How to split
+1029|By file size
+1030|By outline headings ({0} parts)
+1031|Number of pages
+1032|Maximum MB per part
+1033|Split
+1034|Type the size in MB, for example 5.
+1035|Splitting…
+1036|Could not split:
+1037|The document is already under the {0} limit, no need to split.
+1038|With this setting the document stays in one piece.
+1039|Splitting: {0} / {1}
+1040|{0} - parts.zip
+1041|Crop page
+1042|What is outside the area you drew becomes invisible but stays in the file.
+1043|This page only
+1044|All pages of the same size
+1045|Crop
+1046|Cropping…
+1047|Could not crop:
+1048|Maximum size in MB
+1049|Type the limit of the email or application site.
+1050|{0} - part {1} (page {2}).pdf
+1051|Page {0} alone is larger than the limit.
+1052|{0} parts were added to Documents.{1}
+1053|Which folder should the parts be saved to?
+1054|{0} parts saved.{1}
+1055|{0} parts are in the ZIP file.{1}
+1056|Shrinking…
+1057|Could not shrink:
+1058|{1} instead of {0}.{2} Save it if you like it.
+1059|The document is already under the {0} limit ({1}).
+1060|Did not fit into {0}
+1061|It could go down to {0} while keeping the text readable.
+1062|What should we do
+1063|Split into parts
+1064|Each part stays under {0} and the text is readable.
+1065|Shrink further
+1066|It stays a single file but images and small text may get blurry.
+1067|Open the {0} version
+1068|Above the limit but readable.
+1069|Continue
+1070|Check the small text.
+1071|Could not go below {0}.
+1072|Shrink file
+1073|The images in the document are recompressed, the text stays the same. The result opens in a new tab, the current document does not change.
+1074|How much
+1075|Let me set the size
+1076|Goes under a limit such as 5 MB
+1077|A little
+1078|Suitable for printing
+1079|Medium
+1080|Recommended
+1081|A lot
+1082|For email
+1083|Shrink
+1084|Shrinking: image {0}
+1085|This document is already small and could not be shrunk further.
+1086|{0} - small.pdf
+1087|{1} instead of {0}. Save it if you like it.
+1088|Recognize text (OCR)
+1089|Text on scanned pages becomes searchable and copyable. This happens on this device, the document is not sent anywhere.
+1090|Language
+1091|Straighten pages that are sideways or upside down
+1092|Also redo scanned pages that already have text
+1093|Check this if the text layer added by another program is bad.
+1094|Start
+1095|Preparing text recognition…
+1096|Recognizing text: {0} / {1}
+1097|{0} words recognized.
+1098|No scanned pages to recognize were found. These pages already have selectable text.
+1099|Text could not be recognized:
+1100|Reading aloud is not available on this device.
+1101|No Turkish voice is installed on this computer, so the reading may sound wrong. You can add one in Windows Settings > Time & language > Speech.
+1102|Comparing…
+1103|Both documents need selectable text. Run "Recognize text" first on a scanned document.
+1104|The documents are too different to compare.
+1105|The text of the two documents is the same.
+1106|Could not compare:
+1107|Text field
+1108|Multi-line text field
+1109|Checkbox
+1110|Radio button
+1111|Drop-down list
+1112|Any
+1113|Number (1.234,56)
+1114|Whole number
+1115|Percent
+1116|Date (dd.mm.yyyy)
+1117|Only one of the buttons with the same name can be selected.
+1118|Question name
+1119|Field name
+1120|Option of this button
+1121|Options (one per line)
+1122|What will be typed
+1123|Default value
+1124|Required
+1125|Checked at the start
+1126|Tooltip shown on hover
+1127|Text size (automatic if empty)
+1128|Alignment
+1129|Left
+1130|Center
+1131|Right
+1132|Maximum characters
+1133|Write every character in its own box
+1134|Type the number of characters above. For example 11.
+1135|Don't draw a border and background
+1136|If the paper already has a line or box.
+1137|Read-only, cannot be changed by hand
+1138|Calculate automatically
+1139|No
+1140|Add up
+1141|Multiply
+1142|Average
+1143|Smallest
+1144|Largest
+1145|I will type a formula
+1146|From which fields (separate with commas)
+1147|Formula
+1148|Fields you can use: {0}
+1149|Add the fields for the calculation first.
+1150|Type the number of characters for separate boxes.
+1151|Type at least one option.
+1152|Default value: {0}
+1153|Type the names of the fields to calculate.
+1154|There is no field named "{0}".{1}
+1155|Available: {0}
+1156|Option {0}
+1157|Type a web address or the page to go to.
+1158|Web address
+1159|or page number
+1160|This type of address is not supported.
+1161|This document has no form to fill in.
+1162|Clear the form?
+1163|Everything typed in the fields is deleted.
+1164|Set password
+1165|If you forget the password the document cannot be opened, there is no way to recover it.
+1166|Opening password
+1167|Opening password (again)
+1168|Permission password (to change permissions, optional)
+1169|Allow printing
+1170|Allow copying
+1171|Allow changes
+1172|The passwords do not match.
+1173|Type a password or turn off one of the permissions.
+1174|Type a permission password too to turn off permissions.
+1175|The permission password must be different from the opening password.
+1176|The password is applied when you save the document.
+1177|Remove the password?
+1178|The document will have no password after you save it.
+1179|This document has no password.
+1180|Remove restrictions
+1181|Type the owner's permission password to edit the document.
+1182|Permission password
+1183|Remove hidden information?
+1184|The author and program name, old edits, scripts and attached files are removed from the document when saving. The pages stay the same.
+1185|Will be removed when you save.
+1186|Title
+1187|Author
+1188|Subject
+1189|Keywords
+1190|Document properties
+1191|Size of this page
+1192|Words
+1193|Characters
+1194|File size
+1195|Fonts on this page
+1196|Protection
+1197|Has a password
+1198|Editing is restricted
+1199|None
+1200|Location
+1201|Add to outline
+1202|Page {0}
+1203|Copying…
+1204|The area was copied as an image. You can paste it into Word or a message.
+1205|Save as file
+1206|Scale
+1207|Real length is calculated when measuring a plan or map. Type 100 for a 1:100 plan.
+1208|Scale 1 :
+1209|You have not added any comments.
+1210|Delete the comments?
+1211|{0} comments and marks will be deleted.
+1212|Flatten the document?
+1213|Form fields and comments become part of the page and can no longer be changed. Applied when saving.
+1214|Flatten
+1215|Will be applied when you save.
+1216|Press Esc to exit
+1217|Scale 1:{0}
+1218|Select
+1219|Selects text and moves things you added.
+1220|Snapshot
+1221|Copies an area of the page as an image.
+1222|Writes the changes to the same file.
+1223|Save as
+1224|Download
+1225|Saves the document with another name or place.
+1226|Send to Drive
+1227|Puts the document in your Google Drive, it also appears on your phone.
+1228|Sends the document to MarsPDF on your phone. Scanning a QR code once is enough, no Google account needed.
+1229|Print
+1230|Prints. Can print several pages per sheet, booklets, posters and double-sided.
+1231|Send by email
+1232|Share
+1233|Attaches the document to a new message in your email program.
+1234|Sends the document with WhatsApp, Gmail or another app.
+1235|Pages per sheet
+1236|Fits 2, 4 or more pages on a sheet; makes a booklet or poster.
+1237|Properties
+1238|Title, author, page size and word count.
+1239|Searches for a word in the document.
+1240|Find and replace
+1241|Replaces a word with another in the whole document.
+1242|Advanced search
+1243|Lists results; searches comments, open documents and files you choose.
+1244|AI
+1245|Summarizes the document and answers your questions. Uses Google Gemini.
+1246|Translate document
+1247|Translates the document into another language and keeps the page layout (AI).
+1248|Spell check
+1249|Finds spelling mistakes and fixes them with one key. With a dictionary or with AI.
+1250|Edit text
+1251|Edits the text on the page in place, like in Word. Lines reflow by themselves.
+1252|Edit objects
+1253|Moves, resizes, rotates, crops, replaces or deletes the page's own images and drawings.
+1254|Add text
+1255|Puts new text on an empty spot.
+1256|Add image
+1257|Puts a photo or logo on the page.
+1258|Links the area you choose to a web address or a page.
+1259|Find addresses automatically
+1260|Link addresses
+1261|Finds web and email addresses in the text and makes them clickable.
+1262|Make table of contents
+1263|Finds the headings and prepares a clickable outline panel and contents page.
+1264|Cover area
+1265|Covers a spot with white. The information underneath stays in the file.
+1266|Page no.
+1267|Adds page or document numbers.
+1268|Header / footer
+1269|Writes the date, file name or number at the top and bottom of every page.
+1270|Puts faint text behind the pages (like DRAFT).
+1271|Cuts the edges of the page.
+1272|Attach file
+1273|Attaches another file inside the PDF.
+1274|Rotate left
+1275|Turns the selected pages.
+1276|Rotate right
+1277|Move up
+1278|Moves the selected page one step forward. You can also drag it on the left.
+1279|Move down
+1280|Moves the selected page one step back.
+1281|Reverse order
+1282|Reverses the page order.
+1283|Blank page
+1284|Adds a blank page after the current one.
+1285|Inserts pages from another PDF.
+1286|Add from camera
+1287|Scans new pages with the camera and adds them to the end of the document.
+1288|Duplicate
+1289|Adds a copy of the selected page.
+1290|Delete page
+1291|Deletes the selected pages.
+1292|Extract pages
+1293|Makes a new document from the pages you choose.
+1294|Splits the document by page count, file size or headings.
+1295|Trim margins
+1296|Finds and trims empty margins or trims by the size you give. Can also undo a crop.
+1297|Page size
+1298|Changes pages to A4, A3 or the size you want.
+1299|Split in two
+1300|Separates a book scanned two pages at a time into single pages.
+1301|Delete blanks
+1302|Finds and deletes blank pages.
+1303|Replace pages
+1304|Replaces the pages you choose with pages from another PDF.
+1305|Front and back
+1306|Merges two files whose fronts and backs were scanned separately, page by page.
+1307|Background
+1308|Puts a color or image behind the pages.
+1309|Combine
+1310|Makes a single PDF from PDF, Word, image and other files.
+1311|To Word
+1312|Turns text, tables and images into an editable Word document. Reads scanned pages too.
+1313|To Excel
+1314|Puts tables into Excel cells and numbers as numbers.
+1315|To PowerPoint
+1316|Makes an editable slide from every page.
+1317|To image
+1318|Turns pages into PNG, JPG, TIFF, WebP or BMP.
+1319|Saves only the text as .txt.
+1320|Makes a single file that opens in a browser.
+1321|Makes an EPUB that reads comfortably on a phone.
+1322|Rich text (RTF)
+1323|Makes a document that also opens in older word processors.
+1324|Makes plain text with headings, lists and tables.
+1325|Saves tables as .csv.
+1326|Gives structured data to use in other programs.
+1327|Other formats
+1328|Web page, e-book, plain text, archive PDF, RTF, CSV and others.
+1329|Makes PDF/A, the official archive format.
+1330|Get its images
+1331|Saves the images in the document at their own resolution.
+1332|Batch processing
+1333|Converts, shrinks, numbers or password-protects many files at once.
+1334|PDF from file
+1335|Turns Word, Excel, PowerPoint, image, text and web files into PDF.
+1336|From scanner
+1337|Turns papers in the scanner connected to the computer into PDF or adds them to the open document.
+1338|PDF from images
+1339|Fixes photos and makes a single PDF.
+1340|PDF from clipboard
+1341|Turns the text or image you copied into a PDF.
+1342|From web page
+1343|Saves a web page as PDF.
+1344|Blank document
+1345|Opens a new, blank PDF.
+1346|Recognize text
+1347|Makes text on scanned pages searchable and copyable (OCR).
+1348|Fix recognized text
+1349|Shows uncertain words with their image so you can type the right one.
+1350|Compresses the images and reduces the file size.
+1351|Highlight
+1352|Marks text with a highlighter.
+1353|Underline
+1354|Underlines text.
+1355|Wavy underline
+1356|Marks wrong text with a wavy line.
+1357|Strikethrough
+1358|Marks text that should be deleted.
+1359|Leaves a sticky note on the page.
+1360|Callout
+1361|Points at a spot with an arrow and writes next to it.
+1362|Stamp
+1363|Adds a stamp such as APPROVED or DRAFT, or your own.
+1364|Add mark
+1365|Puts a check or cross mark in boxes and adds the date.
+1366|Check mark
+1367|Puts ✓ wherever you click.
+1368|Cross mark
+1369|Puts ✗ wherever you click.
+1370|Dot
+1371|Puts a filled dot wherever you click.
+1372|Circle it
+1373|Circles the spot you click.
+1374|Puts a short line wherever you click.
+1375|Writes today's date.
+1376|QR code
+1377|Makes a QR code or barcode for a web address, Wi-Fi, contact card or text.
+1378|Pen
+1379|Draws freely.
+1380|Marker
+1381|Draws a thick, see-through line. Good for highlighting scanned pages.
+1382|Draws a frame.
+1383|Draws a circle around something.
+1384|Draws a straight line.
+1385|Draws an arrow.
+1386|Draws a shape with many corners.
+1387|Measure distance
+1388|Measures between two points.
+1389|Measure area
+1390|Calculates the area of the region you draw.
+1391|Comment list
+1392|Shows all comments in the side panel.
+1393|Share comments
+1394|Writes comments to a file to send to someone or makes a summary.
+1395|Import comments
+1396|Adds comments from a comment file or PDF copy someone sent to this document.
+1397|Delete comments
+1398|Deletes all comments you added.
+1399|Documents from list

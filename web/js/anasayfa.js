@@ -1,9 +1,9 @@
-// Bilgisayarın ana sayfası: karşılama ve tanıtım, hızlı işlemler, son açılanlar, Drive belgeleri, sürüm alanı ve resimli rehber (telefonunki tel.js'te).
+// Bilgisayarın ana sayfası: karşılama ve tanıtım, hızlı işlemler, son açılanlar, Drive belgeleri, sürüm alanı resimli ve videolu rehber (telefonunki tel.js'te).
 // Sayfa bir kez kurulur; main.js'in home() işlevi yalnızca değişen bölümleri yeniler, resimler ve kaydırma yeri korunur.
 import { h, icon, btn, native } from './ui.js';
 import { MAIL, MAKER, SOURCE, WEB_URL } from './config.js';
 import { kart } from './guncelle.js';
-import { KONU, rehber, kapakResmi } from './rehber.js';
+import { KONU, rehber, kapakResmi, sure } from './rehber.js';
 import { yazi } from './logo.js';
 
 let S = null; const TANIT = 'tanitim', acik = () => localStorage[TANIT] !== '0', dis = (u, t) => h('a', { href: u, target: '_blank', rel: 'noopener' }, t), yardim = () => import('./yardim.js');
@@ -16,11 +16,11 @@ function karsilama() {
   if (!acik()) return h('div.kars.yok');
   const kapat = h('button.kivrik', { type: 'button', title: 'Tanıtımı kapat', 'aria-label': 'Tanıtımı kapat', onclick: () => { localStorage[TANIT] = '0'; yenile(); } }, icon('x', 16));
   return h('section.kars', { 'aria-label': 'MarsPDF tanıtımı' }, h('div.gok', {}, cizim(TEPE), cizim(AY)), kapat, h('div.soz', {}, h('h1', {}, "PDF'ini aç, düzenle, imzala, dönüştür"), h('p', {}, 'MarsPDF ücretsiz ve açık kaynak bir PDF programı. Belgelerin bu bilgisayarda açılır ve işlenir. Sayfa sınırı, filigran ve reklam yok.'),
-    h('div.row', {}, h('button.acikd', { type: 'button', onclick: () => rehber('tanit') }, icon('play', 16), h('span', {}, "MarsPDF'i tanı")), h('button.acikd.sade', { type: 'button', onclick: () => S.rehber.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, icon('graduation-cap', 17), h('span', {}, 'Nasıl kullanılır?')))));
+    h('div.row', {}, h('button.acikd', { type: 'button', onclick: () => rehber('tanit') }, icon('play', 16), h('span', {}, "MarsPDF'i tanı"), sure(KONU[0]) && h('small', {}, sure(KONU[0]))), h('button.acikd.sade', { type: 'button', onclick: () => S.rehber.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, icon('graduation-cap', 17), h('span', {}, 'Nasıl kullanılır?')))));
 }
 function rehberBolumu() {
-  const kk = k => h('button.rk' + (k.buyuk ? '.buyuk' : ''), { type: 'button', onclick: () => rehber(k.id) }, h('span.rr', {}, kapakResmi(k)), h('span.ry', {}, h('b', {}, k.t), h('small', {}, k.a || `${k.s.length} adım`)));
-  return h('section.reh', {}, h('div.shead', {}, h('h2', {}, 'Nasıl kullanılır?'), h('span.muted', {}, 'Bir konu seç, adım adım resimlerini gör.')), h('div.rgrid', {}, KONU.map(kk)));
+  const kk = k => h('button.rk' + (k.buyuk ? '.buyuk' : ''), { type: 'button', onclick: () => rehber(k.id) }, h('span.rr', {}, kapakResmi(k), sure(k) && h('span.rs', { 'aria-label': `Video ${sure(k)}` }, icon('play', 12), sure(k))), h('span.ry', {}, h('b', {}, k.t), h('small', {}, k.a || `${k.s.length} adım`)));
+  return h('section.reh', {}, h('div.shead', {}, h('h2', {}, 'Nasıl kullanılır?'), h('span.muted', {}, 'Bir konu seç, kısa videosunu izle ya da adım adım resimlerini gör.')), h('div.rgrid', {}, KONU.map(kk)));
 }
 function yardimKarti() {
   const q = h('input', { type: 'search', placeholder: 'Örneğin: imza, tablo, parola', 'aria-label': 'Nasıl yapılır, yardımda ara' }), is = (ic, t, fn) => h('button', { type: 'button', onclick: fn }, icon(ic, 17), h('span', {}, t));

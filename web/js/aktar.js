@@ -1,6 +1,6 @@
 // QR kodla aktarmanın ekrandaki yüzü (altyapısı kopru.js): ilerleme çubuğu, bilgisayardaki "Telefonu bağla" penceresi, telefondan gelen belge ve "Telefona gönder". Telefonun ekranları telaktar.js'te
 import { $, h, icon, iconBtn, ask, toast, kapaDug, native, tel } from './ui.js';
-import { K, hat, bagli, basla, gonder, karekod, kaldir, temizle, tazele } from './kopru.js';
+import { K, hat, bagli, uyanik, basla, gonder, karekod, kaldir, temizle, tazele, iste, yeniKimlik } from './kopru.js';
 import { erisim } from './depo.js';
 
 export const al = (k, v) => { try { return JSON.parse(localStorage[k]) ?? v; } catch { return v; } };
@@ -22,6 +22,7 @@ export async function kur(a) { // a: main.js'in verdiği işler
 }
 export const telefonlar = () => K.es, bagliMi = () => K.es.some(bagli), geldiMi = f => al('kopruBoy', []).some(([boy, z]) => boy === +f.size && Date.now() - z < 864e5); // telefon hem QR hem Drive ile gönderiyorsa aynı belge ikinci kez haber verilmez
 async function geldi({ id, ad, bytes, es, onceki }) { // telefondan gelen belge önce diske yazılır, sonra gösterilir
+  const ist = /^marspdf-(imza|sayfa)-(\w{12})\.(png|pdf)$/.exec(ad); if (ist) { es.son = Date.now(); if (beklenen?.id === ist[2]) return void beklenen.al(bytes); ad = ist[1] === 'imza' ? 'Telefondan imza.png' : 'Telefondan sayfa.pdf'; } // istenen imza ya da sayfa açık belgeye düşer; pencere kapatılmışsa öbür belgeler gibi kaydedilir
   const yer = al('kopruYer', []), e = onceki && yer.find(x => x[0] === onceki), r = await native.gelen(ad, bytes, e ? { yol: e[1], boy: e[2], zaman: e[3] } : null); localStorage.kopruYer = JSON.stringify([[id, r.path, r.boy, r.zaman], ...yer.filter(x => x !== e)].slice(0, 100)); es.son = Date.now(); localStorage.kopruBoy = JSON.stringify([[r.boy, Date.now()], ...al('kopruBoy', [])].slice(0, 60));
   setTimeout(() => r.yerine ? A.tazele(r.path, bytes) : goster(r));
 }
@@ -59,6 +60,14 @@ export async function pencere({ sonra } = {}) { // sonra(eş): telefon bağlanı
   };
   acik = { ciz, kapat: () => api?.close() }; ciz(); const p = ask({ title: sonra ? 'Telefona gönder' : 'Telefonu bağla', cls: 'bagla', body: kok, cancel: null, ok: 'Kapat', onopen: a => { api = a; yeni().catch(e => { console.error(e); durum.textContent = 'QR kod hazırlanamadı: ' + e.message; }); } }); addEventListener('online', hal); addEventListener('offline', hal); erisim.degisti = hal; const zam = setTimeout(() => { gec = true; hal(); }, 15000); // yanıt da ret de gelmiyorsa
   await p; removeEventListener('online', hal); removeEventListener('offline', hal); erisim.degisti = () => {}; clearTimeout(zam); acik = null; kod?.kapat(); A.yenile();
+}
+let beklenen = null;
+export async function telefondan(is, yerlestir) { // is: 'imza' | 'sayfa'. Telefonda imza ya da kamera ekranını açtırır, gelen imzayı ya da sayfaları yerlestir(baytlar) belgeye koyar
+  if (acik || beklenen) return; const id = yeniKimlik().slice(0, 12), imza = is === 'imza', kare = h('div.kodk', {}, h('i.spin')), sag = h('div'), durum = h('p.kodd', { role: 'status' }), kok = h('div.baglak', {}, h('div.baglau', {}, kare, sag), durum); let api = null, kod = null, gelen = null, yolda = false;
+  const soyle = es => iste(es, { is, id }).catch(e => { console.warn(e); durum.textContent = 'Telefona ulaşılamadı. Kodu telefonunla okut.'; }), hazir = () => K.es.some(uyanik), yaz = () => { if (yolda) return; sag.replaceChildren(h('ol', {}, (K.es.length ? [hazir() ? 'Telefonuna bak: ekran açıldı.' : 'Telefonunda MarsPDF\'i aç ya da bu kodu telefonunun kamerasıyla okut.', imza ? 'İmzanı parmağınla at.' : 'Sayfanın fotoğrafını çek, "Kaydet"e dokun.', imza ? '"Bilgisayara gönder"e dokun.' : 'Sayfa bu belgeye eklenir.'] : ['Telefonunun kamerasını bu koda tut, çıkan bağlantıya dokun.', imza ? 'Açılan ekranda imzanı parmağınla at.' : 'Açılan kamerayla sayfanın fotoğrafını çek.', imza ? 'İmza açık belgeye düşer.' : 'Kaydedince sayfa bu belgeye eklenir.']).map(x => h('li', {}, x)))); };
+  yaz(); beklenen = { id, al: b => { gelen = b; api?.close(); } }; const eski = K.degisti; K.degisti = () => { eski(); yaz(); }; for (const es of K.es) soyle(es); const ilgi = setInterval(yaz, 2000);
+  const p = ask({ title: imza ? 'Telefondan imzala' : 'Telefondan sayfa ekle', cls: 'bagla', body: kok, cancel: null, ok: 'Vazgeç', onopen: async a => { api = a; try { const { drawCode } = await import('./ekle.js'); kod = await karekod(es => { yolda = true; kare.replaceChildren(h('i.tamam', {}, icon('circle-check', 72))); sag.replaceChildren(h('b.bas', {}, `${es.ad} bağlandı`), h('p', {}, imza ? 'İmza ekranı telefonunda açılıyor. İmzanı atıp gönder.' : 'Kamera telefonunda açılıyor. Sayfanın fotoğrafını çekip kaydet.')); setTimeout(() => soyle(es), 700); }); if (!api.el.isConnected) return kod.kapat(); const c = await drawCode({ k: 'yazi', yazi: kod.url }); if (!yolda) kare.replaceChildren(h('img.qr', { src: c.toDataURL(), alt: 'QR kod' })); } catch (e) { console.error(e); durum.textContent = 'QR kod hazırlanamadı: ' + e.message; } } });
+  await p; clearInterval(ilgi); K.degisti = eski; beklenen = null; kod?.kapat(); if (gelen) return yerlestir(gelen); for (const es of K.es) iste(es, { is: 'iptal', id }).catch(() => {});
 }
 export async function telefona(ad, icerik) { // açık belgeyi telefona yollar; icerik(): belgenin baytları
   const yolla = async es => {

@@ -1,0 +1,506 @@
+3050|Paper orientation
+3051|Automatic
+3052|What to print
+3053|Document and comments
+3054|Document without comments
+3055|Document and stamps
+3056|Only what is typed in the form (onto preprinted paper)
+3057|Margin (mm)
+3058|Print quality
+3059|Normal, fast
+3060|High
+3061|Highest, slow
+3062|Print the copies set by set
+3063|Print from last to first
+3064|Rotate landscape pages to fit
+3065|You choose the printer and the number of copies in the next window.
+3066|(default)
+3067|No printer found
+3068|Make a new PDF
+3069|With the Windows window
+3070|There are no pages to print. Correct the page range.
+3071|Choose a printer first. If it is not in the list, add it in Windows settings.
+3072|No page is selected.
+3073|Preparing the new PDF…
+3075|- booklet
+3076|- print
+3077|Could not be done: {0}
+3078|Now the back sides
+3079|When the fronts are out, put the sheets back in the printer tray so the blank sides will be printed and press "Print the back sides".
+3080|The first sheet is at the bottom (print from last to first)
+3081|Print the back sides
+3082|Getting ready to print…
+3083|Printing was stopped.
+3084|Getting ready to print: {0} / {1}
+3085|Sending to the printer…
+3086|Sent to the printer.
+3087|The front sides were sent to the printer.
+3088|Could not be printed: {0}
+3089|The AI on your computer is not selected.
+3090|The AI on your computer gave an error: {0}
+3091|The AI on your computer gave an empty answer. Try again or choose another model.
+3092|Accepted
+3093|Rejected
+3094|Completed
+3095|Cancelled
+3096|This comment cannot be written to.
+3097|comment not found
+3098|Write a reply
+3099|Your reply
+3100|The reply could not be added:
+3101|The status could not be written:
+3102|Draft
+3103|There are no comments in the document.
+3104|Save comments
+3105|There are {0} comments.
+3106|What for
+3107|To send to someone else
+3108|The other person adds them to their own copy with "Import comments". Acrobat and Foxit open it too (XFDF).
+3109|A summary to read
+3110|A page-by-page list of the comments, as a PDF
+3111|A page-by-page list of the comments, as a web page
+3112|Table
+3113|Opens in Excel, can be filtered (CSV)
+3114|Opens in Notepad
+3117|Page {0} {1} {2} {3} {4} {5}{6}
+3118|Reply: {0}: {1}
+3120|Replies
+3122|This file is not a comment file (XFDF).
+3123|The comments could not be imported: {0}
+3124|No comments were found in this file.
+3125|{0} new comments{1} added.
+3126|and {0} replies or statuses
+3127|All of these comments are already in the document.
+3128|Today's free use has run out. You can try again tomorrow.
+3129|Too many requests were sent in a short time. Try again in a minute.
+3130|Your Gemini key looks invalid. Enter it again in Settings.
+3131|Google did not allow use with this key: {0}
+3132|The selected AI model was not found.
+3133|Google's AI service is busy right now. Try again a little later.
+3134|The AI service gave an error ({0}).
+3135|The internet could not be reached. Check your connection.
+3136|Google did not answer this request for safety reasons.
+3137|The answer was cut because it was too similar to a copyrighted text.
+3138|The answer was cut here because it got too long.
+3139|The AI gave an empty answer. Try again.
+3140|The AI's answer was cut short. Try again with fewer pages.
+3141|(its text could not be read)
+3142|[Page {0}, scanned]
+3144|Ask something about the document
+3145|Your question
+3146|Which part
+3147|Whole document
+3148|This page
+3149|AI settings
+3150|The answer comes from the model on your computer ({0}). The document does not leave your computer.
+3151|When you ask, the text of the document is sent to Google.{0} Answers may contain mistakes.
+3152|Turkish ID numbers, phone numbers, emails, IBANs, tax and card numbers are hidden first; names are not hidden.
+3153|Summarize
+3154|Summarize the document.
+3156|Get the key details
+3157|List dates, amounts and people.
+3159|Paste the key here
+3160|Gemini key
+3161|Save and start
+3162|You can have your document summarized, ask it questions, have it translated and find spelling mistakes. Google's Gemini AI is used for this.
+3163|Get a free key with your Google account:
+3164|Get a key
+3165|On the page that opens press "Create API key" and copy the text that appears.
+3166|Paste it below.
+3167|Use the model on this computer (the document does not go out)
+3168|Check spelling without AI
+3169|When you use this assistant, the text of the document is sent to Google. Turkish ID numbers, phone numbers, emails, IBANs, tax and card numbers are hidden before sending; names, addresses and the rest of the document go. With a free key Google may use these texts to improve its products and its staff may read them. Do not use it for confidential documents about health or money.
+3170|Your key is kept encrypted on this computer.
+3171|Your key is kept only on this phone.
+3172|Google did not recognize this key. Make sure you copied all of it.
+3173|Connecting…
+3174|The text of the document is sent to Google Gemini only when you ask something.
+3175|Which AI
+3177|Works over the internet, needs a free key
+3178|The model on this computer
+3179|The document does not leave your computer, no internet needed
+3180|Saved. Paste a new one to change it.
+3181|Hide personal details when sending
+3182|Turkish ID numbers, phone numbers, emails, IBANs, tax and card numbers are turned into marks before going to Google and put back in the answer. Names and addresses are not hidden.
+3183|Model
+3184|{0} (recommended)
+3185|"pro" thinks in more detail but is slow, and its free allowance is small.
+3187|The speed and quality of the answer depend on your computer and the model. A large model understands better and writes more slowly.
+3188|No running program was found. Install the free Ollama program, download a model in it (for example gemma3), leave the program open and open this window again. If you use LM Studio, start the server in it.
+3189|An AI program must be open on this computer first.
+3190|Get a Gemini key
+3191|Download Ollama
+3192|Delete the key
+3193|The key was deleted.
+3194|The AI now runs on this computer. Your documents do not go out.
+3195|Trying the key…
+3196|The key was saved.
+3197|What should I do with this document?
+3198|Clear the conversation
+3199|sent with {0} personal details hidden
+3200|Add to this page as a note
+3201|The note was added.
+3202|Make a PDF from this
+3203|AI answer
+3204|The PDF could not be made: {0}
+3205|The text was changed.{0}
+3206|The text you selected spans several paragraphs, so it could not be put in place. You can copy and paste it.
+3207|Select some text on the page first.
+3209|The part I selected from the document is below.
+3210|The document is very long, so {0} of its pages could not be sent. You can ask with "This page" selected.
+3211|The document is below.
+3212|There is no text to send in this document.
+3213|I have read the document.
+3214|AI
+3215|Explain this part.
+3217|Correct its spelling.
+3219|Rewrite in formal language.
+3221|Shorten.
+3223|Finds spelling, punctuation and grammar mistakes. You correct the ones you want in the document with one button.
+3224|With AI
+3225|Finds grammar and wording mistakes too
+3226|Without AI
+3227|Looks up a dictionary, the document does not leave your device
+3228|Where
+3229|Check
+3230|Reading the document…
+3231|There is no text to check on these pages. For a scanned document run "Recognize text" first.
+3232|Checking…
+3234|No spelling mistakes were found.{0}
+3235|{0} pages had no readable text.
+3236|Correcting…
+3237|Could not be corrected: {0}
+3238|There are {0} suggested corrections.
+3239|Correct all
+3241|This text is scanned or complex, you need to correct it by hand.
+3242|Correct
+3243|Turkish
+3244|Azerbaijani
+3245|Portuguese
+3246|Dutch
+3247|Polish
+3248|Romanian
+3249|Bulgarian
+3250|Greek
+3251|Ukrainian
+3252|Persian
+3253|Chinese
+3254|Japanese
+3255|Korean
+3256|Into which language
+3257|What to translate
+3258|The translation appears on the side
+3259|Becomes a new PDF with the same layout
+3260|Translate into {0}.
+3266|Translating…
+3267|Translating: {0} / {1}
+3269|There is no text to translate in this document. For a scanned document run "Recognize text" first.
+3271|Translating: 0 / {0}
+3272|Writing the pages…
+3273|The document was translated into {0}. The original stays in the next tab. For important documents, have someone who knows the language check it.
+3274|Go to page {0}
+3275|Delete blank pages
+3276|Current name
+3278|By what is written in the document
+3279|Current name and today's date
+3280|Today's date and the name
+3282|What is written in the document and a number
+3283|Scan cleanup
+3284|Papers to send
+3285|New name
+3286|Edit the workflow
+3287|New workflow
+3288|Check the steps to do. They are all applied in this order with one button.
+3289|Name of the workflow
+3290|Example: Invoice archive
+3291|The password is not kept, it is asked each time.
+3292|Give the workflow a name.
+3293|Choose at least one step.
+3294|Looking for blank pages
+3295|{0} blank pages were deleted
+3297|Writing the PDF
+3298|Shrinking
+3299|This workflow has a password step. If you forget the password, the document cannot be opened.
+3300|"{0}" was applied.{1} The original document did not change, the result is in a new tab.
+3301|opened as a separate document
+3302|The workflow could not be applied: {0}
+3304|Choose the things you do often once, then apply them all with one button. The originals do not change.
+3305|Only the workflow is deleted, your documents stay in place.
+3306|Apply to the open document
+3307|Apply to files
+3308|Choose files and apply
+3309|New workflow
+3310|Watching the folder
+3311|Watched folder
+3312|{0}: "{1}" is applied to every file that lands here, the result goes to the "Hazır" folder.
+3313|The workflow is applied by itself to every file that lands in the folder you choose. Good for the folder your scanner saves to.
+3314|Create a workflow first.
+3315|The workflow is applied to every file that lands in the {0} folder. Results go to the "Hazır" folder inside it, the originals are moved to the "İşlenen" folder. It works while MarsPDF is open.
+3316|Workflow to apply
+3317|Also apply to the {0} files in the folder now
+3318|Start watching
+3319|This workflow has a password step. It cannot be used for a watched folder because the password is asked each time.
+3320|The folder is being watched.
+3321|the workflow to apply was deleted
+3322|{0} is ready.{1}
+3323|{0} is ready.
+3324|{0} could not be processed: {1}
+3325|Getting started
+3326|How do I open a PDF?
+3327|file document open double click drag
+3328|Tap "Open PDF" on the home page and choose the document.
+3329|The document stays in MarsPDF. You can open it again later from "Documents".
+3330|Press "Open PDF" on the home page or drop the file on the window.
+3331|You can open several documents. Each one has its own tab at the top.
+3332|You can also open Word, Excel, PowerPoint and image files from the same place; the program turns them into PDF and opens them.
+3333|You can also open Word, Excel, PowerPoint and image files from the same place; they are turned into PDF and opened.
+3334|Always open PDFs with this program
+3335|default double click
+3336|Open "Help › Settings".
+3337|Press the "Always open PDFs with MarsPDF" button. Windows opens its own settings page.
+3338|Choose MarsPDF for .pdf there.
+3339|Windows only lets you make this choice yourself, programs cannot change it on their own.
+3340|How is the program updated or removed?
+3341|update install setup uninstall remove delete new version
+3342|The program tells you when a new version is out. Click "Update": the program closes for a few seconds and reopens with the new version and your open documents.
+3343|To look yourself, click the "Is there a new version?" button on the "Help › About" page.
+3344|To remove it, open "Settings › Apps" in Windows and choose "Uninstall" from the menu next to MarsPDF. "MarsPDF'i Kaldır" in the Start menu does the same.
+3345|Your PDFs are not deleted. Your personal settings are only deleted if you check that box.
+3346|I can't find the button I need
+3347|where menu command search f1
+3348|With a document open, tap "All" at the bottom. With no document open, tap "Tools", then the magnifier.
+3349|Type what you want to do in your own words: combine, password, signature, table…
+3350|Choose from the list, the action starts right away.
+3351|Press F1 or click the "What do you want to do?" box at the top.
+3352|Which folder is my last document in?
+3353|where file location find open folder explorer
+3354|Look at the "Recently opened on this computer" list on the home page. The file's folder is written under its name; hold the mouse over it to see the exact place.
+3355|Click the folder button on the card. The folder opens with the file selected.
+3356|I did something wrong, how do I undo it?
+3357|Tap the back arrow at the top. The forward arrow next to it does again what you undid.
+3358|Ctrl+Z undoes the last thing you did. You can also press the back arrow at the top.
+3359|Ctrl+Y does again what you undid.
+3360|You can undo even after saving, as long as the document stays open.
+3361|How is my work saved?
+3362|save save as copy
+3363|Tap "Save" at the top right. The document is saved inside MarsPDF and stays in "Documents".
+3364|To take it elsewhere, tap the share icon: "Save to phone" puts it in the Downloads folder, "Send PDF" opens apps such as WhatsApp and email.
+3365|Ctrl+S writes the changes to the same file.
+3366|To keep the original, create a new copy with "Save as".
+3367|The orange dot on the tab means there are unsaved changes.
+3368|Documents you scan are saved by themselves.
+3369|Do I lose my work if the program or computer shuts down?
+3370|Do I lose my work if the app closes?
+3371|Unsaved changes and unfinished scans wait on the phone.
+3372|When you open it again, tap "Restore" for a document or "Continue" on the home page for a scan.
+3373|power crash recovery backup lost
+3374|Unsaved changes are backed up by themselves now and then.
+3375|When the program opens again it says "An unsaved document was found". Press "Restore".
+3376|A change made in the last minute or two may not have reached the backup. For important work press Ctrl+S now and then.
+3377|A change made in the last minute or two may not have reached the backup. For important work tap "Save" now and then.
+3378|Editing text and images
+3379|Changing the text in a PDF
+3380|Tap "Edit › Edit text".
+3381|Tap the text you want to change and type. The lines flow by themselves.
+3382|Change the font, size, color and boldness from the bar above the keyboard.
+3383|Tap "Done" at the top right when finished.
+3384|text correct edit delete letter
+3385|Press "Edit › Edit text" (Ctrl+E).
+3386|Click the paragraph you want to change and type as in Word. The lines flow by themselves.
+3387|Change the font, size, color and boldness from the bar at the top.
+3388|Click an empty place when finished.
+3389|If the text cannot be selected, the page is an image (scanned). Use "Recognize text" first.
+3390|Adding text to an empty place
+3391|Press "Add text" and click where the text should start on the page.
+3392|After typing you can drag the box to move it and widen it from its edge.
+3393|Changing a word everywhere in the document
+3394|Tap "Edit › Find & replace".
+3395|Type the old and the new word.
+3396|Replace one by one or all at once.
+3397|find replace batch name date
+3398|Changing, moving or deleting an image on the page
+3399|logo photo drawing object crop rotate
+3400|Press "Edit › Edit object".
+3401|Click the image. Drag to move it, enlarge it from its corner.
+3402|From the bar at the top crop, rotate, adjust its color, replace it with another image or delete it.
+3403|Adding an image or logo
+3404|put a photo
+3405|Press "Add image" and choose the file.
+3406|Drag the image into place, resize it from its corner.
+3407|Page numbers, header and footer
+3408|"Edit › Page numbers" only adds numbers.
+3409|With "Header / footer" you can also write the date, file name and your own text on every page.
+3410|Watermark and background
+3411|draft faint text confidential back color
+3412|"Watermark" puts a faint text such as DRAFT or an image behind the pages.
+3413|"Background" fills the page with a color or an image.
+3414|Making a contents page
+3415|heading index bookmark
+3416|Press "Edit › Make contents".
+3417|The program finds the headings by itself. Uncheck the ones you do not want and correct the ones written wrong.
+3418|Choose whether to add it to the side panel or to the document as a page.
+3419|Clicking a heading goes to its page.
+3420|Adding a QR code or barcode
+3421|Press "Edit › QR code".
+3422|Choose web address, Wi-Fi, contact card or plain text and type the details.
+3423|Drag the code into place on the page.
+3424|Adding a clickable link
+3425|link web address
+3426|Press "Edit › Link" and draw the area to click.
+3427|Type the web address or choose the page to go to.
+3428|To link all addresses in the text at once, use the "Find addresses" button in the same tool.
+3429|Pages and combining
+3430|Combining PDFs
+3431|Press "Convert › Combine".
+3432|Choose the files. PDF, Word, Excel and images can be mixed.
+3433|Change the order; you can take only some pages of each file.
+3434|Deleting, moving and rotating pages
+3435|Tap "Pages" at the bottom. All pages appear as small pictures.
+3436|Tap a page to select it. Hold and drag to change its place.
+3437|Use the buttons at the bottom to delete, rotate and duplicate, then tap "Save".
+3438|sort rotate sideways upside down
+3439|Click the page in the "Pages" panel on the left. Hold Ctrl to select several pages.
+3440|Drag to change its place.
+3441|Use the buttons on the "Pages" tab to delete and rotate.
+3442|Making part of a document a separate file
+3443|extract split take out part
+3444|"Pages › Extract pages" makes a new document from the pages you selected.
+3445|"Split document" divides the whole document into equal parts.
+3446|Splitting a book scanned side by side into single pages
+3447|split in two book double page
+3448|Press "Pages › Split in two".
+3449|Choose where the page is cut and confirm.
+3450|Combining papers whose fronts and backs were scanned separately
+3451|duplex scan mix
+3452|Open the file with the front sides.
+3453|Press "Pages › Fronts & backs" and choose the file with the back sides.
+3454|If the backs were scanned from last to first, check that in the same window.
+3455|Making all pages A4, cutting empty margins
+3456|size shrink enlarge margin
+3457|"Pages › Page size" makes the pages A4, A3 or the size you type.
+3458|"Cut margins" finds and removes empty margins.
+3459|Converting
+3460|Converting a PDF to Word
+3461|docx editable
+3462|Press "Convert › To Word".
+3463|Choose which pages and how to convert, then confirm.
+3464|Text, tables, images, footnotes and headers come as Word's own items.
+3465|Scanned pages are read too. You can choose the language in the same window.
+3466|xlsx spreadsheet table number
+3467|Press "Convert › To Excel".
+3468|Choose whether each table goes on its own sheet or all together.
+3469|Numbers come to Excel as numbers, not text, so you can add them up right away.
+3470|Turning a PDF into PowerPoint, images, a web page or an e-book
+3471|With a document open, tap "Convert" at the bottom and choose the format.
+3472|Web page, e-book, plain text, RTF, CSV, XML and archive PDF are further along the same row, swipe sideways.
+3473|Choose the format on the "Convert" tab.
+3474|Web page, e-book, plain text, RTF, CSV, XML and archive PDF are in "Other formats".
+3475|docx xlsx pptx make create pdf
+3476|Press "Convert › PDF from file" and choose the file.
+3477|If Office is on your computer it does the conversion and the result looks the same as the original. Otherwise the program's own converter is used and there may be small differences.
+3478|Converting many files at once
+3479|batch folder all
+3480|Press "Convert › Batch".
+3481|Add the files and choose what to do: convert, shrink, number, password and more.
+3482|If you turn it on in Settings, the same actions also appear when you right-click files.
+3483|Saving a web page as PDF
+3484|Press "Convert › From web page".
+3485|Paste the address, choose the paper size.
+3486|Official archive format (PDF/A)
+3487|pdfa archive institution upload papers
+3488|Choose "Convert › Other formats › Archive PDF".
+3489|Leave PDF/A-2b as it is unless the institution asked for a special level.
+3490|The file is too large, how do I make it smaller?
+3491|compress size mb mail limit
+3492|Press "Convert › Shrink file".
+3493|Choose how much smaller it should be. The result opens in a new tab, your document does not change.
+3494|Scanning and text recognition
+3495|Scanning from a scanner connected to the computer
+3496|printer scanner feeder wia
+3497|Press "Convert › From scanner" and choose your scanner.
+3498|Set the feeder, both sides, sharpness and paper size, then press "Scan".
+3499|Review the pages and make a PDF or add them to the open document.
+3500|Crooked and sideways pages are straightened and blank pages are removed. You can turn this off in the same window.
+3501|Scanning paper with the phone
+3502|camera take photo
+3503|Tap "Scan" at the bottom and hold the phone over the paper.
+3504|When the paper is found it is outlined, and when it is steady it is captured by itself. It waits a few seconds for you to place the next page, then captures that too.
+3505|Tap "Done" when all pages are finished. Crop, rotate, reorder the pages or erase a stain on them.
+3506|Tap "Save PDF". The PDF opens in front of you and you can share it from there.
+3507|If you do not want it to capture by itself, tap "Automatic" next to the shutter. You can change the time between two shots in "Settings".
+3508|Scanning books, ID cards, whiteboards and business cards with the phone
+3509|camera double page front back contacts person
+3510|Choose the type at the bottom while the camera is open.
+3511|Book: center the open book, the two pages are saved separately. ID card: show the front first, then the back, both are placed on one A4 page at real size.
+3512|Whiteboard: put the board in the frame and press the button, glare and shadow are removed. Business card: after capturing tap "Add contact", the details are read.
+3513|Adding a page to a saved scan
+3514|edit again extra page continue
+3515|Tap the three dots next to the document in the list.
+3516|Choose "Edit scan", tap "Add page", capture the new pages and save.
+3517|Keep the documents on my phone from being lost
+3518|backup copy delete deleted undo lost trash recently deleted clear data folder drive
+3519|A document you delete stays in "Recently deleted" for 30 days. On the "Documents" screen tap the three dots and restore it there.
+3520|In Settings › Document protection tap "Copy to a folder on the phone" and choose a folder. Your documents then also appear in the Files app.
+3521|If your Google account is connected, tap "Upload to Google Drive" and choose "All documents", everything uploads by itself.
+3522|If the browser data is cleared or you change phones, "Restore from backup" brings the documents back from the folder or Drive.
+3523|Making scanned text selectable
+3524|ocr recognize copy search image text
+3525|Press "Convert › Recognize text" and choose the language of the document.
+3526|The look of the page does not change, but you can now search, copy and change the text.
+3527|Recognition is done entirely on this device, the document is not sent to the internet.
+3528|Comments and markup
+3529|Highlighting text
+3530|highlight underline color
+3531|Press "Comment › Highlight" and drag over the text.
+3532|Change the color from the bar at the top.
+3533|You can also select the text first and highlight it from the small menu that appears.
+3534|Leaving a note on the page
+3535|Tap "Comment › Note", then tap where the note should be.
+3536|You read, answer and filter all notes in "Comment › Comment list".
+3537|comment sticky explanation
+3538|Press "Comment › Note" and click where the note should be.
+3539|You read, answer and filter all notes in the "Comments" panel on the left.
+3540|Sharing comments with someone else
+3541|send receive xfdf summary
+3542|"Comment › Share comments" writes the comments to a small file or makes a summary.
+3543|The other person opens the same document and adds them with "Import comments".
+3544|This file is XFDF, the common comment format of PDF programs. Foxit and Acrobat use the same format.
+3545|Putting a stamp
+3546|approved company stamp
+3547|Press "Comment › Stamp".
+3548|Choose a ready stamp, type your own text or upload a photo of your stamp.
+3549|Measuring distance and area
+3550|plan project scale ruler square meters
+3551|Press "Comment › Measure distance" and drag between two points.
+3552|If the plan has a scale, set the ratio from the bar at the top.
+3553|Forms
+3554|Filling in a blank form on the computer
+3555|Filling in a blank form
+3556|fill blank line application
+3557|Press "Form › Find fields". The program finds places left blank with lines, dots or boxes.
+3558|Press "Start filling" and click the fields to type.
+3559|If the document already has fillable fields you do not need this, click the blue fields and type.
+3560|Adding my own field to a form
+3561|text field checkbox list option
+3562|Choose the field type on the "Form" tab and draw its place.
+3563|In the window that opens choose its name and what will be typed: number, money, date, Turkish ID number…
+3564|Press "Start filling" when done.
+3565|Making a field that calculates by itself
+3566|add multiply formula vat price quantity
+3567|Add the fields to be used, for example Price and Quantity.
+3568|Add one more text field and open "More settings".
+3569|Choose "Multiply" under "Calculate automatically" and type the field names, or choose "I will type a formula" and write: Price * Quantity * 1.20
+3570|Changing the fields of a ready form
+3571|form edit move delete
+3572|Press "Form › Edit fields".
+3573|Move, resize or delete the fields, or press "Edit" to change their settings.
+3574|The form I filled in should not change anymore
+3575|flatten lock fixed
+3576|Press "Form › Flatten". What you typed becomes part of the page.
+3577|Signature and security
+3578|Putting my signature on a document
+3579|wet signature sign draw
+3580|Press "Protect & Sign › Sign".
+3581|Draw your signature, type it or upload a photo of your signature on paper.
+3582|Drag it into place on the page.
+3583|Insert your e-signature card or USB stick.

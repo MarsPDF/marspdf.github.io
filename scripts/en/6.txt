@@ -1,0 +1,531 @@
+2450|the signature did not pass the check
+2451|{0} - signed.pdf
+2452|The document was signed and added to your documents.
+2453|The document was signed. Now save it.
+2454|Could not be signed: {0}
+2455|My digital IDs
+2456|IDs kept on this device. Certificates on an e-signature card do not appear here, they are listed when you sign.
+2457|valid until {0}
+2458|New ID
+2459|Delete the ID?
+2460|"{0}" is deleted from this device. It cannot be brought back if you have no backup.
+2461|The ID was deleted.
+2462|{1} of the {0} signatures in this document are invalid.
+2463|This document has {0} certificate signatures.
+2464|{0} signed this document.
+2465|worker
+2466|closed
+2467|Redacting: {0} / {1}
+2468|Turning the page into an image: {0} / {1}
+2469|First mark the places to hide with "Redact".
+2470|Make the redaction permanent?
+2471|On {0} pages the text and images under the marked places are deleted from the file. The rest of the page stays as it is. It cannot be undone after saving.
+2472|Color of the box
+2473|Black
+2474|White
+2475|Text on the box (optional)
+2476|For example: CONFIDENTIAL
+2477|Redacting…
+2478|Redacted. Hidden information in the document (author, attachments) will also be deleted when saving.{0}{1}
+2479|{0} pages were turned into images because of the complex drawings in them; their text can still be searched.
+2480|Careful: redacted words may appear in the "Outline" section: {0}.
+2481|Could not redact:
+2482|Sending was stopped.
+2484|not ready
+2485|The document was damaged on the way.
+2486|direct connection
+2487|direct connection:
+2488|a direct connection could not be made
+2489|The document is too large.
+2490|did not go directly, sending over the internet:
+2491|This document is {0} MB. Documents larger than 50 MB only go when both devices are on the same Wi-Fi and MarsPDF is open on both.
+2492|The connection was lost.
+2493|No answer came.
+2494|the record could not be opened
+2495|part missing
+2496|the document could not be received
+2497|This is not a MarsPDF connection code.
+2498|The network your phone is on blocks the connection to the computer. Turn Wi-Fi off and scan the code again with mobile internet.
+2499|No answer from the computer. Scan the code again while the "Connect phone" window is open on your computer. If it still does not work, install the latest MarsPDF on the computer.
+2505|the structure of this PDF does not allow changing this object
+2506|The image was deleted from the file.
+2507|The drawing was deleted.
+2508|Could not be cropped: {0}
+2509|Adjust image
+2510|Brightness
+2511|Contrast
+2512|Color strength
+2513|Old photo
+2514|Invert colors
+2515|Could not be saved: {0}
+2516|The image was copied.
+2517|The image could not be copied.
+2518|Edit image
+2519|Replace image
+2520|Save image
+2521|Copy image
+2522|Delete image
+2523|Set the part to keep from the corners.
+2524|Brightness, contrast and color
+2525|Flip horizontally
+2526|Flip vertically
+2527|Width (mm)
+2528|Height (mm)
+2529|Transparency %
+2530|Bring to front
+2531|Send to back
+2532|There is no image or drawing here. Use "Edit text" for text.
+2533|Turkish and English
+2534|Turkish only
+2535|English
+2536|German
+2537|French
+2538|Spanish
+2539|Italian
+2540|Russian
+2541|Arabic
+2543|the new engine could not be opened
+2544|The recognition file could not be loaded: {0}
+2547|AI assistant
+2548|Differences
+2549|Close the panel
+2551|Add blank page
+2552|Options
+2553|Rename
+2554|Up
+2555|Move under the one above
+2556|This document has no outline. As you add headings they appear here, click one to go to that page.
+2557|Add where I am
+2558|Find headings automatically
+2559|Insertion mark
+2560|Attachment
+2562|Write the comment
+2563|Delete comment
+2564|Delete reply
+2565|Reply
+2566|Clear the status
+2567|Status
+2568|Author
+2569|Everyone
+2570|Open
+2571|No comments match this filter.
+2572|No comments yet. Highlights, notes and drawings you add from the Comment menu are listed here.
+2573|This comment cannot be deleted.
+2574|Could not be deleted: {0}
+2575|Save the file
+2576|Remove the attachment
+2577|There are no attached files in the document.
+2578|No differences.
+2579|Compared with "{0}". There are {1} deleted and {2} added parts. Red text is only in this document; at the places with a green line, text was added in the other document.
+2581|Only in the other document
+2582|Only in this document
+2583|End comparison
+2584|This type of image could not be opened. Try again if the free "HEIF Image Extensions" from the Microsoft Store are installed.
+2585|This TIFF file could not be opened.
+2586|For this file, Microsoft {0} or the free LibreOffice must be installed on the computer.
+2587|This file type is not supported.
+2588|This file type is only converted in the program on a computer.
+2589|This file is damaged or is not a Word document.
+2590|Watch the short film and see what you can do
+2591|Change the text of a PDF in place
+2592|Click the text and type. The font, size and line layout are kept.
+2593|Convert to Word, Excel and PowerPoint
+2594|Text comes as text, tables come as tables. You can also make PDFs from Word, Excel and images.
+2595|Mark up, leave notes, sign
+2596|Highlight, stamp, sign. The other person sees it whatever program they open the document with.
+2597|Scan with your phone, open on your computer
+2598|Connect the phone once with a QR code. The document you scan opens here when you send it, no account needed.
+2599|Find the button you need by typing
+2600|Press F1 and type what you want to do. Every action is found from a single box.
+2601|Opening and reading a PDF
+2602|Click "Open PDF"
+2603|You can also just drop the file on the window.
+2604|Move between pages
+2605|Click the small pictures on the left. Each document has its own tab at the top.
+2606|Search text with Ctrl+F
+2607|The places found are marked on the page, go to the next with the arrows.
+2608|Click "Edit text" on the "Edit" tab
+2609|A dashed line appears around text that can be changed.
+2610|Click the text you want to change and type
+2611|You can change its font, size and color from the bar at the top.
+2612|Choose "Save as" to keep the original.
+2613|Signing a document
+2614|Click "Sign" on the "Protect & Sign" tab
+2615|Draw your signature, type it or upload a photo of it
+2616|Your signature is kept and ready for the next document.
+2617|Put it in place on the page
+2618|Drag to move it, resize it from the corner.
+2619|Click "Combine" on the home page and add the files
+2620|PDF, Word, Excel and images can be mixed.
+2621|Set the order
+2622|You can take only some pages of each file.
+2623|The combined document opens in a new tab
+2624|Save it wherever you like with Ctrl+S.
+2625|Converting to Word
+2626|Click "To Word" on the "Convert" tab
+2627|The Excel, PowerPoint and image buttons are here too.
+2628|Choose the pages and the layout
+2629|The text of scanned documents is read too.
+2630|Open the Word file
+2631|Text, tables and images come editable.
+2632|Reordering, deleting and rotating pages
+2633|Select the page in the panel on the left
+2634|Hold Ctrl and click for several pages.
+2635|Drag to change its place
+2636|Rotate, delete or extract from the "Pages" tab
+2637|Ctrl+Z undoes a mistake.
+2638|Scanning with the phone and sending to the computer
+2639|Click "Connect phone" on the home page
+2640|Scan the QR code with your phone's camera. You do this only once.
+2641|Tap "Scan" on the phone
+2642|Hold the phone over the paper. It finds and captures the paper by itself.
+2643|Choose "Send to computer"
+2644|The document opens on your computer within a few seconds.
+2645|Click "Recognize text" on the "Convert" tab
+2646|Choose the language of the document
+2647|Recognition is done on this computer, the document does not go to the internet.
+2648|Now select, search and copy the text
+2649|The look of the page does not change.
+2650|User guide
+2651|How-to video, silent with captions
+2652|Video
+2653|Watch the video
+2654|{0}, silent with captions
+2655|Try it now
+2656|Next: {0}
+2657|The image could not be created.
+2658|The image could not be created. Lower the resolution and try again.
+2667|The cut part becomes invisible but stays in the file, you can bring it back later.
+2668|How
+2669|Cut empty margins
+2670|Finds the space around the text by itself
+2671|Give measurements
+2672|You type how many millimeters to cut from each side
+2673|Undo cropping
+2674|Shows margins that were cut before
+2675|Space to leave around it (mm)
+2676|Cut the same amount from all pages
+2677|Top
+2678|Bottom
+2679|Left
+2680|Right
+2681|No margins to cut were found.
+2682|The cropping was undone.
+2683|The margins of {0} pages were cut.
+2684|Could not be cut:
+2685|This page is {0} × {1} mm now.
+2686|New size
+2687|Orientation
+2688|Same as the page
+2689|Text and images on the page
+2690|Scale to the paper
+2691|Keep the same size
+2692|Only the paper changes, the content is centered
+2693|Changing the page size…
+2694|The pages already have this size.
+2695|The size of {0} pages was changed.
+2696|Could not be changed:
+2697|Split the page in two
+2698|Separates documents scanned as an open book, two pages side by side, into single pages.
+2699|Where to split
+2700|Left to right
+2701|Left and right half
+2702|Top to bottom
+2703|Upper and lower half
+2704|Split position (%)
+2705|Second half first (a book read right to left)
+2706|Split only landscape pages ({0})
+2707|There is no page to split.
+2708|Splitting the pages…
+2709|{0} pages were split, the document now has {1} pages.
+2710|Looking for blank pages…
+2711|Looking for blank pages: {0} / {1}
+2712|Could not search:
+2713|There are no blank pages in the document.
+2714|All pages look blank, none was deleted.
+2715|Delete {0} blank pages?
+2716|Pages that look blank: {0}{1}
+2717|{0} blank pages were deleted.
+2718|{0} could not be used because it is protected.
+2719|Opening the file…
+2720|Could not be opened:
+2721|There are {1} pages in "{0}".
+2722|Pages to replace in this document (1-{0})
+2723|Pages to put in their place (1-{0})
+2724|Keep the text and marks I added to the old page
+2725|Type a valid page number in both boxes.
+2726|Replacing pages…
+2727|{0} pages were replaced with {1} pages.
+2728|Combine front and back sides
+2729|The pages in this document count as fronts, "{0}" ({1} pages) as backs, and they are interleaved in order.
+2730|Order of the back sides
+2731|Last to first
+2732|If you turned the stack over and scanned it
+2733|First to last
+2734|If you scanned in the same order
+2735|This document has the backs, the file I chose has the fronts
+2736|Combining…
+2737|Combined, the document now has {0} pages.{1}
+2738|The two files have a different number of pages, check the end.
+2739|Could not be combined:
+2740|Back
+2741|Placement of the image
+2742|Fill the page
+2743|Show all of it
+2744|Stretch to the page
+2745|Only removes a background added with this program.
+2746|Applying the background…
+2747|The background was removed.
+2748|The background was added.
+2749|Could not be applied:
+2753|Shape
+2754|Heading 1
+2755|Text 2
+2756|Blank
+2757|Title only
+2759|{0} could not be loaded
+2760|dictionary
+2766|Text recognition could not be opened: {0}
+2767|The whole surface of the scanner
+2768|Looking for a scanner…
+2769|No scanner was found
+2770|The scanner must be on and connected to the computer. If it does not appear under "Printers & scanners" in Windows Settings, add it there first. If you have no scanner, you can also scan the paper with your phone.
+2771|Search again
+2772|Preparing {0}…
+2773|Another scanner
+2774|Glass
+2775|Paper feeder
+2776|Paper feeder, both sides
+2777|Where is the paper
+2778|One by one on the glass
+2779|A stack of paper
+2780|Front and back together
+2781|Black and white (smallest file)
+2782|(fast)
+2783|(recommended)
+2784|(very detailed, slow)
+2785|Paper size
+2786|Straighten crooked and sideways pages
+2787|Skip blank pages
+2788|Scan
+2789|{0} does not fit on the glass of this scanner.
+2790|Choose scanner
+2791|Scanning…
+2792|Scanning… page {0} received
+2796|Choose files
+2797|Choose the documents and images to combine with "Add file".
+2798|You can drop files here or choose them with "Add file".
+2799|Pages: {0}
+2800|All pages
+2801|all pages
+2802|{0}: pages
+2803|You can type only some pages: 1-3, 5
+2804|Down
+2805|Remove from the list
+2806|{0} files, {1}
+2807|Which pages should be added?
+2808|Leave empty to add all pages.
+2809|{0} unsupported files were not taken.
+2810|Add folder
+2811|Sort by name
+2812|Page size for images
+2813|Fit the image
+2814|Margin for images (mm)
+2815|Combine files into one PDF
+2816|PDF, Word, Excel, PowerPoint, image, text and web files can be mixed. Drag to change the order.
+2817|PDFs and images can be mixed. Drag to change the order.
+2818|Add the name of each file to the outline
+2819|Start each file on an odd page (for double-sided printing)
+2820|Add files first.
+2821|Combined.pdf
+2822|Adding: {0}
+2823|{0}: password not entered
+2824|{0}: protected document
+2825|{0}: the typed pages were not found
+2826|No pages that can be added were found.
+2827|{0} files were combined. Could not be added: {1}
+2828|{0} files were combined. You can also change the order from the pages on the left.
+2829|Could not be combined: {0}
+2830|Combining was stopped.
+2831|Searchable PDF (recognize text)
+2832|Add watermark
+2833|Add page numbers
+2834|Remove password
+2835|Fit Excel columns to the page
+2836|Wide tables are not split over several pages.
+2837|Low (good for printing)
+2838|Medium (recommended)
+2839|High (for email)
+2840|Maximum MB per file
+2841|If it does not fit legibly
+2842|Split into parts
+2843|Shrink even more
+2844|Password of the documents
+2845|The same action is applied to every file in the list. The originals do not change, the results are saved separately.
+2846|Settings for {0} files
+2847|Where the results go
+2848|I will choose a folder
+2849|To the folder of each file
+2850|Type a password.
+2851|Type the watermark text.
+2852|Which folder should the results be saved to?
+2853|Waiting
+2854|Not done
+2855|Done: {0}
+2856|this document is protected
+2857|{0} - no password.pdf
+2858|{0} - with password.pdf
+2859|{1} instead of {0}{2}
+2860|, could not get below the limit
+2861|{0} - part {1}.pdf
+2862|split into {0} parts
+2863|already small
+2864|{1} instead of {0}
+2865|{0} - watermarked.pdf
+2866|{0} - numbered.pdf
+2867|no scanned pages
+2868|{0} words recognized
+2869|Done, with gaps: {0}
+2870|nothing to get was found
+2871|{0} files
+2872|Stopped
+2873|Failed: {0}
+2874|{0} / {1} files ready
+2875|MarsPDF - results.zip
+2876|{0} / {1} files ready.
+2877|This is not an Excel file. Save it as .xlsx and try again.
+2878|Yes
+2879|The list must have a header row and at least one row.
+2880|Column {0}
+2881|Reading the list…
+2882|Full name Date Emma Kay 12.05.2027
+2883|Rows pasted from Excel
+2884|{0} rows. Columns: {1}
+2885|The list could not be read: {0}
+2886|Pasted list
+2887|Batch documents from an Excel list
+2888|The open document becomes the template and one is prepared for each row in the list. The first row of the list should have the column names.
+2889|Choose an Excel or CSV file
+2890|or copy from Excel and paste here
+2891|Choose or paste a list first.
+2892|in {0} places in the document
+2893|{0} documents will be prepared
+2894|Show where the details go
+2895|List: {0}. Columns with no place in the document are not used.{1}
+2896|Places with no match in the list: {0}
+2897|No place for the details in the list was found in the document. Boxes like {Full name} are put on the page for the columns you want, and you drag them into place.
+2898|Is there another column you want to put on the page?
+2899|Columns to put on the page
+2900|Result
+2901|A separate PDF for each row
+2902|In a single zip file
+2903|To the folder you choose
+2904|All in one PDF
+2905|Easy to print
+2906|File name
+2907|Which rows
+2908|Leave empty for all.
+2909|Prepare
+2910|Another list
+2911|Put my choices on the page
+2912|No column was chosen to put on the page.
+2913|The rows you typed are not in the list.
+2914|Which folder should the documents be saved to?
+2915|Drag the boxes into place, you can change their font and size. Continue when ready.
+2916|Prepare the documents
+2917|Preparing the documents…
+2918|Document {0}
+2919|Preparing {0} / {1}
+2920|Writing the PDF…
+2921|{0} documents ready.{1}
+2922|In {0} places the text was long, so it was made a little smaller.
+2923|The documents could not be prepared: {0}
+2943|Close notification
+2949|More settings
+2950|Stopping…
+2953|Image {0}
+2957|Tools › {0}
+2965|Write the error, request or problem. A ready message opens in your email program, sending it is up to you.
+2966|Error
+2967|Something works wrong
+2968|Request
+2969|I would like this too
+2970|Question
+2971|How do I do this
+2972|What happened, what would you like?
+2973|Add version details
+2974|Copy text
+2975|Type a few words.
+2976|To: {0} {1}
+2977|Copied. You can paste it into a new message on your email page.
+2979|If your email did not open, you can write to {0} yourself.
+2980|Copy the address
+2981|The address was copied.
+2982|Open settings
+2983|Do it now
+2984|ready and waiting
+2985|PDF reader, editor and converter
+2986|Open source
+2987|MarsPDF is an open source and free program. You can read, change and share its code (MIT license).
+2988|Go to the source code
+2989|Open the source code
+2990|License
+2991|MarsPDF license
+2992|Software used
+2993|Open source software used
+2994|Made by
+2995|Made by {0}.
+2996|Contact
+2997|Privacy
+2998|Your documents are opened and processed on this device. They only go out if you want: to your Google Drive when you send them to Drive, to Google Gemini when you ask the AI something.{0} The program does not collect usage data and shows no ads.
+2999|The program checks now and then whether a new version is out; it does not send anything about you or your documents while doing so.
+3000|Copy version details
+3001|What are you looking for? For example: signature, table, password
+3002|Search results
+3003|Buttons
+3004|Nothing was found about this. Try another word or ask us.
+3005|front
+3006|row {0}, column {1}
+3007|The owner of this document does not allow printing.
+3008|Previous sheet
+3009|Next sheet
+3010|Sheet {0}, {1} side
+3011|No pages
+3012|{0} pages, {1} sheets{2}{3}
+3013|No pages are left to print with this setting.
+3014|Printer
+3015|Looking for printers…
+3016|Copies
+3017|Both sides of the paper
+3018|Print on one side
+3019|Print on both sides (flip on long edge)
+3020|Print on both sides (flip on short edge)
+3021|Both sides, I turn the paper by hand
+3022|One side or the printer's setting
+3023|Odd or even
+3024|Doesn't matter
+3025|Odd pages only
+3026|Even pages only
+3027|Layout
+3028|One page per sheet
+3029|Several pages per sheet
+3030|Booklet
+3031|Poster
+3032|Shrink if it does not fit
+3033|Fill the paper
+3034|Type a percentage
+3035|Per sheet
+3036|Order
+3037|Right first, then down
+3038|Down first, then right
+3039|Draw a line around the pages
+3040|Pages are arranged in booklet order. Stack the sheets, fold in the middle and staple.
+3041|Binding
+3042|Left (English book)
+3043|Right (Arabic book)
+3044|How many sheets should one page spread over
+3045|{0} sheets
+3046|Overlap for gluing (mm)
+3047|Add cut marks and sequence numbers
+3048|Paper
+3049|The page's own size (labels etc.)

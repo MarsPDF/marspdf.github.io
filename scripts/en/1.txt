@@ -1,0 +1,413 @@
+0|Documents
+1|Main menu
+2|MarsPDF is installed. You can find it among your apps.
+3|Today {0}
+4|Yesterday {0}
+5|Recognizing text
+6|Waiting to be sent
+8|Scan ID
+9|My computer
+10|Search your documents
+11|Unfinished scan
+12|{0} pages waiting
+13|Continue with {0}
+14|Where you left off
+15|Short, illustrated guide
+16|Recent documents
+17|All
+18|No documents yet
+19|Tap the camera in the middle and hold your phone over the paper. MarsPDF finds and captures the document by itself.
+20|Install as an app
+21|Tap the Share button, then "Add to Home Screen". It opens full screen and works offline.
+22|Opens full screen and offline. MarsPDF also appears in the list when you share a PDF from WhatsApp or email.
+23|Install
+24|Not now
+25|{0} documents waiting to be sent
+26|Your Google session has expired. They will be sent automatically once you renew it.
+27|Send your scans to your computer
+28|Click "Connect phone" in MarsPDF on your computer and scan the QR code. No Google account or shared Wi-Fi needed.
+29|Scan the code
+30|Connect with Google
+31|Choose "Add to home screen" from the browser menu.
+32|{0} documents selected
+33|Select documents
+34|Search in names and contents
+35|Search in document names and contents
+36|List view
+37|Grid view
+38|Not found yet
+39|No matching documents
+40|The text of {0} documents is still being prepared. Results will appear here when it is done.
+41|Try another word. Scanned documents can only be searched once their text has been recognized.
+42|This folder is empty
+43|Press and hold a document, tap "Move" and choose this folder.
+44|No scans yet
+45|Scan a paper with Scan or bring in the PDFs on your phone.
+46|Scans
+47|{0} documents
+50|Select {0}
+51|Open {0}
+52|Page {0}{1}:
+53|, {0} matches
+54|Share {0}
+55|Newest first
+56|By name
+57|By size
+58|Select multiple
+59|Get PDFs from phone
+60|Recently deleted
+61|Rename folder
+62|Delete folder
+63|The documents in it are not deleted
+64|New folder
+65|Folder name
+66|Delete the folder?
+67|The folder "{0}" will be deleted. Its documents stay in the Documents list.
+68|Where to move it?
+69|Out of the folder
+70|{0} moved to "{1}".
+71|Removed from the folder.
+72|{0} deleted. It stays in Recently deleted for {1} days.
+73|{0} documents restored.
+74|Document restored.
+75|Upload to Google Drive
+76|The documents were saved to your phone's Downloads folder.
+77|Each page becomes a JPEG
+78|Edit scan
+79|Add, crop and reorder pages
+80|Suggestion: {0}
+81|Move to folder
+82|Edit pages
+83|Reorder, rotate, delete, extract
+84|Combine with another document
+85|Makes it searchable and copyable
+86|With Google Drive
+87|With a QR code, no Google account needed
+88|Which document?
+89|Add {0} documents
+90|Choose from phone
+91|Downloads, Drive and other folders
+92|Search tools
+93|Which document do you want to send?
+94|Protecting your documents
+95|{0} documents, {1}{2}{3}
+96|. Recently deleted: {0}
+97|. Free space: {0}
+98|Google account
+99|Connected
+100|Google account connected
+101|Your Google session has expired
+102|Sign out
+103|Your documents stay in your Google Drive
+104|Your documents are also kept in your Drive and on your computer
+105|Theme
+106|Captures by itself when the document is steady
+107|Pause between captures
+108|Show edges after capture
+109|You can fix the corners after every capture
+110|Recognize text automatically
+111|Makes search and copy work in the scans you save
+112|Language of your documents
+113|Name of new scans
+114|The date is added next to this name.
+115|Open where I left off
+116|Name shown in comments
+117|Not set
+118|For summarizing and translating documents
+119|Space used
+120|App
+121|Also appears in the Share list of other apps
+122|Share the app
+123|Free PDF scanner and editor
+124|Illustrated guide
+125|Questions and answers
+126|Version {0}, open source
+127|Editing menus
+128|{0} pages moved.
+129|Page moved.
+130|Redo
+131|{0} selected
+132|Close document
+133|Read-only
+134|selected. Drag to move it.
+135|Tap to select. Press, hold and drag to move.
+136|The actions below apply to this page.
+137|Send PDF
+138|Shrink and send
+139|Images are compressed so it fits email limits
+140|Send as image
+141|Each page becomes a separate JPEG
+142|The page becomes a JPEG
+143|Send only this page
+144|As a PDF in the Downloads folder
+145|Text flows in a single column and you can enlarge the letters
+146|Becomes a separate document as it is now
+147|Turn off night mode
+148|Pages look dark, the file does not change
+149|Read full screen
+150|Menus hide and come back when you tap
+151|Document properties
+152|Selected text
+153|Comment and draw
+154|Convert and shrink
+155|Protect
+156|Protect and redact
+157|Read and review
+158|Scan paper
+159|camera capture photo document add pdf make
+160|Tap the camera
+161|The red button in the middle opens the camera.
+162|Hold your phone over the paper
+163|It finds and captures the paper by itself. No need to press the button.
+164|The pages you capture become a single PDF in your documents.
+165|Sign a document
+166|sign draw initials signature
+167|Open the document and tap “Sign”
+168|Choose “Add signature” from the tools.
+169|Draw your signature with your finger
+170|Put it in place
+171|It lands where you tap. Drag it, resize it from the corner, then tap “Save”.
+172|Fix a scan
+173|crop rotate filter color black white finger stain clean add page
+174|Choose the look
+175|A preview of every look is at the bottom. Press and hold the page to see the original.
+176|Tap “Crop” and drag the corners. “Find edges” searches again.
+177|Remove stains and fingers
+178|Tap “Clean” and paint over it. The paper color takes its place.
+179|Add a missing page
+180|“Add page” opens the camera again. Use “Retake” for a blurry page.
+181|Send a PDF
+182|share whatsapp email mail forward gmail
+183|Tap “Send”
+184|It is at the bottom right when a document is open. The share icon next to a document on the home screen does the same.
+185|Choose where to send it
+186|“Send PDF” opens WhatsApp, email and the other apps on your phone. For a large document choose “Shrink and send”.
+187|Connect to your computer
+188|pc qr code transfer send my computer
+189|Choose “Connect phone” on the computer
+190|It is on the MarsPDF home page. A code appears on the screen.
+191|Tap the icon at the top right and point the camera at the code. You do this once, no account needed.
+192|Choose “Send to computer”
+193|The document opens on your computer in a few seconds. Nothing is sent unless you send it.
+194|Change text
+195|edit text change delete add write
+196|Tap “Edit”, then “Edit text”
+197|The text you can change gets an outline.
+198|Tap the text and type
+199|The font, size and color stay the same.
+200|Keep it with “Save” at the top. If something went wrong, tap the undo arrow.
+201|Combine documents
+202|single pdf make select multiple combine
+203|Press and hold a document
+204|You start selecting documents on the “Documents” page.
+205|Tap the others and choose “Combine”
+206|You can send or delete your selection from the same place.
+207|Set the order and tap “Combine”
+208|Hold and drag to reorder. The new document appears in your list, the others stay.
+209|Find what you are looking for
+210|search find word content in your documents easy reading
+211|It is at the very top of the home screen.
+212|Type a word you remember
+213|It searches both the names and the text inside. Your scans are found too.
+214|Put receipts into Excel
+215|receipt invoice vat total expense excel
+216|Choose “Receipt” in the camera and capture
+217|It finds long receipts in a single shot too.
+218|Check what was read
+219|Company, date, VAT and total are filled in by themselves. Fix anything that is wrong.
+220|“My receipts” in “Tools” collects all receipts month by month.
+221|Protect your documents
+222|fingerprint password lock backup deletion trash
+223|Turn on “App lock” in “Settings”
+224|Choose a fingerprint, face or password. Your documents are stored encrypted on the phone.
+225|Keep a second copy of your documents
+226|Choose Google Drive or a folder on your phone. They come back even if browser data is cleared.
+227|If you delete by mistake
+228|A deleted document waits in “Recently deleted” for 30 days.
+230|No such topic. Try another word.
+231|Viewed
+232|Pictures
+233|Scan, sign, send. Takes a minute.
+234|Start
+235|Search topics
+236|Topics
+237|The video needs the internet. The illustrated guide also works offline.
+238|Next
+239|{0} removed this phone from its list.
+240|"{0}" arrived incomplete. Send it again from your computer.
+241|Coming from your computer: {0}
+242|Android phone ({0})
+243|Android phone
+244|An internet connection is needed to connect. Your phone seems to be offline.
+245|Connecting to the computer…
+246|Send my scans automatically
+247|Every scan you save opens on your computer
+248|Off. Only what you send is sent.
+249|Scan paper and send
+250|Opens on your computer when you save
+251|Send a file from the phone
+252|PDF, image, Word, Excel and others
+253|Send from the documents in MarsPDF
+254|You won't need to scan the code again.
+255|Your computers
+256|Connect another computer
+257|Disconnect
+258|Your documents are not deleted
+259|Disconnect?
+260|This phone will no longer send documents to the computer "{0}". Scan the code to connect again.
+261|Disconnected.
+262|On, documents are sent right away
+263|Connected with a QR code. If it is off, documents arrive when it is turned on.
+264|On right now
+265|Connected with a QR code
+266|Scan a QR code, no Google account needed
+267|Open MarsPDF on your computer and click "Connect phone". Fit the code inside the frame.
+268|{0} You can also point your phone's own camera at the code and tap the link.
+269|Camera permission is off.
+270|This code only opens the app. Scan the code shown when you click "Connect phone" in the program on your computer.
+271|This is not a MarsPDF connection code. {0}
+272|{0} connected. "Send to computer" appears when you save.
+273|How should it reach your computer?
+274|Click "Connect phone" in MarsPDF on your computer. No Google account needed.
+275|If the same account is open on both devices, your documents also appear on your computer
+276|{0} is waiting for your signature.
+277|{0} is waiting for pages.
+278|Sign now
+279|Your signature will be placed on the document open on the computer "{0}".
+280|Sending the signature…
+281|Your signature is in the document on your computer.
+282|The signature could not be sent: {0}
+283|Which documents should be sent?
+284|Going to the computer: {0}
+285|Reached your computer: {0}
+286|{0} could not be sent: {1}
+287|To which computer?
+288|Sent: {0}. It will arrive when MarsPDF opens on your computer.
+289|could not be sent
+290|It could not be sent right now. It will go by itself when the connection is back.
+291|Came from your computer: {0}
+292|On your computer
+293|Going to the computer, {0}%
+294|Will go to the computer
+295|Will go to the computer when you are online
+296|Arriving on your computer
+297|Will arrive when your computer is on
+298|Could not be sent to the computer
+299|Scan saved
+300|Open document
+301|Document name: {0}. Change
+302|Saved
+303|{0} pages
+304|Name
+305|Send to computer
+306|Sign with your finger
+307|Save to phone
+308|To the Downloads folder
+309|Scan a new document
+310|Scan paper from here
+311|Tap the camera and hold your phone over the paper. MarsPDF finds and captures it by itself.
+312|Sign from here
+313|Tap “Sign” and draw with your finger. Your signature is kept and ready next time.
+314|You can select several documents
+315|Press and hold a document. You can send, combine or delete your selection together.
+317|Document name
+319|Date
+320|Written in the document
+321|Delete this preset name?
+322|"{0}" is removed from the preset names. Document names do not change.
+323|Delete
+324|Add
+325|Add a preset name
+326|Type a name you use often, then pick it with one tap.
+327|Name
+328|Type a name.
+329|No date
+330|Clear the name
+331|Preset names
+332|OK
+333|name suggestion
+334|Whiteboard
+335|Book
+336|ID card
+337|Business card
+338|Fit the whole board in the frame and press the button.
+339|Center the open book. The two pages are saved separately.
+340|Looking for a document
+341|Show the front of the card
+342|Looking for a business card
+343|Put the receipt on a flat surface
+344|Lay the papers apart, fit them all in the frame and press the button
+345|Several papers
+346|All papers on the table are captured in one shot, each becomes a separate page
+347|The details on it can be added to your contacts
+348|Reduces glare and shadows
+349|Place the next receipt
+350|Turn to the next page
+351|Place the next page
+352|Place the next card
+353|Opening the camera
+354|Light
+355|Captures by itself when steady
+356|Captures when you press the button
+357|Capture
+358|What are you scanning?
+359|No back side
+360|Choose from gallery
+361|Gallery
+362|Back to home
+363|Close the camera
+364|Light automatic
+365|Light on
+366|Light off
+367|Auto
+368|Off
+369|Automatic capture
+370|Automatic
+371|Manual
+372|Other
+373|Done ({0})
+374|Finish scanning, {0} pages
+375|Page {0} is blurry. Retake it
+376|Open page {0}
+377|Preparing the page
+378|Page {0} is blurry
+379|Tap to retake
+380|Camera permission was denied. Tap the lock icon in the browser's address bar to allow the camera, or use your phone's own camera.
+381|No camera was found on this device.
+382|The camera is in use by another app. Close it and try again.
+383|The camera could not be opened.
+384|Connected. Now show the paper
+385|Tap the button above to connect
+386|Now turn to the back of the card
+387|Show the page again
+388|No document found. You can press the button to capture it yourself.
+389|It is dark, a little more light is needed
+390|Move a little closer
+391|All four corners of the paper should be visible
+392|Page captured, show the next one
+393|Ready, press the button
+394|Hold steady, capturing
+395|Capturing
+396|took too long
+397|using the video frame instead of a photo
+398|The page could not be processed: {0}
+399|Could not capture: {0}
+400|Front captured. Now turn to the back
+401|Page captured
+402|Connect to a computer
+403|Original
+404|Faded text
+405|Original
+406|Scan
+407|Your phone is low on space. Finish and save the scan, it may be lost if you close the page.
+408|The image could not be processed
+409|The scanned pages looked blank and were not added. You can turn off skipping blank pages and try again.
+410|No page was scanned.
+411|{0} blank pages were skipped.
+412|Finding the document…
+413|{0} images could not be opened.
+414|The image could not be opened
+415|Close scanning
+416|New scan
+417|Get pages from a scanner or choose photos you took. The edges of the paper are found automatically.
+418|Take a photo of the document or choose one from the gallery. The edges of the paper are found automatically.

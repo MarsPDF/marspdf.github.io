@@ -1,32 +1,44 @@
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="site/logo-koyu.svg"><img src="site/logo.svg" alt="MarsPDF" width="265" height="60"></picture></h1>
 
-Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla belge tarayan ve düzenleyen web uygulaması. Arayüzü Türkçedir, ücretsizdir ve açık kaynaktır (MIT lisansı).
+Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla belge tarayan ve düzenleyen web uygulaması. Arayüzü Türkçe ve İngilizcedir. Ücretsizdir, kart istemez, aboneliği yoktur, açık kaynaktır (MIT lisansı).
 
 - Tanıtım sayfası: **https://marspdf.github.io**
 - Telefon uygulaması: **https://marspdf.github.io/telefon/** (telefonunda aç, "Yükle"ye dokun)
+- Resimli ve videolu rehber: **https://marspdf.github.io/rehber/**
+- Nasıl çalıştığı, ağ adresleri, şirkette kurulum: **[Teknik ayrıntılar](CONTRIBUTING.md)** (sitede: https://marspdf.github.io/teknik/)
 - Windows kurulumu: [Sürümler](https://github.com/MarsPDF/marspdf.github.io/releases) sayfasındaki kurulum dosyası
 
 **SE Logic** tarafından yapıldı. İletişim: **theselogic@gmail.com** · *English summary at the end.*
 
 ![MarsPDF'te bir gezi planının yazısı değiştiriliyor](site/resim/pc.webp)
 
-| Kamera belgeyi kendisi bulur | PDF hemen önünde açılır | Parmağınla imzala |
+| Kamera belgeyi kendisi bulur | Belgelerin elinin altında | Parmağınla imzala |
 | --- | --- | --- |
-| ![Telefonda tarama](site/resim/tel-kamera.webp) | ![Telefonda önizleme](site/resim/tel-belge.webp) | ![Telefonda imzalama](site/resim/tel-imza.webp) |
+| ![Telefonda tarama](site/resim/tel-kamera.webp) | ![Telefonda ana sayfa](site/resim/tel-ana.webp) | ![Telefonda imzalama](site/resim/tel-imza.webp) |
 
 ## Neler yapar
 
-- **Oku:** sekmeler, küçük resimler, içindekiler, katmanlar, arama (klasörde de), karşılaştırma, sesli okuma
-- **Düzenle:** var olan metni, resmi ve çizimi değiştirme; bul ve değiştir; bağlantı, numara, filigran, arka plan
-- **Dönüştür:** PDF'ten Word, Excel, PowerPoint, web sayfası, e-kitap, RTF, Markdown, CSV, XML, resim ve PDF/A; bunlardan ve web sayfasından PDF
-- **Tara:** telefonla ya da masaüstü tarayıcıyla; belgeyi kendisi bulup çekme, kenar ve kıvrım düzeltme, gölge silme, Türkçe dahil 8 dilde yazı tanıma
-- **Telefondan bilgisayara:** QR kodu bir kez okut, taradığın belge bilgisayarda açılsın; hesap ve aynı Wi-Fi gerekmez, uçtan uca şifreli
-- **Telefonda:** belge listesi ve klasörler, önizleme, bütün düzenleme araçları, WhatsApp ve e-posta ile paylaşma; internetsiz de çalışır
-- **İmzala ve koru:** sertifikalı e-imza (PAdES), imza denetleme, parola, içeriği gerçekten silen karartma
-- **Formlar:** alan bulma, alan ekleme, denetim ve hesaplama
-- **Yapay zekâ (isteğe bağlı):** kendi Google Gemini anahtarınla özet, çeviri, soru sorma
+**Bilgisayarda**
 
-Belgeler cihazında işlenir. İnternete yalnızca telefon bağlantısı, Google Drive eşitlemesi ya da yapay zekâ kullanılırsa bir şey gider.
+- **Oku:** sekmeler, küçük resimler, içindekiler, katmanlar, arama (klasörde de), karşılaştırma, sesli okuma, yazıyı akıtıp büyüten rahat okuma
+- **Düzenle:** var olan metni, resmi ve çizimi değiştirme; bul ve değiştir; Türkçe yazım denetimi; bağlantı, numara, filigran, arka plan
+- **Dönüştür:** PDF'ten Word, Excel, PowerPoint, web sayfası, e-kitap, RTF, Markdown, CSV, XML, resim ve PDF/A; bunlardan, UDF'den ve web sayfasından PDF
+- **Yazıyı tanı:** taranmış belgede Türkçe ve İngilizce birlikte, toplam 8 dil; bilgisayarın içinde, internetsiz
+- **Toplu işler:** Excel listesindeki her satır için belge, iş zinciri, izlenen klasör, "en çok 5 MB" gibi istenen boyuta küçültme ve bölme
+- **İmzala ve koru:** telefondan parmakla imza, sertifikalı e-imza (PAdES), imza denetleme, e-Devlet barkod doğrulama, parola, içeriği gerçekten silen karartma
+- **Formlar:** alan bulma, alan ekleme, denetim ve hesaplama
+
+**Telefonda**
+
+- **Tara:** kâğıdı kendisi bulup çeker, kenarı, kıvrımı ve gölgeyi düzeltir; masadaki birkaç kâğıdı tek karede ayırır, bulanık çıkanı söyler
+- **Fişler:** firma, tarih, KDV ve toplamı okur, Excel listesi yapar
+- **Belgeler:** içinde arama, ad önerisi, klasörler, Son silinenler, telefonda bir klasöre ya da kendi Drive'ına ikinci kopya, parmak iziyle kilit
+- **Gönder:** WhatsApp, e-posta ya da tek dokunuşla bilgisayar; QR kodu bir kez okutmak yeter, hesap ve aynı Wi-Fi gerekmez, uçtan uca şifreli
+- İnternetsiz çalışır, resimli rehberi içindedir
+
+**Yapay zekâ (isteğe bağlı):** kendi Google Gemini anahtarınla ya da bilgisayarında çalışan Ollama ile özet, çeviri, soru sorma. Gemini'ye giden yazıda kimlik no, telefon ve IBAN gibi bilgiler önce gizlenir.
+
+Belgeler cihazında işlenir. İnternete yalnızca telefon bağlantısı, Google Drive eşitlemesi ya da yapay zekâ kullanılırsa bir şey gider. Hangi adrese ne gittiği [Teknik ayrıntılar](CONTRIBUTING.md#bilgi-işlem-için) içinde yazar.
 
 ## Kaynaktan çalıştırma
 
@@ -38,7 +50,7 @@ npm run vendor
 npm start
 ```
 
-`npm run vendor` kütüphaneleri `node_modules` içinden `web/vendor` klasörüne hazırlar. `web/vendor/fonts` kaynakla birlikte gelir.
+`npm run vendor` kütüphaneleri `node_modules` içinden, yazı tanıma modellerini ve sözlükleri `scripts/tani` içinden `web/vendor` klasörüne hazırlar. `web/vendor/fonts` kaynakla birlikte gelir.
 
 Logo `web/icon.svg`, yazısı `web/js/logo.js` içindedir. Değiştirince `node scripts/png.mjs` bütün simgeleri, `node scripts/kurulum/gorsel.mjs` kurulum sihirbazının resimlerini yeniden üretir.
 
@@ -95,7 +107,7 @@ Kimlikler boşsa giriş düğmeleri görünmez, geri kalan her şey çalışır.
 
 ## Denemeler
 
-Chrome kurulu bir bilgisayarda `npm test`. Kurulum denemesi (`test/kurulum.mjs`) Linux'ta Wine ve NSIS ister, yoksa atlanır. Taranan ve dönüştürülen dosyaları denetlemek için `pdftotext` (poppler) ve Python'da `pypdf` de gerekir.
+Chrome kurulu bir bilgisayarda `npm test`. İngilizce sözlük `node scripts/ingilizce.mjs` ile üretilir, eksik çeviri kalmadığını `node test/dil.mjs pc` denetler. Kurulum denemesi (`test/kurulum.mjs`) Linux'ta Wine ve NSIS ister, yoksa atlanır. Taranan ve dönüştürülen dosyaları denetlemek için `pdftotext` (poppler) ve Python'da `pypdf` de gerekir.
 
 ## Klasörler
 
@@ -107,9 +119,16 @@ Chrome kurulu bir bilgisayarda `npm test`. Kurulum denemesi (`test/kurulum.mjs`)
 | `firebase/` | QR kodla aktarmanın ve güncellemenin kullandığı veritabanlarının kuralları |
 | `scripts/` | kütüphaneleri hazırlama, paketleme ve kurulum dosyası |
 | `test/` | denemeler |
+| `CONTRIBUTING.md` | teknik ayrıntılar: yapı, güvenlik, ağ, kurulum seçenekleri, katkı |
 
 Kullanılan kütüphaneler ve lisansları: `web/LICENSES.txt`
 
 ## English
 
-MarsPDF is an open-source (MIT) PDF reader, editor and converter for Windows, with a phone web app that scans, previews and edits documents. The interface is in Turkish. Pair the phone by scanning a QR code: scans then open on the PC over a direct WebRTC link, or through an end-to-end encrypted temporary store (Firebase) when the devices cannot see each other. Syncing through the user's own Google Drive (`drive.file` scope only) is optional. Run it with `npm install`, `npm run vendor`, `npm start`; build the Windows folder with `npm run paket` and the installer with `npm run kurulum` (needs NSIS 3). Made by SE Logic, contact theselogic@gmail.com.
+MarsPDF is a free, open-source (MIT) PDF reader, editor and converter for Windows, with a phone web app that scans, previews and edits documents. The interface comes in Turkish and English (Settings, "Dil / Language"). No account, card or subscription is needed.
+
+- **On the PC:** edit existing text in place, convert to and from Word, Excel and PowerPoint, recognise text in scans offline (Turkish and English together, 8 languages in total), sign (drawn, from your phone, or certificate-based PAdES), redact for real, fill and build forms, shrink to a size limit, create one document per row of an Excel list, chain steps into one button, watch a folder.
+- **On the phone:** automatic capture, edge and shadow correction, several papers in one shot, receipts to Excel, search inside documents, fingerprint lock. Works offline.
+- **Between them:** pair once by scanning a QR code. Files go over a direct WebRTC link, or through an end-to-end encrypted temporary store (Firebase) when the devices cannot see each other. Syncing through the user's own Google Drive (`drive.file` scope only) is optional.
+
+Run it with `npm install`, `npm run vendor`, `npm start`; build the Windows folder with `npm run paket` and the installer with `npm run kurulum` (needs NSIS 3). Architecture, network addresses and deployment notes are in [CONTRIBUTING.md](CONTRIBUTING.md) (in Turkish). Made by SE Logic, contact theselogic@gmail.com.

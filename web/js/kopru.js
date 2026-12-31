@@ -28,7 +28,7 @@ const birak = is => is.catch(e => console.warn('silinemedi', e.message)); // tem
 
 // ---------- eşler ----------
 // K.geldi(belge): gelen belgeyi saklar, saklayamazsa hata verir. K.durum: ilerleme. K.ulasti: gönderilen belge karşıya geçti. K.degisti: bağlantı ya da liste değişti
-export const K = { es: al('kopru', []), ad: PC ? 'Bilgisayar' : 'Telefon', acik: false, geldi: async () => { throw new Error('hazır değil'); }, durum() {}, ulasti() {}, degisti() {}, kaldirildi() {} };
+export const K = { es: al('kopru', []), ad: PC ? 'Bilgisayar' : 'Telefon', acik: false, geldi: async () => { throw new Error('hazır değil'); }, durum() {}, ulasti() {}, degisti() {}, kaldirildi() {}, istek() {} };
 export const kim = localStorage.kopruKim ||= hex(rast(16)); // bu cihazın değişmeyen adı: aynı telefon yeniden okutunca ikinci kez eklenmesin
 const giden = al('kopruGiden', {}), gorulen = al('kopruGelen', []), hatlar = new Map(), suren = new Map(), yazEs = () => sakla('kopru', K.es);
 export const hat = es => { let h = hatlar.get(es.id); if (!h) hatlar.set(es.id, h = new Hat(es)); return h; }, bagli = es => hat(es).bagli, uyanik = es => hat(es).uyanik, bekleyen = id => giden[id] || null;
@@ -58,7 +58,7 @@ class Hat { // bir eşle aradaki bağlantı
   // ----- odadaki değişiklikler -----
   async bak(v, tam) {
     this.veri = v; if (tam) this.tam = Date.now(); const s = v[OBUR];
-    if (s && s !== this.sonSinyal) { this.sonSinyal = s; const { oda, k } = await this.anahtar(), i = s.indexOf('.'), o = await ac(k, s.slice(i + 1), `${oda}/${OBUR}`).catch(() => null); if (o?.kaldir) return kaldir(this.es, true); if (o && !(tam && Math.abs(Date.now() - s.slice(0, i)) > 3e5)) { this.gor = Date.now(); if (o.ad && o.ad !== this.es.ad) { this.es.ad = o.ad; yazEs(); } if (!PC) this.cevap?.(o); else if (o.o) this.cevapla(o).catch(e => console.warn('doğrudan bağlantı', e)); } }
+    if (s && s !== this.sonSinyal) { this.sonSinyal = s; const { oda, k } = await this.anahtar(), i = s.indexOf('.'), o = await ac(k, s.slice(i + 1), `${oda}/${OBUR}`).catch(() => null); if (o?.kaldir) return kaldir(this.es, true); if (o?.istek) { if (!(tam && Math.abs(Date.now() - s.slice(0, i)) > 6e5)) { this.gor = Date.now(); K.istek(this.es, o.istek); } } else if (o && !(tam && Math.abs(Date.now() - s.slice(0, i)) > 3e5)) { this.gor = Date.now(); if (o.ad && o.ad !== this.es.ad) { this.es.ad = o.ad; yazEs(); } if (!PC) this.cevap?.(o); else if (o.o) this.cevapla(o).catch(e => console.warn('doğrudan bağlantı', e)); } }
     for (const [id, x] of Object.entries(v[GELEN] || {})) this.indir(id, x); let d = 0, belirsiz = false;
     for (const [id, x] of Object.entries(giden)) if (x.es === this.es.id && (x.y || 'a') === (this.es.yol || 'a')) { if (v[GIDEN]?.[id]) x.gor = 1; else if (x.gor || x.t && this.tam > x.t) { delete giden[id]; d = 1; if (!tam) this.gor = Date.now(); K.ulasti(id, this.es, Date.now() - x.t > 53 * GUN); } else if (x.t) belirsiz = true; } if (d) sakla('kopruGiden', giden); // üçüncü bilgi: belge alınmadan temizlenmiş olabilir
     if (belirsiz) { clearTimeout(this.soru); this.soru = setTimeout(() => this.izleyen?.bak(), 1200); } // künye hiç görülmeden kalkmış olabilir (iki değişiklik tek haberde birleşti): odanın son hâli sorulur
@@ -88,7 +88,7 @@ class Hat { // bir eşle aradaki bağlantı
   soyle(m) { try { if (this.bagli) this.kanal.send(JSON.stringify(m)); } catch (e) { console.warn(e); } }
   ileti(m) {
     if (m.t === 'dosya') { if (gorulen.includes(m.id)) return this.soyle({ t: 'var', id: m.id }); if (!(m.boy >= 0 && m.boy < 2 ** 31)) return this.soyle({ t: 'ret', id: m.id, m: 'Belge çok büyük.' }); this.alinan = { id: String(m.id), ad: m.ad, boy: m.boy, ozet: m.ozet, onceki: m.onceki, l: [], n: 0, bil: 0 }; this.soyle({ t: 'al', id: m.id }); if (!m.boy) this.parca(new Uint8Array()); return; }
-    if (m.t === 'kaldir') return kaldir(this.es, true); if (m.t === 'iptal') { if (this.alinan?.id === m.id) { this.alinan = null; K.durum({ id: m.id, yon: 'gelen', bitti: 1 }); } return; } this.yanit.get(m.id)?.(m);
+    if (m.t === 'kaldir') return kaldir(this.es, true); if (m.t === 'istek') return K.istek(this.es, m); if (m.t === 'iptal') { if (this.alinan?.id === m.id) { this.alinan = null; K.durum({ id: m.id, yon: 'gelen', bitti: 1 }); } return; } this.yanit.get(m.id)?.(m);
   }
   parca(b) { const a = this.alinan; if (!a) return; a.l.push(b); a.n += b.length; const son = a.n >= a.boy; if (son || a.n - a.bil >= 262144) { a.bil = a.n; this.soyle({ t: 'n', id: a.id, n: a.n }); K.durum({ id: a.id, ad: temizAd(a.ad), yon: 'gelen', oran: a.boy ? a.n / a.boy : 1, es: this.es }); } if (!son) return; this.alinan = null; teslim(this.es, a, a.l, true).then(() => this.soyle({ t: 'tamam', id: a.id }), e => { console.error(e); this.soyle({ t: 'ret', id: a.id, m: e.message, dur: !e.bozuk }); }).finally(() => K.durum({ id: a.id, yon: 'gelen', bitti: 1 })); }
 
@@ -132,6 +132,7 @@ const topla = pc => pc.iceGatheringState === 'complete' ? null : sure(new Promis
 export function basla() { K.acik = true; for (const e of K.es) { const h = hat(e); h.ac().then(() => PC || h.baglan()).catch(e => console.warn(e)); } }
 export function dur() { K.acik = false; for (const h of hatlar.values()) h.kapat(); }
 export const tazele = () => { for (const h of hatlar.values()) { h.sessiz = h.dolayli = h.kac = 0; h.izleyen?.tazele(); } }; // ağ değişince
+export const iste = (es, o) => { const h = hat(es); if (h.bagli) { h.soyle({ t: 'istek', ...o }); return Promise.resolve(); } return h.yaz(BEN, { istek: o, ad: K.ad }); }; // bilgisayar telefondan imza ya da sayfa ister; eski sürümler bu haberi görmezden gelir
 export const yeniKimlik = () => hex(rast(16)), gonder = (es, { id = yeniKimlik(), ad, bytes, onceki }, { ilerle = () => {}, dur } = {}) => hat(es).gonder({ id, ad, bytes, onceki }, ilerle, dur); // -> 'dogrudan' ya da 'depo'
 export async function geriAl(id) { // depoda bekleyen, henüz alınmamış belgeyi geri çeker -> geri alındı mı
   const x = giden[id], es = x && K.es.find(e => e.id === x.es); if (!es) return false; delete giden[id]; sakla('kopruGiden', giden); const { oda } = await hat(es).anahtar(); await birak(YOL[x.y || 'a'].bitir({ id, h: x.h || hafta(x.t), oda, alan: `${GIDEN}/${id}` })); return true;

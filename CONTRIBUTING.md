@@ -1,0 +1,199 @@
+# Teknik ayrıntılar
+
+Bu belge MarsPDF'in nasıl çalıştığını anlatır: hangi parça ne iş yapar, bir belge açılıştan kayda kadar hangi yoldan geçer, telefon ile bilgisayar nasıl konuşur, program kendini nasıl günceller. Kodu okuyacak geliştiriciler, programı şirketine kuracak bilgi işlemciler ve katkı vermek isteyenler için yazıldı. Aynısı [marspdf.github.io/teknik](https://marspdf.github.io/teknik/) adresinde de durur.
+
+Kurma ve derleme komutları [README](README.md) dosyasındadır.
+
+## Kısaca
+
+| Konu | Karşılığı |
+| --- | --- |
+| Bilgisayar programı | Electron 45, Windows 10 ve 11, 64 bit |
+| Telefon uygulaması | Yüklenebilen web uygulaması (PWA). Android'de Chrome, iPhone'da Safari |
+| Arayüz | Çatısız JavaScript, ES modülleri, tek CSS dosyası ve telefon için bir ek. Derleme adımı yoktur, `web/js` içindeki dosya olduğu gibi çalışır |
+| PDF çizme | pdf.js 6 |
+| PDF yazma | pdf-lib'in @cantoo sürümü ve fontkit |
+| Yazı tanıma | PP-OCRv6 küçük modelleri, onnxruntime-web (WebAssembly). Yedeği tesseract.js 7 |
+| Aktarma | WebRTC. Cihazlar birbirini görmezse Cloud Firestore'da şifreli geçici depo |
+| Kurulum | NSIS 3, yönetici izni istemez |
+| Güncelleme | Ed25519 ile imzalı, brotli ile sıkıştırılmış fark paketi |
+| Sunucu | Yok. Site GitHub Pages'te durur, geçici depo Firebase'in ücretsiz planındadır |
+
+## Genel yapı
+
+![Bilgisayar programı ile telefon uygulaması aynı arayüz kodunu kullanır, ağ yalnızca aktarma, güncelleme ve isteğe bağlı hizmetler için açılır](site/resim/teknik-mimari.svg)
+
+Bilgisayar ve telefon aynı kodu çalıştırır: `web/` klasörü. Aradaki farklar üç yerde toplanır.
+
+- `ui.js` içindeki `native` değişkeni. Programın içinde `electron/preload.js` köprüsünü gösterir, tarayıcıda boştur. Dosya kaydetme, klasör seçme, yazıcı ve tarayıcı gibi işler önce buna bakar.
+- `ui.js` içindeki `tel` değişkeni. Telefonda doğrudur; menüler alttan açılan yaprağa, sekmeler alt çubuğa dönüşür.
+- `tel.css` ve `tel` ile başlayan modüller. Telefonun kendi ekranlarıdır, bilgisayarda yüklenmez.
+
+Electron tarafı ince tutulur. PDF ile ilgili hiçbir iş ana süreçte yapılmaz; orada yalnızca tarayıcının yapamadığı işler durur: dosyalar, pencereler, yazıcı, tarayıcı, Office, sertifika deposu, güncelleme.
+
+## Bir belgenin yolu
+
+1. **Açma.** `main.js` dosyayı alır ve `openBytes` ile açar. PDF değilse `pdfyap.js` önce PDF'e çevirir (Word, Excel, resim, web sayfası, UDF). Bilgisayarda Office kuruluysa çeviriyi ona yaptırır, değilse kendi çözümleyicisini kullanır.
+2. **Belge modeli.** `doc.js` içindeki `Doc`, kaynakları (`sources`), sayfaları (`pages`) ve geri alma yığınını tutar. Sayfa, kaynağındaki bir sayfaya işaret eder; döndürme, silme, sıralama kaynağa dokunmaz.
+3. **Düzenleme.** Eklenen her şey (`yazı`, `resim`, `vurgu`, `imza`, `form alanı`) sayfanın `objs` listesinde bir nesnedir. Koordinatların başlangıcı sol üst köşe, birimi PDF noktasıdır (1/72 inç). Her değişiklik `d.change(fn)` içinden geçer, geri alma oradan gelir.
+4. **Ekran.** `editor.js` pdf.js ile sayfanın resmini, üstüne seçilebilir yazı katmanını, onun üstüne nesneleri çizer. Yalnızca görünen sayfalar çizilir.
+5. **Kaydetme.** `bake.js` nesneleri gerçek PDF öğesine çevirir: yazı yazı olarak, yorum yorum olarak, form alanı form alanı olarak kalır. Yazı tipleri yalnızca kullanılan harfleriyle gömülür. Nesnelerin MarsPDF'e özgü bilgisi dosyada `MarsPDFObj` anahtarıyla saklanır, bu sayede kaydedilen belge yeniden açılınca nesneler yine tek tek düzenlenir.
+6. **Yedek.** Kaydedilmemiş değişiklikler IndexedDB'ye yazılır. Program çökerse açılışta geri sorulur.
+
+## Klasörler ve modüller
+
+| Yer | İş |
+| --- | --- |
+| `web/js/main.js` | Açılış, sekmeler, dosya alma, kaydetme |
+| `web/js/editor.js`, `commands.js` | Çalışma alanı; bütün komutlar ve sekmelerin düzeni (`CMD`, `TABS`) |
+| `web/js/ui.js` | Pencere, bildirim, ilerleme, alttan açılan yaprak; başka yerde DOM yardımcıları yoktur |
+| `web/js/doc.js`, `bake.js`, `text.js`, `textops.js` | Belge modeli, PDF'e işleme, yazı yerleşimi, içerik akışını düzenleme |
+| `web/js/analiz.js`, `duzen.js`, `sutun.js` | Sayfa çözümleme: harf, satır, paragraf, sütun, tablo |
+| `web/js/word.js`, `excel.js`, `sunum.js`, `htmlyaz.js`, `rtf.js`, `metin.js`, `arsiv.js` | Çeviri yazıcıları |
+| `web/js/tani.js`, `tani-is.js`, `ocr.js`, `gozden.js` | Yazı tanıma, yerleşimi, emin olunmayan kelimeleri gözden geçirme |
+| `web/js/imza.js`, `der.js`, `karart.js`, `gizle.js` | Sertifikalı imza, ASN.1, kalıcı karartma, kişisel bilgi gizleme |
+| `web/js/toplu.js`, `toplubelge.js`, `zincir.js`, `boyut.js` | Toplu işlem, Excel listesinden belge, iş zinciri, istenen boyuta küçültme |
+| `web/js/kamera.js`, `scan.js`, `tarama-is.js`, `imgproc.js`, `bul.js` | Telefonda tarama |
+| `web/js/tel*.js`, `belgelik.js`, `geri.js`, `yakin.js`, `kilit.js`, `yedek.js` | Telefonun ekranları, belge listesi, geri tuşu, yakınlaştırma, kilit, yedek |
+| `web/js/kopru.js`, `depo.js`, `aktar.js`, `telaktar.js` | QR ile bağlantı ve aktarma |
+| `electron/` | Pencere, dosyalar, Windows işleri (`ps` klasöründe PowerShell betikleri), güncelleme |
+| `scripts/` | Kütüphane hazırlama, paketleme, kurulum, site, rehber resimleri ve videoları |
+| `test/` | Denemeler |
+
+## Yazıyı yerinde değiştirme
+
+PDF'te paragraf yoktur, yerleri belli harf grupları vardır. "Metni değiştir" şöyle çalışır:
+
+1. `analiz.js` içerik akışını okur, harflerin yerini, yazı tipini, boyutunu ve rengini çıkarır.
+2. Harfler kelimeye, kelimeler satıra, satırlar paragrafa ya da tablo hücresine toplanır.
+3. Tıklanan parça düzenlenebilir kutuya döner. Yazı tipi dosyada gömülüyse ve yeni harfleri içeriyorsa o kullanılır, içermiyorsa ölçüsü en yakın gömülü yazı tipi seçilir.
+4. `textops.js` akıştan yalnızca değişen harfleri çıkarır, gerisi bayt bayt aynı kalır. Yeni yazı aynı yere yazılır.
+
+## Çevirme
+
+Word, Excel, PowerPoint ve öbür biçimler ortak bir ara gösterimden yazılır. `analiz.js` sayfadan harf, çizgi, dolgu ve resimleri çıkarır; `duzen.js` bunlardan başlık, paragraf, liste, sütun, tablo, üst ve alt bilgi bulur. Tablolarda önce çizgilere, çizgi yoksa sütun boşluklarına bakılır. Yazıcılar Office Open XML dosyasını doğrudan üretir, Office gerekmez. Excel'e giden tutarlar ve tarihler gerçek sayı ve tarih hücresi olur.
+
+Taranmış sayfada harf yoksa önce yazı tanıma çalışır, sonra aynı yol izlenir.
+
+## Yazı tanıma
+
+Tanıma cihazda yapılır, sayfa hiçbir yere gönderilmez.
+
+1. Sayfanın yönü ve eğimi bulunur, düzeltilir.
+2. PP-OCRv6 küçük bulucu modeli yazı satırlarını işaretler.
+3. Her satır kesilir ve tanıyıcıya verilir. Tanıyıcının son katmanı desteklenen dillerin harflerine daraltılmış, ağ Türkçe satırlarla ek eğitim görmüştür.
+4. Her harf için birkaç aday tutulur. `soz-<dil>.gz` sözlükleri ve Türkçe ek çözümü adaylardan anlamlı olanı öne çıkarır.
+5. Sonuç PDF'e görünmeyen yazı olarak eklenir. Emin olunmayan kelimeler "Tanınanı düzelt" ekranında resmiyle gösterilir.
+
+Modeller WebAssembly ile işçi (worker) içinde çalışır. Eğitilmiş ağırlıklar 8 bit saklanır, yüklenirken açılır. Desteklenen diller: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca. Rusça ve Arapça ile eski cihazlarda tesseract.js devreye girer. El yazısı ve çok eğik fotoğraflarda sonuç zayıftır.
+
+## Yazım denetimi
+
+`yazim.js` sözlük, Türkçe ek çözümü (ünlü uyumu, kaynaştırma, yumuşama) ve sık yapılan yanlışlar listesiyle çalışır; internet ya da yapay zekâ kullanmaz. Büyük harfle başlayan sözcükler ve soyadları hata sayılmaz.
+
+## Telefon uygulaması
+
+**Tarama.** `kamera.js` görüntüden saniyede birkaç kare alır, `bul.js` kâğıdın dört köşesini arar. Köşeler kısa bir süre yerinde durunca en yüksek çözünürlükte fotoğraf çekilir. `tarama-is.js` işçide kenarları inceltir, perspektifi ve kıvrımı düzeltir, gölgeyi siler. Bulanıklık, kenarların keskinliğinden ölçülür. Masadaki birkaç kâğıt ayrı ayrı bulunur ve ayrı sayfa olur.
+
+**Saklama.** Belgeler IndexedDB'de durur (`yapi.js`): `belge` bilgi ve kapak, `icerik` dosyanın kendisi, `yazi` aranacak yazı, `sayfa` özgün fotoğraflar, `klasor` klasörler. Uygulama tarayıcıdan kalıcı depo ister. İkinci kopya telefondaki bir klasöre (File System Access) ya da kullanıcının Drive'ına yazılabilir.
+
+**Çevrimdışı.** `sw.js` açılış için gereken dosyaları kurulumda önbelleğe alır (`sw-liste.js`, `scripts/liste.mjs` yazar). Yazı tanıma dosyaları gibi büyük parçalar ayrı önbellektedir, her sürümde yeniden inmez.
+
+**Uygulama kilidi.** Açılınca belgeler, kapaklar ve içlerindeki yazı AES-256-GCM ile şifrelenir. Anahtar rastgeledir. Paroladan PBKDF2 (SHA-256, 600.000 tur) ile, istenirse parmak izinden WebAuthn PRF ile türetilen anahtarlar onu ayrı ayrı sarar. Klasördeki ve Drive'daki ikinci kopyalar şifrelenmez.
+
+**Geri tuşu.** Açık her ekran `geri.js` yığınında bir kattır. Android'de Chrome dokunulmadan eklenen geçmiş kayıtlarını atladığı için geçmişin yanında `CloseWatcher` da kullanılır.
+
+## QR kodla aktarma
+
+![Bilgisayardaki QR kodda gizli bir sayı vardır. İki cihaz bu sayıdan aynı anahtarı türetir. Belge doğrudan ya da şifreli depo üzerinden gider](site/resim/teknik-aktarim.svg)
+
+1. Bilgisayar 128 bitlik, bir kez kullanılan rastgele bir sayı üretir ve QR kodla gösterir. Sayı adresin `#` bölümündedir; tarayıcı bu bölümü sunucuya göndermez.
+2. İki cihaz HKDF-SHA-256 ile bu sayıdan aynı iki şeyi türetir: görüşme yerinin adı ve AES-256-GCM anahtarı. Yerin adından anahtara dönülemez.
+3. İlk konuşmada her çift için yeni ve kalıcı bir anahtar belirlenir, QR kodun işi biter.
+4. WebRTC bağlantı bilgileri şifreli olarak görüşme yerinden geçer. Cihazlar birbirini görüyorsa belge doğrudan gider.
+5. Görmüyorsa ya da karşı taraf kapalıysa belge 585 KB'lık parçalara bölünür, her parça ayrı şifrelenip Firestore'a konur. Parçanın yeri şifrelemeye ek veri olarak girer, başka yere taşınan parça açılmaz.
+6. Karşı taraf alınca parçalar silinir. Alınmayanları uygulamalar ve haftada bir çalışan "Temizlik" iş akışı iki ay sonra siler.
+
+Depo üzerinden en çok 50 MB gider, doğrudan bağlantıda sınır yoktur. Depoya yazma tek bir POST'tur, dinleme uzun sorgudur; WebSocket ve CORS ön sorusu gerekmez, bu yüzden çoğu şirket vekil sunucusundan geçer. "Telefondan imzala" ve "Telefondan sayfa" aynı bağlantıyı kullanır: bilgisayar istek yollar, telefonda ilgili ekran açılır, sonuç açık belgeye konur.
+
+Okuma ve yazma kuralları `firebase/firestore.rules` dosyasındadır: görüşme yerinin 32 basamaklı adını bilmeyen hiçbir kaydı listeleyemez.
+
+## Yapay zekâ
+
+İsteğe bağlıdır ve iki yolu vardır.
+
+- **Google Gemini.** Kullanıcının kendi anahtarıyla, doğrudan cihazından. `gizle.js` kimlik no, telefon, e-posta, IBAN, kart ve vergi numarasını göndermeden önce `{{TC1}}` gibi işaretlere çevirir, yanıtta geri koyar.
+- **Bilgisayarda çalışan model.** Ollama ya da LM Studio kuruluysa istekler yalnızca bu bilgisayarın kendi adresine gider.
+
+## Bilgisayar programı
+
+**Güvenlik ayarları.** `contextIsolation` ve `sandbox` açık, `nodeIntegration` kapalıdır. Arayüz `app://marspdf` adresinden yüklenir, başka adrese gidemez; dış bağlantılar sistem tarayıcısında açılır. İçerik güvenliği kuralı yalnızca kendi dosyalarına ve aşağıdaki Google adreslerine izin verir. Preload köprüsü dosya yolunu ana sürece bırakır, arayüz diske doğrudan erişmez.
+
+**Windows işleri.** `electron/windows.js` ve `electron/ps` içindeki betikler Office'i (COM), tarayıcıyı (WIA), Outlook'u ve Windows sertifika deposunu kullanır. E-imzayı Windows'un kendi şifreleme hizmeti atar, özel anahtar karttan ya da depodan dışarı çıkmaz.
+
+**İzlenen klasör.** Ana süreç klasörü izler, yeni dosyanın yazılmasının bitmesini bekler, arayüze verir. Sonuç `Hazır`, asıl dosya `İşlenen` klasörüne konur.
+
+## Kendini güncelleme
+
+1. Program açılışta ve 4 saatte bir sürüm künyesini ister: önce Firestore, ulaşamazsa bu site.
+2. Künye ve paket özetleri Ed25519 ile imzalıdır. Açık anahtar programın içindedir (`electron/guncel.js`), imza tutmazsa hiçbir şey kurulmaz.
+3. Paket yalnızca `resources/app` altındaki dosyaları taşır, çalıştırılabilir dosya taşımaz. Klasörün dışına yazamaz.
+4. Dosyalar önce yan klasöre açılır, program kapanırken yerlerine konur, program açık belgelerle yeniden başlar. Yarıda kalırsa açılışta tamamlanır, yazılamazsa eski sürüme dönülür.
+
+Electron'un değiştiği sürümler bu yolla kurulamaz, program o zaman kurulum dosyasına yönlendirir.
+
+## Bilgi işlem için
+
+**Kurulum.** `MarsPDF-<sürüm>-Kurulum.exe /S` sessiz kurar, yönetici izni istemez. Varsayılan yer `%LOCALAPPDATA%\Programs\MarsPDF`. Seçenekler: `/MASAUSTU=0`, `/BIRLIKTE=0`, `/SAGTUS=0`, `/D=<klasör>`. Çıkış kodları: 0 tamam, 1 vazgeçildi, 2 program açık kaldı ya da yazılamadı, 3 bu Windows'ta çalışmaz, 4 küçük güncelleme sürüme uymuyor. Kaldırma: `Kaldir.exe /S`, ayarlarla birlikte `/AYARLAR=1`.
+
+**Kayıtlar.** Bütün kayıtlar `HKEY_CURRENT_USER` altındadır. Hizmet, sürücü ya da zamanlanmış görev kurulmaz. Ayarlar `%APPDATA%\MarsPDF` klasöründedir.
+
+**İmza.** Kurulum dosyasının ücretli bir kod imzası yoktur, Windows SmartScreen ilk açılışta uyarır. Dağıtmadan önce dosyanın SHA-256 özetini GitHub sürüm sayfasındakiyle karşılaştır.
+
+**Ağ.** Program aşağıdakiler dışında bağlantı kurmaz. Hepsi HTTPS'tir, sistemin vekil sunucu ve sertifika ayarlarına uyar.
+
+| Adres | Ne zaman | Ne gider |
+| --- | --- | --- |
+| `firestore.googleapis.com` | Güncelleme bakarken, telefon bağlıyken | Sürüm sorusu; aktarmada yalnızca şifreli parça |
+| `marspdf.github.io` | Yukarıdakine ulaşılamazsa, telefon uygulaması açılırken | Sürüm sorusu, sayfa isteği |
+| `*.firebasedatabase.app` | Yalnızca 0.6 sürümüyle kurulmuş telefon bağlantılarında | Şifreli parça |
+| `stun.l.google.com:19302` (UDP) | Telefona doğrudan bağlanırken | Ağ adresi sorusu |
+| `accounts.google.com`, `oauth2.googleapis.com`, `www.googleapis.com` | Kullanıcı Google ile giriş yaparsa | Giriş ve kendi Drive'ındaki MarsPDF klasörü |
+| `generativelanguage.googleapis.com` | Kullanıcı Gemini anahtarı eklerse | Sorulan yazı, kişisel bilgiler gizlenmiş olarak |
+
+Kullanım istatistiği ve hata bildirimi gönderilmez. Güncelleme bakışı Ayarlar'dan kapatılabilir. Telefon ile bilgisayar aynı ağda olmak zorunda değildir, içeriye doğru kapı açmak gerekmez.
+
+## Diller
+
+Metinler kodda Türkçedir. Ayarlar'dan İngilizce seçilince `dil.js` ekrana gelen her yazıyı `en.js` sözlüğünden çevirir; belgenin içine, dosya adlarına ve kullanıcının yazdıklarına dokunmaz. Sözlük `scripts/en/` içindeki metin dosyalarından `node scripts/ingilizce.mjs` ile üretilir. Yeni bir Türkçe metin eklersen `scripts/en/ek5.txt` dosyasına `Türkçe => English` satırı yaz, `node test/dil.mjs pc` ve `node test/dil.mjs tel` çevrilmemiş metin kalmadığını denetler.
+
+## Denemeler ve yayın
+
+Denemeler programı gerçekten açar, tıklar ve çıkan dosyayı okur. Birim denemesi yerine bu yol seçildi, çünkü hatalar çoğunlukla parçaların birleştiği yerde çıkar. `npm test` hepsini çalıştırır; `node test/pc.mjs yazi` gibi tek grup da verilebilir. Firebase ve Drive için sahte sunucular `test/rtdb-mock.mjs` ve `test/drive-mock.mjs` içindedir.
+
+`main` dalına gelen her değişiklikte GitHub Actions şunları yapar:
+
+| İş akışı | Yaptığı |
+| --- | --- |
+| Site | Tanıtım sitesini ve telefon uygulamasını yayımlar |
+| Telefon | Uygulamayı Android Chrome ve iPhone WebKit'te dener |
+| Kurulum | Gerçek Windows'ta kurar, programı ve kendini güncellemeyi dener, kaldırır |
+| Temizlik | Haftada bir geçici depoda kalan eski parçaları siler |
+| Sürüm | Yeni sürüm yayımlanınca indirme düğmesini yeniler |
+
+Rehberdeki resimler ve videolar da programın kendisinden çekilir: `node scripts/rehber.mjs`, `node scripts/telrehber.mjs`, `node scripts/video.mjs`. Görünen kişi, şirket ve belgeler uydurmadır.
+
+## Katkı vermek
+
+- Hata ve öneriler için [GitHub'da kayıt aç](https://github.com/MarsPDF/marspdf.github.io/issues) ya da theselogic@gmail.com adresine yaz. İçinde kişisel bilgi olan belge ekleme.
+- Güvenlik açığını herkese açık kayıt yerine e-postayla bildir.
+- Kod yalın JavaScript'tir, yeni kütüphane eklemeden önce kayıt aç. Dış hizmet olarak yalnızca Google kullanılır.
+- Değişikliğinle birlikte ilgili denemeyi de güncelle. `web/` değiştiyse `node scripts/liste.mjs` çalıştır, telefonun çevrimdışı listesi yenilensin.
+- Katkın MIT lisansıyla yayımlanır.
+
+## Bilinen sınırlar
+
+- Karmaşık çizim içeren sayfada karartma, sayfayı resme çevirerek yapılır.
+- El yazısı tanıma zayıftır.
+- iPhone'da ana ekrana eklenen uygulama ile Safari ayrı depolar kullanır; QR kodu uygulamanın içinden okutmak gerekir.
+- Mac ve Linux için hazır paket yoktur, kaynaktan `npm start` ile çalışır ama Windows'a özel işler kapalıdır.

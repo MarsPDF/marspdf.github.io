@@ -1,8 +1,8 @@
 // Kartvizitten kişi: yazıyı oku, alanlara ayır, telefon rehberinin anladığı dosyaya (vCard) yaz
-import { engine } from './ocr.js';
+import { satirlar } from './ocr.js';
 import { downloadBytes, toast, tel, indir } from './ui.js';
 export const ALAN = [['ad', 'Ad soyad'], ['unvan', 'Görev'], ['firma', 'Şirket'], ['tel', 'Telefon'], ['tel2', 'İkinci telefon'], ['eposta', 'E-posta'], ['web', 'İnternet sitesi'], ['adres', 'Adres']];
-export async function oku(resim) { const E = await engine('tur+eng'); try { return (await E.read(resim, '3')).flatMap(b => b.paragraphs || []).flatMap(p => p.lines || []).map(l => ({ t: l.text.replace(/\s+/g, ' ').trim(), b: l.bbox.y1 - l.bbox.y0 })).filter(l => l.t); } finally { E.close(); } }
+export const oku = resim => satirlar(resim, 'tur+eng');
 const UNVAN = /\b(müdür|uzman|mühendis|avukat|av\.|doktor|dr\.|direktör|manager|engineer|satış|kurucu|ceo|cto|danışman|yönetici|koordinatör|temsilci|öğretmen|mimar|başkan|sorumlu|asistan|teknisyen|tasarımcı|designer|developer|partner|ortak)/i, FIRMA = /\b(a\.?\s?ş\.?|ltd|şti|san\.|tic\.|holding|grup|group|inc|llc|gmbh|mimarlık|hukuk|büro|otel|hastane|klinik|üniversite|belediye|bank|sigorta|yazılım|mühendislik|inşaat|gıda|tekstil|turizm|logic|studio|ajans)/i, ADRES = /\b(mah|mahalle|cad|cadde|sok|sokak|sk|blv|bulvar|no|kat|daire|apt|plaza|han|osb|bina|blok)\b[.:]?|\/\s?(istanbul|ankara|izmir|türkiye)|\b\d{5}\b/i;
 export function ayikla(l) {
   const o = {}, kal = []; const tel = [];

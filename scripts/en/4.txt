@@ -1,0 +1,392 @@
+1400|Prepares one copy of this document for every row in an Excel list: certificates, invitations, letters, labels.
+1401|Workflow
+1402|Recognizes text, shrinks, numbers and names files with one button. Can also watch a folder.
+1403|Verify on e-Devlet
+1404|Finds and copies the barcode number in the document and opens the e-Devlet verification page.
+1405|Easy reading
+1406|Flows the text in a single column so you can enlarge the letters as much as you like. The document does not change.
+1407|Fit width
+1408|Fits the page to the window width.
+1409|Fit page
+1410|Shows the whole page.
+1411|Actual size
+1412|Shows it at its size on paper.
+1413|Side by side
+1414|Shows two pages side by side.
+1415|Night mode
+1416|Shows pages dark, the file does not change.
+1417|Full screen
+1418|Shows only the document.
+1419|Read aloud
+1420|Reads the document starting from the current page.
+1421|Compare
+1422|Finds the differences with another PDF.
+1423|Previous view
+1424|Returns to where you were before following a link or going to a page.
+1425|Next view
+1426|Goes forward again after going back.
+1427|Alt+Right arrow
+1428|Puts a bookmark where you are.
+1429|Adds a box to type in.
+1430|Long text
+1431|Adds a box for several lines.
+1432|Adds a box that can be checked.
+1433|Only one of several options can be selected.
+1434|Lets you pick from a list.
+1435|Find fields
+1436|Finds places left blank with lines, dots or boxes and makes them fillable.
+1437|Start filling
+1438|Makes the fields you added fillable right away.
+1439|Edit fields
+1440|Lets you move, delete and change the settings of form fields already in the document.
+1441|Clear form
+1442|Empties the filled fields.
+1443|Export data
+1444|Saves what was typed in the form to a separate file.
+1445|Import data
+1446|Fills the fields with saved form data.
+1447|{0} fields filled.
+1448|This file is not form data.
+1449|Makes the form and comments part of the page so they can no longer be changed.
+1450|Sign on your phone with your finger and it lands on the open document.
+1451|Page from phone
+1452|The page you photograph with your phone is added to this document.
+1453|Add signature
+1454|Draw, type or take your signature from a photo and place it on the page.
+1455|Sign with certificate
+1456|Signs with your e-signature card or digital ID. It shows if the document changes later.
+1457|Invisible signature
+1458|Check signatures
+1459|Shows whether the certificate signatures in the document are valid.
+1460|My IDs
+1461|Creates, backs up or deletes your own digital ID.
+1462|Guide
+1463|Explains how to do everything, step by step.
+1464|Shortcuts
+1465|Shows the keyboard shortcuts.
+1466|Lists every button in the program and what it does.
+1467|What's new
+1468|Shows what was added in this version.
+1469|About
+1470|Version, open source license, maker and contact.
+1471|Your name, appearance, language, right-click options and AI key.
+1472|Protects the document with a password and can turn off printing and copying.
+1473|Remove password
+1474|Removes a password you know from the document.
+1475|Redact
+1476|Marks confidential information such as ID and phone numbers.
+1477|Finds ID numbers, phone numbers, IBANs, emails and words you type everywhere in the document and redacts them.
+1478|Removes the marked information from the file completely.
+1479|Remove hidden information
+1480|Cleans the author name, attachments and invisible records.
+1481|Start
+1482|File
+1483|Tools
+1484|Frequently used
+1485|Convert
+1486|Convert from PDF
+1487|Many files
+1488|Scan and size
+1489|Edit
+1490|On every page
+1491|Rotate and order
+1492|Add and delete
+1493|Extract and combine
+1494|Size
+1495|Comment
+1496|Mark text
+1497|Draw
+1498|Measure
+1499|Zoom
+1500|View
+1501|Navigate
+1502|Review
+1503|Add field
+1504|Filled data
+1505|Finish
+1506|Protect & Sign
+1507|Fill and sign
+1508|Certificate e-signature
+1509|Password
+1510|Confidential information
+1511|Help
+1512|Learn
+1513|Support
+1514|Program
+1515|Marked. Press "Apply permanently" to remove the information from the file.
+1516|Rewrite the selected text
+1517|How should it be
+1518|Formal
+1519|Like a petition or business letter
+1520|Shorter
+1521|Without losing information
+1522|Type
+1523|Open address
+1524|Go to its page
+1525|Edit comment
+1526|Write a comment
+1527|Bring to front
+1528|Send to back
+1529|Copy
+1530|Copied.
+1531|Search in document
+1532|Explain
+1533|Fix spelling
+1534|Rewrite…
+1535|Stop
+1536|today {0}
+1537|yesterday {0}
+1538|{0} received the document.
+1539|{0} removed this computer from its list.
+1540|"{0}" arrived incomplete. Send it again from your phone.
+1541|"{0}" was not received: {1}
+1542|Coming from your phone: {0}
+1543|Computer
+1544|Signature from phone.png
+1545|Page from phone.pdf
+1546|Incoming files are saved to:
+1547|Change
+1548|Open folder
+1549|Show in folder
+1550|Move
+1551|Moved: {0}
+1552|Came from your phone: {0}
+1553|The folder you chose could not be reached. {0} was saved here: {1}
+1554|Choose folder
+1555|Came from your phone. Saved to: {0}
+1556|Open
+1557|Directly connected right now
+1558|Saved. Documents arrive when MarsPDF is opened on the phone.
+1559|Connected right now
+1560|Disconnect {0}
+1561|Remove the phone?
+1562|"{0}" can no longer send documents to this computer. Scan the code to connect again.
+1563|Remove
+1564|Connected phones
+1565|There is no internet connection. The code works once you are connected.
+1566|This network blocks the connection to the phone.
+1567|The code works on another network. To make it work here, you can ask whoever manages the network to allow firestore.googleapis.com.
+1568|Trying again…
+1569|Try again
+1570|Waiting for the phone. No Google account or shared Wi-Fi needed.
+1571|Preparing the connection…
+1572|Point your phone's camera at this code.
+1573|Tap the link that appears.
+1574|The document goes to your phone.
+1575|Tap the link that appears and MarsPDF opens on your phone.
+1576|Send a document from your phone with "Send to computer" and it opens here.
+1577|{0} connected
+1578|Sending the document.
+1579|Now choose "Scan paper and send" or a file on your phone. The document you send opens here.
+1580|You won't need to scan the code again.
+1581|Send to phone
+1582|Connect phone
+1583|Close
+1584|The QR code could not be prepared: {0}
+1585|The phone could not be reached. Scan the code with your phone.
+1586|Look at your phone: the screen is open.
+1587|Open MarsPDF on your phone or scan this code with your phone's camera.
+1588|Sign with your finger.
+1589|Take a photo of the page and tap "Save".
+1590|Tap "Send to computer".
+1591|The page is added to this document.
+1592|Point your phone's camera at this code and tap the link.
+1593|Sign with your finger on the screen that opens.
+1594|Take a photo of the page with the camera that opens.
+1595|The signature lands on the open document.
+1596|When you save, the page is added to this document.
+1597|Sign from phone
+1598|Add page from phone
+1599|Cancel
+1600|The signature screen is opening on your phone. Sign and send.
+1601|The camera is opening on your phone. Take a photo of the page and save.
+1602|Going to your phone: {0}
+1603|Sent. It will be in your documents when you open MarsPDF on your phone.
+1604|Could not be sent: {0}
+1605|To which phone?
+1606|Connected on: {0}
+1607|Send
+1608|Connect another phone
+1638|font
+1640|Close the introduction
+1641|MarsPDF introduction
+1642|Open, edit, sign and convert your PDFs
+1643|MarsPDF is a free and open source PDF program. Your documents are opened and processed on this computer. No page limit, watermark or ads.
+1644|Meet MarsPDF
+1645|How to use it
+1647|Video {0}
+1648|{0} steps
+1649|Pick a topic, watch its short video or follow the pictures step by step.
+1650|For example: signature, table, password
+1651|How to, search the help
+1652|How do I do it?
+1653|Search the help
+1654|User guide
+1655|Keyboard shortcuts
+1656|All tools
+1657|Write to us
+1658|Free and open source. Made by {0}.
+1659|Show the introduction
+1660|Website
+1661|Source code
+1664|Recently opened on this computer
+1665|Documents you open appear here
+1666|To start, you can drag and drop a PDF onto this window.
+1667|Open its folder
+1669|Show less
+1670|All ({0})
+1671|thumbnail
+1672|What are you looking for?
+1673|Text to find
+1674|Match case
+1675|Whole word
+1676|Comments
+1677|All open documents
+1678|Searching…
+1679|{0} results{1}
+1680|, searching…
+1681|Not found.
+1682|The first 400 results are shown.
+1683|Highlight all
+1684|Save the list
+1685|Search in files
+1686|I will choose the files
+1687|Search a whole folder
+1688|There are no results to highlight in this document.
+1689|All results were highlighted.
+1690|Undo
+1691|Document
+1692|Page
+1693|Found
+1694|Where it appears
+1695|Type the text to find first.
+1696|Choose the folder whose PDFs should be searched
+1697|Choose the PDFs to search
+1698|There are no PDFs in the place you chose.
+1699|Searching the files…
+1700|Not found in {0} files.
+1701|{0} files could not be opened (password-protected or damaged).
+1703|Phone
+1704|Card number
+1705|Tax no.
+1706|License plate
+1707|Find and redact
+1708|The information you choose is found everywhere in the document. You see the list before redacting.
+1709|Information to find
+1710|Words and names
+1711|One per line. For example: Ayşe Yılmaz
+1712|Whole words only
+1713|Match case
+1714|Find
+1715|Choose at least one type of information or type a word.
+1716|Searching: {0} / {1}
+1717|{0} pages have no readable text. To search scanned pages too, run "Recognize text" first.
+1718|Nothing was found
+1719|There is no text matching this information.{0}
+1720|{0} places found
+1721|Uncheck the ones you do not want redacted.{0}
+1722|Add redaction marks
+1723|{0} places marked. Press "Apply permanently" to remove the information from the file.
+1724|Apply permanently
+1734|A script was removed
+1736|Attached files were removed
+1740|The XFA form was turned into a plain form
+1743|Layers {0}{1}
+1745|An executable action was removed
+1747|Cancelled.
+1749|Old signature data was removed (its appearance stays)
+1759|Old compression was renewed
+1760|LZW compression could not be decoded
+1763|Sound, video or attached file was removed
+1764|A hidden annotation was removed
+1769|A font was embedded
+1770|The font “{0}” is not in the file and could not be replaced
+1775|Some letters have no match in the font “{0}”{1}
+1777|A color profile was added
+1780|The color profile and archive information were written
+1781|Settings
+1782|Your name (shown in your comments)
+1783|Appearance
+1784|Same as the computer
+1785|Same as the phone
+1786|Light
+1787|Dark
+1788|Language of scanned documents
+1789|Open documents at the page where I left off
+1790|Show MarsPDF options when right-clicking files
+1791|Convert and combine for PDFs, make PDF for Word files and images.
+1792|Always open PDFs with MarsPDF
+1793|Put a shortcut on the desktop
+1794|The shortcut was put on the desktop.
+1795|Documents from the phone
+1796|Ask where to save every document
+1797|Updates
+1798|Tell me when a new version is out
+1799|AI and privacy
+1800|AI key
+1801|Clear history
+1802|Clear the history?
+1803|The list of recent files, the pages where you left off and recent searches are deleted. Your documents are not touched.
+1804|Clear
+1805|The history was cleared.
+1806|Save
+1807|The right-click options were added. On Windows 11 they appear inside "Show more options".
+1808|The right-click options were removed.
+1810|form flattening
+1811|appearance
+1823|Option
+1835|Looking for the right size…
+1836|Shrinking: image {0} / {1}
+1839|Splitting: page {0} / {1}
+1841|Word document (.docx)
+1842|Text, tables and images stay editable
+1845|Excel workbook (.xlsx)
+1846|Tables into cells, numbers as numbers
+1848|Every page is an editable slide
+1850|Image
+1851|An image per page or a single file
+1852|To image
+1853|Web page
+1854|Web page (.html)
+1855|Opens in a browser, single file
+1856|To web page
+1857|Reads comfortably on phones and e-readers
+1858|Rich text
+1859|Rich text (.rtf)
+1860|Also opens in older word processors
+1861|Plain text
+1862|Plain text (.txt)
+1863|Only the text
+1864|To plain text
+1867|Plain text with headings, lists and tables
+1868|Only table data
+1869|Structured XML (.xml)
+1870|For use in other programs
+1871|Archive PDF
+1872|Archive PDF (PDF/A)
+1873|Looks the same years later; the official archive format
+1874|To archive PDF
+1875|The images in it
+1876|The images in the document
+1877|Photos and drawings at their own resolution
+1878|Get images
+1880|How should it come out
+1881|Flowing text
+1882|Best for continuing to write and edit. Recommended.
+1883|Exact page
+1884|Everything in place, with text boxes. For forms and brochures.
+1885|How to divide the pages
+1886|Page by page
+1887|Each PDF page is a separate Excel sheet
+1888|Table by table
+1889|Each table separate, continuing tables joined
+1890|Single sheet
+1891|Everything one below the other
+1892|Content
+1893|Everything
+1894|Only tables
+1895|Number style
+1896|Detect automatically
+1897|1.234,56 (Türkiye)
+1898|1,234.56 (US, UK)
+1899|Keep colors, borders and fonts

@@ -3,10 +3,10 @@ import { PDFDocument, PDFName, PDFNumber, degrees, concatTransformationMatrix, p
 import { native, toImage, h } from './ui.js';
 
 export const ext = n => (/\.([^.\\/]+)$/.exec(n || '')?.[1] || '').toLowerCase();
-const S = s => new Set(s.split(' ')), WORD = S('doc docx docm dot dotx dotm rtf odt wps'), EXCEL = S('xls xlsx xlsm xlsb xlt xltx ods'), PPT = S('ppt pptx pptm pps ppsx pot potx odp'), IMAGE = S('jpg jpeg jfif png gif bmp webp svg tif tiff heic heif avif jxr wdp'), WEB = S('html htm mht mhtml'), TEXT = S('txt log md markdown csv tsv xml json ini srt');
-export const kindOf = n => { const e = ext(n); return e === 'pdf' ? 'pdf' : WORD.has(e) ? 'word' : EXCEL.has(e) ? 'excel' : PPT.has(e) ? 'powerpoint' : IMAGE.has(e) ? 'image' : WEB.has(e) ? 'web' : TEXT.has(e) ? 'text' : null; };
-export const EXTS = ['pdf', ...WORD, ...EXCEL, ...PPT, ...IMAGE, ...WEB, ...TEXT], ACCEPT = (native ? EXTS : ['pdf', ...IMAGE]).map(e => '.' + e).join(',') + (native ? '' : ',image/*');
-export const KICON = { pdf: 'file-text', word: 'file-type', excel: 'file-spreadsheet', powerpoint: 'presentation', image: 'image', web: 'globe', text: 'file-text' };
+const S = s => new Set(s.split(' ')), WORD = S('doc docx docm dot dotx dotm rtf odt wps'), EXCEL = S('xls xlsx xlsm xlsb xlt xltx ods'), PPT = S('ppt pptx pptm pps ppsx pot potx odp'), IMAGE = S('jpg jpeg jfif png gif bmp webp svg tif tiff heic heif avif jxr wdp'), WEB = S('html htm mht mhtml'), TEXT = S('txt log md markdown csv tsv xml json ini srt'), UDF = S('udf');
+export const kindOf = n => { const e = ext(n); return e === 'pdf' ? 'pdf' : e === 'udf' ? 'udf' : WORD.has(e) ? 'word' : EXCEL.has(e) ? 'excel' : PPT.has(e) ? 'powerpoint' : IMAGE.has(e) ? 'image' : WEB.has(e) ? 'web' : TEXT.has(e) ? 'text' : null; };
+export const EXTS = ['pdf', ...UDF, ...WORD, ...EXCEL, ...PPT, ...IMAGE, ...WEB, ...TEXT], ACCEPT = (native ? EXTS : ['pdf', 'udf', ...IMAGE]).map(e => '.' + e).join(',') + (native ? '' : ',image/*');
+export const KICON = { pdf: 'file-text', udf: 'scale', word: 'file-type', excel: 'file-spreadsheet', powerpoint: 'presentation', image: 'image', web: 'globe', text: 'file-text' };
 export const fromFile = f => ({ name: f.name, size: f.size, path: native?.pathOf(f) || null, get: async () => new Uint8Array(await f.arrayBuffer()) });
 export const fromPath = r => ({ ...r, get: async () => new Uint8Array(await native.readFile(r.path)) });
 export const PAPER = { A3: [841.89, 1190.55], A4: [595.28, 841.89], A5: [419.53, 595.28], Letter: [612, 792], Legal: [612, 1008] };
@@ -74,6 +74,7 @@ export const PRINT = { size: 'A4', margin: 15 };
 const missing = k => `Bu dosya için bilgisayarda Microsoft ${{ word: 'Word', excel: 'Excel', powerpoint: 'PowerPoint' }[k]} ya da ücretsiz LibreOffice kurulu olmalı.`;
 export async function makePdf(it, o = {}) { // -> {bytes, by}
   const k = kindOf(it.name), pr = { ...PRINT, ...o.print, outline: true }; if (!k) throw new Error('Bu dosya türü desteklenmiyor.'); if (k === 'pdf') return { bytes: await it.get(), by: 'pdf' }; if (k === 'image') return { bytes: await imagesPdf([it], o.image), by: 'image' };
+  if (k === 'udf') { const r = await (await import('./udf.js')).udfPdf(await it.get(), { ad: it.name.replace(/\.[^.]+$/, '') }); return { bytes: r.bytes, by: 'udf', imzali: r.imzali }; }
   if (!native) throw new Error('Bu dosya türü yalnızca bilgisayardaki programda çevrilir.');
   if (k === 'text') { const t = decode(await it.get()); return { bytes: new Uint8Array(await native.pdfFromHtml(textPage(it.name, t, it.rtl), pr)), by: 'text' }; }
   if (k === 'web') return { bytes: new Uint8Array(it.path ? await native.pdfFromFile(it.path, pr) : await native.pdfFromHtml(decode(await it.get()).replace(/<head[^>]*>/i, m => m + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">'), pr)), by: 'web' };

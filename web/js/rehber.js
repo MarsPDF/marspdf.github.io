@@ -1,10 +1,12 @@
-// Resimli kullanım rehberi (bilgisayar ana sayfası). Resimleri ve işaretlerin yerini scripts/rehber.mjs programın kendisinden çeker: web/rehber/<konu>-<sıra>.webp ve rehberyer.js
+// Resimli ve videolu kullanım rehberi (bilgisayar ana sayfası, sitede de aynısı). Resimleri ve işaretlerin yerini scripts/rehber.mjs programın kendisinden çeker: web/rehber/<konu>-<sıra>.webp ve rehberyer.js.
+// Sessiz ve alt yazılı videolar scripts/video.mjs'ten: web/rehber/<konu>.mp4 ve rehbervideo.js (süresi, sonra adımlarının başladığı saniyeler)
 import { h, icon, btn, iconBtn } from './ui.js';
 import YER from './rehberyer.js';
+import VIDEO from './rehbervideo.js';
 
 // t: konu, a: kartın altındaki yazı, c: "Şimdi dene" düğmesinin komutu, s: adımlar [başlık, açıklama]
 export const KONU = [
-  { id: 'tanit', t: "MarsPDF'i tanı", a: 'Beş resimde neler yapabileceğini gör', buyuk: 1, kapak: 4, s: [
+  { id: 'tanit', t: "MarsPDF'i tanı", a: 'Kısa filmini izle, neler yapabileceğini gör', buyuk: 1, kapak: 4, s: [
     ["PDF'in yazısını yerinde değiştir", 'Yazıya tıkla ve yaz. Yazı tipi, boyutu ve satır düzeni korunur.'],
     ["Word'e, Excel'e, PowerPoint'e çevir", 'Yazılar yazı, tablolar tablo olarak gelir. Word, Excel ve resimlerden PDF de yapabilirsin.'],
     ['İşaretle, not bırak, imzala', 'Vurgula, kaşe bas, imzanı at. Karşındaki kişi belgeyi hangi programla açarsa açsın görür.'],
@@ -27,7 +29,7 @@ export const KONU = [
     ['Sayfada yerine koy', 'Sürükleyerek taşı, köşesinden büyütüp küçült.'],
   ] },
   { id: 'birlestir', t: "PDF'leri birleştirme", c: 'merge', kapak: 2, s: [
-    ['Ana sayfada "Birleştir"e tıkla ve dosyaları seç', 'PDF, Word, Excel ve resimler karışık olabilir.'],
+    ['Ana sayfada "Birleştir"e tıkla, dosyaları ekle', 'PDF, Word, Excel ve resimler karışık olabilir.'],
     ['Sırayı ayarla', 'İstersen her dosyanın yalnızca bazı sayfalarını al.'],
     ['Birleşen belge yeni sekmede açılır', 'Ctrl+S ile istediğin yere kaydet.'],
   ] },
@@ -44,7 +46,27 @@ export const KONU = [
   { id: 'telefon', t: 'Telefonla tarayıp bilgisayara gönderme', kapak: 2, s: [
     ['Ana sayfada "Telefonu bağla"ya tıkla', 'Çıkan QR kodu telefonunun kamerasıyla okut. Bunu yalnızca bir kez yaparsın.'],
     ['Telefonda "Tara"ya dokun', 'Telefonu kâğıdın üstünde tut. Kâğıdı kendisi bulup çeker.'],
-    ['"Bilgisayara gönder"i seç', 'Belge birkaç saniye içinde bilgisayarında açılır.'],
+    ['Kaydedince "Bilgisayara gönder"i seç', 'Belge birkaç saniye içinde bilgisayarında açılır.'],
+  ] },
+  { id: 'telimza', t: 'Telefonunla imza atma', c: 'telimza', kapak: 2, s: [
+    ['"Koru ve imzala" sekmesinde "Telefondan imzala"ya tıkla', 'Telefonun henüz bağlı değilse çıkan kodu okutman yeter.'],
+    ['Telefonunda imzanı parmağınla at', 'İmza ekranı telefonunda kendiliğinden açılır. Bitince "Bilgisayara gönder"e dokun.'],
+    ['İmza açık belgeye gelir, yerine taşı', '"Sayfalar" sekmesindeki "Telefondan sayfa" da aynı yolla fotoğrafını çektiğin sayfayı ekler.'],
+  ] },
+  { id: 'kucult', t: 'Dosyayı istenen boyuta indirme', c: 'compress', kapak: 2, s: [
+    ['"Dönüştür" sekmesinde "Dosyayı küçült"e tıkla', ''],
+    ['"Boyutu ben belirleyeyim"i seç, sınırı yaz', 'Örneğin 5 MB. Sınırın altında kalan en okunaklı sonuç aranır.'],
+    ['Küçülen belge yeni sekmede açılır', 'Sınıra sığmayan belgeyi MarsPDF istersen boyuta göre parçalara böler.'],
+  ] },
+  { id: 'liste', t: 'Excel listesinden toplu belge', c: 'topbel', kapak: 2, s: [
+    ['Şablonu aç, "Dönüştür" sekmesinde "Listeden belge"ye tıkla', 'Şablonda {Ad Soyad} gibi yerler olsun. Yoksa MarsPDF sayfaya kendisi koyar.'],
+    ['Excel dosyanı seç ya da satırları yapıştır', 'İlk satırda sütun adları olmalı.'],
+    ['"Hazırla"ya tıkla', 'Her satır için ayrı PDF ya da hepsi için tek PDF oluşur.'],
+  ] },
+  { id: 'zincir', t: 'İşleri tek düğmede toplama', c: 'zincir', kapak: 2, s: [
+    ['"Dönüştür" sekmesinde "İş zinciri"ne tıkla', ''],
+    ['Zinciri açık belgeye ya da dosyalara uygula', 'Yazıyı tanıma, küçültme, numaralama ve adlandırma sırayla yapılır. Kendi zincirini de kurabilirsin.'],
+    ['İstersen bir klasörü izlet', 'Klasöre düşen her dosya kendiliğinden işlenir. Tarayıcısı olan ofisler için uygundur.'],
   ] },
   { id: 'ocr', t: 'Taranmış yazıyı seçilebilir yapma', c: 'ocr', kapak: 3, s: [
     ['"Dönüştür" sekmesinde "Yazıyı tanı"ya tıkla', ''],
@@ -55,13 +77,20 @@ export const KONU = [
 const yol = (id, n) => `rehber/${id}-${n}.webp`;
 export const kapakResmi = k => h('img', { src: yol(k.id, k.kapak || 1), alt: '', loading: 'lazy', decoding: 'async', width: 1120, height: 700 });
 
-export function rehber(id) {
-  document.querySelector('dialog.rhb')?.close(); let k, n = 0; const d = h('dialog.dlg.rhb', { 'aria-label': 'Resimli rehber' }), kapat = () => d.close();
-  const resim = h('img', { alt: '' }), isaret = h('i.isaret'), sahne = h('div.rsahne', {}, h('div.rcer', {}, resim, isaret)), adimlar = h('ol.radim'), baslik = h('h2'), geri = iconBtn('chevron-left', 'Önceki resim', () => git(n - 1)), ileri = iconBtn('chevron-right', 'Sonraki resim', () => git(n + 1)), sayac = h('span.muted'), alt = h('div.ralt');
-  const git = i => { if (i < 0 || i >= k.s.length) return; n = i; const [t, p] = k.s[n], y = YER[`${k.id}-${n + 1}`]; resim.src = yol(k.id, n + 1); resim.alt = `${t}. ${p}`; isaret.hidden = !y; if (y) { Object.assign(isaret.style, { left: y[0] + '%', top: y[1] + '%', width: y[2] + '%', height: y[3] + '%' }); isaret.style.animation = 'none'; void isaret.offsetWidth; isaret.style.animation = ''; }
-    adimlar.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('on', j === n); j === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); }); geri.disabled = !n; ileri.disabled = n === k.s.length - 1; sayac.textContent = `${n + 1} / ${k.s.length}`; if (k.s[n + 1]) new Image().src = yol(k.id, n + 2); };
-  const sec = x => { k = x; baslik.textContent = k.t; adimlar.replaceChildren(...k.s.map(([t, p], i) => h('li', {}, h('button', { type: 'button', onclick: () => git(i) }, h('i', {}, i + 1), h('span', {}, h('b', {}, t), p && h('small', {}, p)))))); const s = KONU[(KONU.indexOf(k) + 1) % KONU.length];
-    alt.replaceChildren(...[k.c && btn('play', 'Şimdi dene', () => { kapat(); import('./yardim.js').then(m => m.calistir(k.c)); }, 'primary'), btn('', `Sıradaki: ${s.t}`, () => sec(s))].filter(Boolean)); git(0); };
+export const sure = k => { const v = VIDEO[k.id]; return v ? `${Math.floor(v[0] / 60)}:${String(Math.round(v[0] % 60)).padStart(2, '0')}` : ''; };
+
+export function rehber(id) { // n: gösterilen adım, -1: video
+  document.querySelector('dialog.rhb')?.close(); let k, n = 0, adres = ''; const d = h('dialog.dlg.rhb', { 'aria-label': 'Kullanım rehberi' }), kapat = () => d.close(), sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const resim = h('img', { alt: '' }), isaret = h('i.isaret'), film = h('video', { controls: true, playsInline: true, disablePictureInPicture: true, preload: 'auto', 'aria-label': 'Kullanım videosu, sessiz ve alt yazılı' }), sahne = h('div.rsahne', {}, h('div.rcer', {}, resim, isaret, film)), adimlar = h('ol.radim'), baslik = h('h2'), geri = iconBtn('chevron-left', 'Önceki', () => git(n - 1)), ileri = iconBtn('chevron-right', 'Sonraki', () => git(n + 1)), sayac = h('span.muted'), alt = h('div.ralt'); film.muted = true; film.setAttribute('controlslist', 'nodownload noplaybackrate noremoteplayback');
+  const ilk = () => VIDEO[k.id] ? -1 : 0, birak = () => { film.pause(); film.removeAttribute('src'); film.load(); if (adres) URL.revokeObjectURL(adres); adres = ''; };
+  const oynat = async () => { const bu = k; film.poster = yol(k.id, k.kapak || 1); try { const b = await (await fetch(`rehber/${k.id}.mp4`)).blob(); if (bu !== k || n !== -1 || !d.open) return; if (adres) URL.revokeObjectURL(adres); film.src = adres = URL.createObjectURL(b); if (!sakin) await film.play(); } catch { if (bu === k && n === -1 && d.open && !film.src) git(0); } }; // dosya tek parça iner: istenen yere sarılabilir
+  const isaretle = i => adimlar.querySelectorAll('button').forEach(b => { const on = +b.dataset.n === i; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  film.ontimeupdate = () => { if (n !== -1) return; const v = VIDEO[k.id], i = v.slice(1).findLastIndex(t => film.currentTime >= t); adimlar.querySelectorAll('button[data-n]').forEach(b => b.classList.toggle('simdi', +b.dataset.n === i)); };
+  const git = i => { if (i < ilk() || i >= k.s.length) return; const video = i === -1; if (n === -1 && !video) film.pause(); n = i; film.hidden = !video; resim.hidden = video; adimlar.querySelectorAll('.simdi').forEach(b => b.classList.remove('simdi'));
+    if (video) { isaret.hidden = true; if (!film.src) oynat(); else if (!sakin) film.play().catch(() => {}); } else { const [t, p] = k.s[n], y = YER[`${k.id}-${n + 1}`]; resim.src = yol(k.id, n + 1); resim.alt = `${t}. ${p}`; isaret.hidden = !y; if (y) { Object.assign(isaret.style, { left: y[0] + '%', top: y[1] + '%', width: y[2] + '%', height: y[3] + '%' }); isaret.style.animation = 'none'; void isaret.offsetWidth; isaret.style.animation = ''; } if (k.s[n + 1]) new Image().src = yol(k.id, n + 2); }
+    isaretle(n); geri.disabled = n === ilk(); ileri.disabled = n === k.s.length - 1; sayac.textContent = video ? 'Video' : `${n + 1} / ${k.s.length}`; };
+  const sec = x => { birak(); k = x; baslik.textContent = k.t; adimlar.replaceChildren(...[VIDEO[k.id] && h('li', {}, h('button.vd', { type: 'button', 'data-n': -1, onclick: () => git(-1) }, h('i', {}, icon('play', 13)), h('span', {}, h('b', {}, 'Videoyu izle'), h('small', {}, `${sure(k)}, sessiz ve alt yazılı`)))), ...k.s.map(([t, p], i) => h('li', {}, h('button', { type: 'button', 'data-n': i, onclick: () => git(i) }, h('i', {}, i + 1), h('span', {}, h('b', {}, t), p && h('small', {}, p)))))].filter(Boolean)); const s = KONU[(KONU.indexOf(k) + 1) % KONU.length];
+    alt.replaceChildren(...[k.c && btn('play', 'Şimdi dene', () => { kapat(); import('./yardim.js').then(m => m.calistir(k.c)); }, 'primary'), btn('', `Sıradaki: ${s.t}`, () => sec(s))].filter(Boolean)); n = 0; git(ilk()); };
   d.append(h('header', {}, baslik, iconBtn('x', 'Kapat', kapat)), h('div.rgov', {}, h('div.rsol', {}, sahne, h('div.rdugme', {}, geri, sayac, ileri)), h('div.rsag', {}, adimlar, alt)));
-  d.onclick = e => { if (e.target === d) kapat(); }; d.addEventListener('close', () => d.remove()); d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'ArrowRight') git(n + 1); else if (e.key === 'ArrowLeft') git(n - 1); }); document.body.append(d); d.showModal(); sec(KONU.find(x => x.id === id) || KONU[0]); d.querySelector('.radim button').focus({ focusVisible: false });
+  d.onclick = e => { if (e.target === d) kapat(); }; d.addEventListener('close', () => { birak(); d.remove(); }); d.addEventListener('keydown', e => { e.stopPropagation(); if (e.target === film) return; if (e.key === 'ArrowRight') git(n + 1); else if (e.key === 'ArrowLeft') git(n - 1); }); document.body.append(d); d.showModal(); sec(KONU.find(x => x.id === id) || KONU[0]); d.querySelector('.radim button').focus({ focusVisible: false });
 }

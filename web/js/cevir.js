@@ -1,5 +1,5 @@
 // PDF'ten her biçime: seçenek pencereleri, taranmış sayfaları tanıma, durdurma, kaydetme
-import { h, ask, busy, toast, native, downloadBytes, tel } from './ui.js';
+import { h, ask, busy, toast, native, downloadBytes, tel, yeniAd } from './ui.js';
 import { ed, targets, pageItems } from './editor.js';
 import { baked, parse } from './commands.js';
 import { bake, COMMENTS } from './bake.js';
@@ -38,7 +38,7 @@ export function fieldsOf(k, { scan = false } = {}) {
   if (k === 'pdfa') f.push(sel('level', 'Düzey', [['2B', 'PDF/A-2b (önerilen)'], ['3B', 'PDF/A-3b (ek dosyalar kalır)'], ['2U', 'PDF/A-2u (yazı kesin aranabilir)']], '2B'), { type: 'note', label: 'Yazı tipleri dosyaya gömülür; parola, betik ve bozuk parçalar çıkarılır. Ne değiştiği sonunda söylenir.' });
   if (['docx', 'rtf', 'xlsx', 'html', 'epub', 'md'].includes(k)) f.push(chk('images', k === 'md' ? 'Resimler de gelsin (ZIP)' : 'Resimler de gelsin', k !== 'md', { adv: 1 }));
   if (k !== 'pics') f.push(chk('com', 'İşaretlemeler ve notlar da görünsün', k === 'img' || k === 'pdfa', { adv: 1 }));
-  if (read) { const lang = { key: 'lang', label: 'Taranmış sayfaların dili', type: 'select', options: LANGS, value: localStorage.ocrLang || 'tur', half: 1, adv: !scan, show: q => q.ocr !== 'no' }, how = { key: 'ocr', label: 'Taranmış sayfalar', type: 'select', half: 1, adv: !scan, value: scan ? 'yes' : v.ocr || 'yes', options: [['yes', 'Yazıya çevrilsin'], ['force', 'Baştan tanınsın (eski yazı katmanı kötüyse)'], ['no', 'Resim olarak kalsın']] }; f.push(how, lang); }
+  if (read) { const lang = { key: 'lang', label: 'Taranmış sayfaların dili', type: 'select', options: LANGS, value: localStorage.ocrLang || 'tur+eng', half: 1, adv: !scan, show: q => q.ocr !== 'no' }, how = { key: 'ocr', label: 'Taranmış sayfalar', type: 'select', half: 1, adv: !scan, value: scan ? 'yes' : v.ocr || 'yes', options: [['yes', 'Yazıya çevrilsin'], ['force', 'Baştan tanınsın (eski yazı katmanı kötüyse)'], ['no', 'Resim olarak kalsın']] }; f.push(how, lang); }
   return f;
 }
 export function pageFields(d) { const n = d.pages.length, k = ed.picked?.size || 0; if (n < 2) return []; return [{ key: 'w', label: 'Hangi sayfalar', type: 'select', half: 1, value: k > 1 ? 'sel' : 'all', options: [['all', `Tümü (${n} sayfa)`], ['cur', `Yalnızca bu sayfa (${ed.cur + 1})`], ...(k > 1 ? [['sel', `Seçtiğim ${k} sayfa`]] : []), ['r', 'Aralık yazacağım']] }, { key: 'r', label: 'Sayfalar', placeholder: 'örnek: 1-3, 5', half: 1, show: v => v.w === 'r' }]; }
@@ -47,7 +47,7 @@ export const badRange = (d, v) => v.w === 'r' && !parse(v.r || '', d.pages.lengt
 
 // Çevirme: sayfalar -> [{name, bytes}]
 export async function produce(k, pages, o, { name = 'belge', set = () => {}, stop, author = '' } = {}) {
-  const n = pages.length; let scans = null, from = 0; if (o.ocr && o.ocr !== 'no') { set('Sayfalar inceleniyor…'); scans = await scansOf(pages, { lang: o.lang || 'tur', stop, force: o.ocr === 'force', note: (i, q) => set(`Taranmış sayfalar okunuyor: ${i} / ${q}`, .75 * (i - 1) / q) }); if (scans) from = .75; }
+  const n = pages.length; let scans = null, from = 0; if (o.ocr && o.ocr !== 'no') { set('Sayfalar inceleniyor…'); scans = await scansOf(pages, { lang: o.lang || 'tur+eng', stop, force: o.ocr === 'force', note: (i, q) => set(`Taranmış sayfalar okunuyor: ${i} / ${q}`, .75 * (i - 1) / q) }); if (scans) from = .75; }
   const note = (i, w) => w === 'yaz' ? set(`Dosya yazılıyor: ${Math.min(i, n)} / ${n}`, from + (1 - from) * (.6 + .4 * i / n)) : set(`Sayfalar çevriliyor: ${i} / ${n}`, from + (1 - from) * .6 * i / n), c = { scans, note, stop, author, images: o.images !== false }, one = (e, b) => [{ name: `${name}.${e}`, bytes: typeof b === 'string' ? new TextEncoder().encode(b) : b }];
   switch (k) {
     case 'docx': return one('docx', await (await import('./word.js')).toWord(pages, { ...c, mode: o.mode }));
@@ -69,7 +69,7 @@ const authorOf = d => d.meta.author ?? d.sources[d.main]?.info?.Author ?? '';
 const visible = (pages, com) => com ? pages : pages.map(p => p.objs.some(o => COMMENTS.has(o.type)) ? new Page({ ...p, objs: p.objs.filter(o => !COMMENTS.has(o.type)) }) : p);
 
 export async function saveFiles(files, { target, base, what }) { // hazır dosyaları yaz ve sonucu göster
-  if (native) { let last; if (target.file) { await native.save(target.file, files[0].bytes); last = target.file; } else for (const f of files) last = await native.saveIn(target.dir, f.name, f.bytes, files.length > 1 ? target.sub : ''); toast(files.length > 1 ? `${files.length} dosya hazır.` : `${what} hazır: ${last.split(/[\\/]/).pop()}`, { ms: 15000, actions: [...(files.length === 1 ? [['Aç', () => native.openPath(last).catch(e => toast(e.message, { error: true }))]] : []), ['Klasörü göster', () => native.showPath(last)]] }); return last; }
+  for (const f of files) f.name = yeniAd(f.name);   if (native) { let last; if (target.file) { await native.save(target.file, files[0].bytes); last = target.file; } else for (const f of files) last = await native.saveIn(target.dir, f.name, f.bytes, files.length > 1 ? target.sub : ''); toast(files.length > 1 ? `${files.length} dosya hazır.` : `${what} hazır: ${last.split(/[\\/]/).pop()}`, { ms: 15000, actions: [...(files.length === 1 ? [['Aç', () => native.openPath(last).catch(e => toast(e.message, { error: true }))]] : []), ['Klasörü göster', () => native.showPath(last)]] }); return last; }
   if (files.length === 1) downloadBytes(files[0].name, files[0].bytes, MIME[files[0].name.split('.').pop()] || 'application/octet-stream'); else { const { zipSync } = await import('../vendor/office.js'); downloadBytes(base + '.zip', zipSync(Object.fromEntries(files.map(f => [f.name, [f.bytes, { level: 0 }]]))), 'application/zip'); } if (!tel) toast(`${what} indirildi.`); }
 const MIME = { ...Object.fromEntries(Object.entries(FMT).map(([k, v]) => [k, v.mime])), png: 'image/png', jpg: 'image/jpeg', tif: 'image/tiff', webp: 'image/webp', bmp: 'image/bmp', zip: 'application/zip', pdf: 'application/pdf' };
 

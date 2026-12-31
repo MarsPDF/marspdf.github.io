@@ -3,6 +3,9 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const native = window.native || null;
 export const isTouch = matchMedia('(pointer:coarse)').matches;
 export const tel = document.documentElement.classList.contains('tel'); // telefon uygulaması (giris.js belirler)
+export const DIL = localStorage.dil === 'en' ? await import('./dil.js') : null; if (DIL) await DIL.baslat(tel).catch(e => console.error('dil', e)); // İngilizce arayüz: kodda Türkçe yazılan metinler ekrana çevrilerek gelir
+export const dl = t => DIL ? DIL.cevir(t) : t, yeniAd = t => DIL ? DIL.ad(t) : t; // dl: belgeye yazılan hazır metinler, yeniAd: programın ürettiği dosya adları
+const CEV = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label']);
 
 export function icon(name, size = 20) {
   const t = document.createElement('template');
@@ -14,7 +17,8 @@ export function h(tag, props = {}, ...kids) {
   const [name, ...cls] = tag.split('.');
   const el = document.createElement(name);
   if (cls.length) el.className = cls.join(' ');
-  for (const [k, v] of Object.entries(props || {})) {
+  for (let [k, v] of Object.entries(props || {})) {
+    if (DIL && typeof v === 'string' && CEV.has(k)) v = DIL.cevir(v);
     if (k.startsWith('aria-') && typeof v === 'boolean') { el.setAttribute(k, v); continue; }
     if (v == null || v === false) continue;
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
@@ -22,7 +26,7 @@ export function h(tag, props = {}, ...kids) {
     else if (k in el && k !== 'list') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  el.append(...kids.flat().filter(k => k != null && k !== false));
+  el.append(...kids.flat().filter(k => k != null && k !== false).map(k => DIL && typeof k === 'string' ? DIL.cevir(k, true) : k));
   return el;
 }
 export const btn = (ic, label, onclick, cls = '') =>
@@ -35,7 +39,7 @@ export const cizilir = e => { if (isTouch) e.addEventListener('touchmove', x => 
 // Telefonda fare, sekme ve yan panel yok: yazılar ona göre değişir ("tıkla" yerine "dokun" gibi)
 const SOZ = [['sonuç yeni (bir )?sekmede açılır, (eldeki|elindeki) belge değişmez', 'sonuç ayrı bir belge olarak belgelerine eklenir, eldeki belge değişmez'], ['beğendiysen kaydet', 'belgelerine eklendi'], ['yandaki sekmede duruyor', 'belgelerinde duruyor'], ['sırayı soldaki sayfalardan da değiştirebilirsin', 'sırayı "Sayfalar" menüsünden değiştirebilirsin'], ['yandaki içindekiler paneline', 'İçindekiler listesine'], ['yandaki paneldeki', 'listedeki'], ['yan panelde', 'listede'], ['bu bilgisayarda', 'bu telefonda'],
   ['çift tıklay', 'iki kez dokun'], ['çift tıkla', 'iki kez dokun'], ['sağ tıkla', 'basılı tut'], ['tıklayınca', 'dokununca'], ['tıklayıp', 'dokunup'], ['tıklayarak', 'dokunarak'], ['tıklayabil', 'dokunabil'], ['tıkladığın', 'dokunduğun'], ['tıkla(?![a-zçğıöşü])', 'dokun'], ["ya da Enter'a bas", ''], ['fareyle ', '']].map(([a, b]) => [new RegExp(a, 'gi'), b]);
-export const soz = tel ? t => typeof t === 'string' ? SOZ.reduce((s, [a, b]) => s.replace(a, m => /^[A-ZÇĞİÖŞÜ]/.test(m) ? b.charAt(0).toLocaleUpperCase('tr') + b.slice(1) : b), t) : t : t => t;
+export const soz = DIL ? t => t : tel ? t => typeof t === 'string' ? SOZ.reduce((s, [a, b]) => s.replace(a, m => /^[A-ZÇĞİÖŞÜ]/.test(m) ? b.charAt(0).toLocaleUpperCase('tr') + b.slice(1) : b), t) : t : t => t;
 export const kapaDug = fn => tel && h('button.kapa', { type: 'button', 'aria-label': 'Bildirimi kapat', onclick: fn }, icon('x', 20)); // telefonda her bildirimin yanında durur
 export function toast(msg, { action, onaction, actions, error, ms = tel && !action && !actions ? 3500 : 5000 } = {}) { // actions: [[yazı, işlev], ...]
   msg = soz(msg); const t = h('div.toast' + (error ? '.err' : ''), {}, h('span', {}, msg),
@@ -51,9 +55,10 @@ export function tip(b, title, text, key) { // düğmenin ne işe yaradığını 
 }
 // Pencere: fields = [{key,label,type,value,options,hint,half,adv,show(v)}]; sonuç nesnesi ya da null döner. check(v): sorun varsa iletisini döndürür, pencere kapanmaz
 // Başlık üstte, uyarı ve düğmeler altta hep görünür; içerik sığmazsa yalnızca ortası (.dic) kayar
-export function ask({ title, text, body, fields = [], ok = 'Tamam', cancel = 'Vazgeç', extra = [], danger, wide, cls, check, onchange, onopen }) {
+export function ask({ title, text, body, fields = [], ok = 'Tamam', cancel = 'Vazgeç', extra, danger, wide, cls, check, onchange, onopen }) {
+  extra ||= []; // koşullu yazılınca false gelebilir
   return new Promise(res => {
-    const inputs = {}, rows = new Map(), err = h('p.ferr', { role: 'alert', hidden: true }), read = () => Object.fromEntries(fields.filter(f => f.key).map(f => [f.key, inputs[f.key].get()]));
+    const inputs = {}, rows = new Map(), err = h('p.ferr', { role: 'alert', hidden: true }), read = () => Object.fromEntries(fields.filter(f => f.key && inputs[f.key]).map(f => [f.key, inputs[f.key].get()]));
     const d = h('dialog.dlg' + (wide ? '.wide' : '') + (cls ? '.' + cls : '') + (fields.some(Boolean) || body ? '.form' : '.yalin')); hideTip(); let result = null; const close = v => { result = v; d.close(); };
     const sync = () => { const v = read(); for (const [f, el] of rows) if (f.show) el.hidden = !f.show(v); err.hidden = true; onchange?.(v, api); }, api = { set: (k, v) => { inputs[k].set(v); sync(); }, read, close, el: d, input: k => inputs[k].el };
     const make = f => {
@@ -117,7 +122,7 @@ export function pickFiles({ accept, multiple, capture, telefondan } = {}) { // t
 }
 const cikan = []; let cikT; // telefonda üretilen dosyalar: birlikte çıkanlar tek pencerede gösterilir, oradan paylaşılır ya da kaydedilir
 export function downloadBytes(name, bytes, type = 'application/pdf') {
-  if (!tel) return indir(name, bytes, type); cikan.push([name, bytes, type]); clearTimeout(cikT); cikT = setTimeout(async () => (await import('./posta.js')).cikti(cikan.splice(0)), 450);
+  name = yeniAd(name);   if (!tel) return indir(name, bytes, type); cikan.push([name, bytes, type]); clearTimeout(cikT); cikT = setTimeout(async () => (await import('./posta.js')).cikti(cikan.splice(0)), 450);
 }
 export function indir(name, bytes, type = 'application/pdf') {
   const u = URL.createObjectURL(new Blob([bytes], { type }));

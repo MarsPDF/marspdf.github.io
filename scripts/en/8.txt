@@ -1,0 +1,171 @@
+3584|Press "Protect & Sign › Sign with certificate" and draw where the signature will appear.
+3585|Choose your certificate from the list. Windows or your card's own window asks for the PIN.
+3586|Only a qualified e-signature legally replaces a handwritten one. An ID you create in the program shows that the document has not changed but is not an official signature.
+3587|Is the signature in the document I received valid?
+3588|check verify fake
+3589|Press "Protect & Sign › Check signatures".
+3590|You see who signed it and when, and whether the document changed later.
+3591|Putting a password on a document
+3592|password lock protect block printing copying
+3593|Type the open password. You can also turn off printing and copying.
+3594|Save the document.
+3595|If you forget the password the document cannot be opened, there is no way to recover it.
+3596|redact censor gdpr iban personal data delete
+3597|"Protect & Sign › Find & redact" finds these details in the whole document by itself. You can also mark them by hand with "Redact".
+3598|Press "Apply permanently". The text and images underneath are really deleted from the file.
+3599|"Cover area" only covers the top, the text stays in the file. Do not use it for confidential details.
+3600|Leaving no traces before sending a document
+3601|author metadata hidden information clean
+3602|The author name, attachments and invisible records are removed from the document.
+3603|Printing and sending
+3604|Printing
+3605|Tap the three dots at the top right of the document and choose "Print".
+3606|The phone's print screen opens. Choose the printer, pages and number of copies there.
+3607|printer print both sides black white
+3608|Choose the printer, pages and number of copies. The preview shows how it will look on paper.
+3609|Press "Print" at the bottom right. If you will not change any setting, just press Enter after Ctrl+P.
+3610|Several pages per sheet, booklet, poster
+3611|save paper 2 up 4 up fold large
+3612|Choose the layout: several pages per sheet, a booklet folded in the middle or a poster split over many sheets.
+3613|Print it or get it as a PDF.
+3614|Sending by email
+3615|Sending with WhatsApp or email
+3616|Tap the share icon at the top right of the document.
+3617|Choose "Send PDF". Choose WhatsApp, Gmail or another app from the list that opens.
+3618|If the file is large, choose "Shrink and send" in the same place.
+3619|mail gmail outlook share whatsapp
+3620|Press "Start › Send by email".
+3621|Choose the whole document, a smaller version or only the page you are on.
+3622|The program attaches the document to a new message in your email program and leaves the sending to you.
+3623|Turning on the AI
+3624|With a document open, tap "Review › AI".
+3625|The "Get a key" button opens Google's page. Sign in there with your Google account and create a key.
+3626|Copy the key and paste it into MarsPDF.
+3627|gemini key free google
+3628|Click the "AI" panel on the left.
+3629|Copy the key and paste it into the program.
+3630|The key is kept only on this device. The text of the document is sent to Google when you ask something; keep this in mind for confidential documents.
+3631|Getting a summary and asking questions
+3632|summarize explain
+3633|Press the summary button in the AI panel or type your question.
+3634|Click the page number in the answer to go to that page.
+3635|Translating a document into another language
+3636|english turkish translation
+3637|Press "View › Translate document" and choose the language.
+3638|The translation is prepared with the same page layout.
+3639|Correcting spelling mistakes
+3640|Press "View › Spelling".
+3641|Correct the mistakes found one by one or all at once.
+3642|Phone and computer
+3643|How do I open MarsPDF on the phone?
+3644|Click "Connect phone" on the home page and scan the code with your phone's camera. You can also type marspdf.github.io/telefon in the browser.
+3645|Tap "Install" on the page that opens. On iPhone tap the share button, then "Add to Home Screen". It opens like an app and also works without internet.
+3646|You do not need to download anything from a store or sign up.
+3647|Installing MarsPDF like an app
+3648|home screen icon download install store play store
+3649|Android: tap "Install" on the home page. If you do not see it, choose "Add to Home screen" from Chrome's three-dot menu.
+3650|iPhone: in Safari tap the share button, then "Add to Home Screen".
+3651|It opens full screen and also works without internet.
+3652|Opening a PDF from WhatsApp or email in MarsPDF
+3653|share send open with gmail
+3654|Install MarsPDF as an app.
+3655|In WhatsApp hold the PDF and tap the share icon. In email open the attachment and tap the share button.
+3656|Choose MarsPDF from the list.
+3657|iPhone does not allow this. There, save the PDF to Files first, then tap "Open PDF" in MarsPDF.
+3658|Connecting the phone and the computer with a QR code
+3659|pair qr code scan wifi google no account
+3660|On the computer choose "Connect phone" on the home page. A QR code appears.
+3661|Point your phone's camera at the code and tap the link that appears. If MarsPDF is open on your phone, you can also tap the QR icon at the top and scan from there.
+3662|The two devices connect. You do this only once.
+3663|No Google account or shared Wi-Fi is needed. You can remove the connection from Settings on the phone, or from the "Connect phone" window on the computer.
+3664|How does a document I scan on the phone get to the computer?
+3665|sync drive google transfer send share
+3666|Connect the phone to the computer once with a QR code.
+3667|Scan and save the document on the phone, then choose "Send to computer". For an earlier document tap "Share" and choose the same option.
+3668|The document opens on the computer and is saved in the Documents\MarsPDF folder. You can change the folder.
+3669|If the computer is off, the document waits encrypted and downloads when MarsPDF opens. You can also sign in with the same Google account on both devices. Then the documents stay in your own Google Drive and appear under "My Drive documents" on the computer.
+3670|Send what I scan to the computer automatically
+3671|automatic send without asking setting off on
+3672|Open "Settings" from the bottom menu of MarsPDF on the phone.
+3673|Turn on "Send my scans automatically" in the "Computer" section.
+3674|From then on every scan you save opens on the connected computer.
+3675|This setting comes turned off; no document goes to the computer unless you send it. If a Google account is also connected on the phone, scans are uploaded to your own Drive; you can turn that off with "Upload my scans to Drive" on the same page.
+3676|Changing the folder where documents from the phone are saved
+3677|download downloaded where location move usb stick network folder
+3678|Click "Connect phone" on the home page. The folder is written at the bottom of the window.
+3679|Click "Change" next to it and choose the folder. Documents that arrive later are saved there.
+3680|To put a single document elsewhere, click "Move" in the notification that appears when it arrives.
+3681|If you want to be asked each time, check "Ask where to save each document" in Settings. If the folder you chose cannot be reached at that moment, the document is saved in the Documents\MarsPDF folder and you are told.
+3682|Sending a document from the computer to the phone
+3683|With the document open, click "Start › Send to phone".
+3684|If your phone is not connected yet, scan the code that appears.
+3685|The document is added to "Documents" on your phone. If MarsPDF is closed on the phone, it downloads when you open it.
+3686|Can someone else see the document I send?
+3687|security privacy encryption firebase server where is it kept
+3688|If the two devices are on the same network, the document goes directly from one to the other.
+3689|If not, it is encrypted on your device and passes through a temporary store on Google Firebase. The key stays only on your two devices, nobody else can open the document.
+3690|The copy in the store is deleted when the other device gets the document. Documents not picked up are deleted by themselves after about two months.
+3691|The documents on your phone and computer are not touched, only the copy in between is deleted.
+3692|Troubleshooting
+3693|The phone does not connect to the computer
+3694|qr code not reading no answer pairing
+3695|Keep the "Connect phone" window open on the computer and both devices connected to the internet.
+3696|Each code is used once. Close the window, open it again and scan the new code.
+3697|If you use MarsPDF from the home screen on iPhone, scan the code from inside the app: the QR icon at the top of the home page.
+3698|Check that the date and time of both devices are correct.
+3699|It also works on company and school networks. If the network blocks Google too, the window on the computer says so. Then ask the person who runs the network to allow firestore.googleapis.com or connect to another network.
+3700|The camera does not open on the phone
+3701|Tap the lock or settings icon in the address bar, turn on the camera under "Permissions" and reload the page.
+3702|On iPhone allow it in Settings › Apps › Safari › Camera.
+3703|If it still does not work, tap "Take photo". The phone's own camera opens and the document is found in the photo.
+3704|I can't select or change the text
+3705|cannot click image scanned
+3706|The page is most likely a scanned image. Use "Convert › Recognize text".
+3707|If the document is protected with a password, press "Protect & Sign › Remove password" and type the password.
+3708|Something moved in the converted Word document
+3709|broken layout shift
+3710|Choose "Page by page" in the convert window and try again. Everything stays in its original place.
+3711|If the document is scanned, make sure its language is chosen correctly.
+3712|My scanner is not in the list
+3713|scanner not showing not found
+3714|Check that the scanner is on and its cable is connected.
+3715|See whether it appears in the Windows "Fax and Scan" app. If it is not there either, install the maker's driver.
+3716|Some scanners that only work with their own program do not appear in other programs. You can scan with that program and open the file here.
+3717|card usb akis driver
+3718|Check that the card is inserted.
+3719|Make sure the driver of your e-signature provider (for example AKİS) is installed, then close the window and open it again.
+3720|My problem is not here
+3721|Tap "Settings › Write to us" and briefly tell us what happened.
+3722|report error support contact
+3723|Press "Help › Write to us" and briefly tell us what happened.
+3724|Open PDF
+3725|Editing
+3726|Redo
+3727|Bold, italic, underlined while typing
+3728|Copy, cut, paste the selected item
+3729|Duplicate the selected item
+3730|Arrow keys
+3731|Move the selected item (faster with Shift)
+3732|Delete the selected item
+3734|Leave the tool, go back to selecting
+3735|Search
+3736|Navigation
+3737|Previous, next page
+3739|Start, end of the document
+3740|Alt+Left / Right arrow
+3741|Go back, go forward
+3742|Put a bookmark here
+3743|Ctrl+plus / minus
+3744|Zoom in, zoom out
+3745|December 2026
+3746|Guide with videos
+3747|The "Get to know MarsPDF" button on the home page opens the short intro film. Every topic in "How to use it" also has a short video, with the steps and pictures next to it.
+3748|Deleted documents come back
+3749|A document you delete stays in "Recently deleted" for 30 days. Tap "Undo" in the notification, or restore it later from the three dots on the "Documents" screen.
+3750|A second copy of your documents
+3751|Choose a folder on your phone in Settings › Document protection and your documents are copied there too. They appear in the Files app.
+3752|All documents in Google Drive
+3753|If you like, not only scans but also documents you open and edit are uploaded to your Drive by themselves.
+3754|Restore from backup
+3755|Even if the browser data is cleared or you change phones, you get your documents back together from the folder or Drive.
+3756|Scanner

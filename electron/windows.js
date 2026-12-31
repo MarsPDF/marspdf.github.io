@@ -1,4 +1,5 @@
 // Windows'a özel işler: kurulu Office ile PDF yapma, tarayıcı, sertifika deposu, e-posta, sağ tuş menüsü. PowerShell betikleri electron/ps içinde.
+const { dl } = require('./dil.js');
 const { app, shell } = require('electron'), { spawn, execFile } = require('child_process'), fs = require('fs'), fsp = fs.promises, path = require('path'), os = require('os');
 const WIN = process.platform === 'win32', T = app.isPackaged ? {} : process.env, uid = () => `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const tmp = async () => { const d = path.join(app.getPath('temp'), 'marspdf-' + uid()); await fsp.mkdir(d, { recursive: true }); return d; }, gone = d => fsp.rm(d, { recursive: true, force: true }).catch(() => {});
@@ -57,7 +58,7 @@ async function mail({ files, subject = '', body = '', to = '' }) { if (WIN || T.
 // ---------- Windows ile bütünleşme: sağ tuş menüsü, birlikte aç, masaüstü simgesi ----------
 const { OFFICE, IMG, TXT, PROG: SINIF, MENU, KIMLIK, ACIKLAMA, simge, verbs, menu, assoc } = require('./kayit.js'), reg = a => new Promise((r, x) => execFile('reg', a, { windowsHide: true }, (e, o) => e ? x(new Error('Windows ayarı yazılamadı.')) : r(o)));
 const put = async l => { for (const [k, n, v] of l) await reg(['add', 'HKCU\\' + k, ...(n ? ['/v', n] : ['/ve']), ...(v === null ? ['/t', 'REG_NONE'] : ['/d', v]), '/f']); };
-async function menuOn(on) { if (on) return put(menu(process.execPath)); for (const v of verbs('')) await reg(['delete', 'HKCU\\' + v.key, '/f']).catch(() => {}); }
+async function menuOn(on) { if (on) return put(menu(process.execPath).map(([k, n, v]) => [k, n, v === null ? v : dl(v)])); for (const v of verbs('')) await reg(['delete', 'HKCU\\' + v.key, '/f']).catch(() => {}); }
 const menuState = () => WIN ? reg(['query', 'HKCU\\' + MENU, '/ve']).then(o => loose(process.execPath).test(o), () => false) : Promise.resolve(false), register = () => put(assoc(process.execPath));
 async function makeDefault() { if (!WIN) throw new Error('Bu özellik yalnızca Windows\'ta çalışır.'); await register(); await shell.openExternal('ms-settings:defaultapps?registeredAppUser=MarsPDF').catch(() => shell.openExternal('ms-settings:defaultapps')); return true; }
 const SIMGE = path.join(__dirname, 'mars.ico'), kisayolYerleri = () => { const v = path.join(app.getPath('appData'), 'Microsoft'); return [app.getPath('desktop'), path.join(v, 'Windows', 'Start Menu', 'Programs'), path.join(v, 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar'), path.join(v, 'Internet Explorer', 'Quick Launch', 'User Pinned', 'StartMenu')]; };

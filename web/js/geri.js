@@ -16,15 +16,16 @@ async function kapatUstten(kalan) { // üstten başlayıp geriye bu kadar kat b�
   if (isliyor && Date.now() - isliyor < 8000) return; const t = isliyor = Date.now(); bekle();
   try { while (kat.length > kalan) { const k = kat.at(-1); if (await k.kapat() === false) break; if (kat.at(-1) === k) kat.pop(); } } catch (x) { console.error(x); if (kat.length > kalan) kat.pop(); } finally { if (isliyor === t) isliyor = 0; esitle(); }
 }
-function geriBasildi() { const p = sonPencere(); if (p) p.close(); else if (!mesgul()) return void kapatUstten(kat.length - 1); esitle(); }
+function geriBasildi() { const p = sonPencere(); if (p && !p._kat) p.close(); else if (!mesgul()) return void (kat.length ? kapatUstten(kat.length - 1) : esitle()); esitle(); }
 export function ac(ad, kapat) { if (!tel) return; kat.push({ ad, kapat }); esitle(); } // kapat: ekranı kapatır; false dönerse ekran açık kalır
 export function kapandi(ad) { const i = kat.findLastIndex(k => k.ad === ad); if (i >= 0) { kat.splice(i); esitle(); } } // ekran geri tuşu olmadan kapandı
+let no = 0; export const tamEkran = d => { if (!tel) return; const ad = 'pencere' + ++no; d._kat = ad; ac(ad, () => d.close()); d.addEventListener('close', () => { const i = kat.findIndex(k => k.ad === ad); if (i >= 0) { kat.splice(i, 1); esitle(); } }); }; // ekranı kaplayan pencere de bir kattır: altında belge yokken geri tuşu uygulamadan çıkmasın
 export const degis = (ad, kapat) => { const k = kat.findLast(k => k.ad === ad); if (k) k.kapat = kapat; };
 export const acik = ad => kat.some(k => k.ad === ad), geri = () => { if (kat.length) kapatUstten(kat.length - 1); }; // uygulamanın kendi geri oku
 if (tel) {
   addEventListener('popstate', e => {
     const once = derinlik, h = hedef; derinlik = e.state?.kat || 0; hedef = -1; if (h >= 0 && (h > once ? derinlik === h : derinlik >= h)) return esitle(); // kendi isteğimizdi
-    const p = sonPencere(); if (p) { p.close(); return esitle(); } // bekçisi olmayan tarayıcıda pencere açıkken geri tuşu buraya düşer
+    const p = sonPencere(); if (p && !p._kat) { p.close(); return esitle(); } // bekçisi olmayan tarayıcıda pencere açıkken geri tuşu buraya düşer
     if (kat.length <= derinlik || mesgul()) return esitle(); kapatUstten(derinlik);
   });
   if (derinlik) esitle(); // sayfa yenilendiyse eski katlar düşer

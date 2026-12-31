@@ -1,4 +1,5 @@
 // Google girişi: sistem tarayıcısı + PKCE. İstekler net.fetch ile gider: Windows'un vekil sunucu ve sertifika ayarlarına uyar (şirket ağları). Yenileme jetonu Windows'un kendi şifrelemesiyle saklanır.
+const { dl, ingilizce } = require('./dil.js');
 const http = require('http'), crypto = require('crypto'), fs = require('fs'), path = require('path');
 const { app, shell, safeStorage, net } = require('electron');
 const cfg = !app.isPackaged && process.env.MARSPDF_TEST_CFG ? JSON.parse(process.env.MARSPDF_TEST_CFG) : require('./google-config.json');
@@ -22,7 +23,7 @@ function signIn(hesap) { // hesap: oturumu bitmiş hesabı yeniden seçtirmemek 
     const verifier = crypto.randomBytes(48).toString('base64url'), state = crypto.randomBytes(16).toString('hex'), scope = 'https://www.googleapis.com/auth/drive.file';
     let redirect; const srv = http.createServer(async (q, r) => {
       const u = new URL(q.url, redirect); if (u.pathname !== '/' || u.searchParams.get('state') !== state) { r.writeHead(404).end(); return; }
-      const say = (b, m) => r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`<!doctype html><html lang="tr"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MarsPDF</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f3f1;color:#241b19;font:17px/1.5 'Segoe UI',system-ui,sans-serif}main{text-align:center;padding:32px}svg{width:76px;height:76px;border-radius:18px}h1{font-size:25px;margin:18px 0 6px}p{margin:0;color:#6b5d58}@media(prefers-color-scheme:dark){body{background:#1d1614;color:#f3ebe8}p{color:#b6a7a1}}</style><main>${LOGO}<h1>${b}</h1><p>${m}</p></main></html>`);
+      const say = (b, m) => r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`<!doctype html><html lang="${ingilizce() ? 'en' : 'tr'}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MarsPDF</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f3f1;color:#241b19;font:17px/1.5 'Segoe UI',system-ui,sans-serif}main{text-align:center;padding:32px}svg{width:76px;height:76px;border-radius:18px}h1{font-size:25px;margin:18px 0 6px}p{margin:0;color:#6b5d58}@media(prefers-color-scheme:dark){body{background:#1d1614;color:#f3ebe8}p{color:#b6a7a1}}</style><main>${LOGO}<h1>${dl(b)}</h1><p>${dl(m)}</p></main></html>`);
       try {
         if (!u.searchParams.get('code')) throw new Error('Google izni verilmedi.');
         const j = await post({ grant_type: 'authorization_code', code: u.searchParams.get('code'), code_verifier: verifier, redirect_uri: redirect }); if (bitti) { signOutLocal(); return say('Giriş iptal edildi', 'Bu sekmeyi kapatabilirsin.'); }

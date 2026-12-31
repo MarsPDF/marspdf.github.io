@@ -1,7 +1,7 @@
 {
  "name": "marspdf",
  "productName": "MarsPDF",
- "version": "0.7.0",
+ "version": "0.7.1",
  "description": "PDF okuyucu, düzenleyici, dönüştürücü ve telefonla tarama",
  "author": "SE Logic <theselogic@gmail.com>",
  "homepage": "https://marspdf.github.io",
@@ -44,6 +44,7 @@
  "devDependencies": {
   "dejavu-fonts-ttf": "^2.37.3",
   "esbuild": "^0.28.2",
+  "onnxruntime-web": "1.31.1",
   "playwright": "^1.66.1",
   "resedit": "^3.1.1"
  }

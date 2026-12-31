@@ -1,0 +1,468 @@
+420|Add from scanner
+421|Scan from scanner
+422|Add page
+423|Take photo
+424|From gallery
+425|Choose image
+427|Press and hold to see the original page
+428|Hold: original
+429|Reorder and select pages
+430|All pages
+432|Filter
+433|Brightness and contrast
+434|Apply this filter to all pages
+435|Updating pages…
+436|Reorder pages
+437|Save as a new document
+438|Not added to the open document
+439|Save and share
+440|Save and send to computer
+441|{0} computers connected
+442|Export as image (JPEG)
+443|Each page becomes a separate image
+444|Retake
+445|Rotate
+446|Add contact
+447|Retake
+448|Adjust
+449|Reorder
+450|To all pages
+451|Contrast
+452|Reset
+453|Automatic: a page that fits A4 becomes A4, receipts and cards keep their own proportions.
+454|Delete this page?
+455|Its photo is deleted too.
+457|Select page {0}
+458|Edit page {0}
+459|Move forward
+460|Move back
+461|Fix edges
+462|Clear selection
+463|None
+465|Open page {0}
+466|{0} pages selected
+467|Select pages
+468|Press, hold and drag to reorder.
+469|There is only one page.
+470|Add to document
+471|Preparing the PDF…
+472|Preparing the images…
+474|Save the changes?
+475|You changed the pages of the scan.
+476|Don't save
+477|The scan is not finished
+478|The pages can wait on this device or be deleted.
+479|Keep them
+480|Back to scanning
+481|Captured photo
+482|Corner {0}
+483|{0} edge
+484|Top
+485|Right
+486|Left
+487|Flatten the curve
+488|Leave as it is
+489|Fit the corners to the paper
+490|Processing…
+491|Face
+492|Front
+493|Back
+494|No edges were found, place the corners by hand.
+495|Find edges
+496|Whole image
+497|Pick a color
+498|Fill with background
+499|Eyedropper
+500|Paint over what you want to erase
+501|Brush
+502|Reading the business card…
+503|Check what was read from the card.
+504|Add to contacts
+505|Type a name or a phone number.
+506|The business card could not be read: {0}
+507|Save scan
+508|Scanned pages
+509|Make a new document
+510|Add to the end of the open document
+511|Document name
+512|File type
+513|Single file
+514|Image (JPEG)
+515|Each page separately
+516|Recognize text (for search and copy)
+517|On a phone it may take up to half a minute per page.
+518|Preparing the PDF… {0} / {1}
+519|Im
+520|Immediately
+521|After half an hour
+522|This phone does not support encryption with a fingerprint.
+523|Could not be verified. Try again or type your password.
+524|The fingerprint could not be used. Type your password.
+526|Forgot your password?
+527|Documents are encrypted with your password and MarsPDF cannot open them either. If your fingerprint works, sign in with it and set a new password in Settings. If you have a second copy in Google Drive or in a phone folder, you can reset the app and restore from there.
+528|Delete documents and reset
+529|Delete all documents on this phone?
+530|The documents in the app are permanently deleted and cannot be recovered. Your second copies stay where they are.
+531|Delete all
+532|Deleting…
+533|Your documents are locked
+534|Unlock with fingerprint or face
+535|I forgot my password
+536|Decrypting your documents…
+537|Encrypting your documents…
+538|At least 6 characters. Digits only is fine too.
+539|The password must be at least 6 characters.
+540|App lock
+541|Your documents are encrypted on this phone. The app opens with your fingerprint, your face or this password. If you forget the password and your fingerprint does not work either, the documents cannot be opened, so write it down somewhere.
+542|Use fingerprint or face too?
+543|Your phone's own window opens, use your fingerprint or face. Google may ask about a "passkey", confirm it.
+544|Password only
+545|No fingerprint was added. The lock opens with the password, you can add one later in Settings.
+546|{0} The lock will open with the password.
+547|App lock is on. Your documents are now encrypted.
+548|The lock could not be set up: {0} Close and reopen the app to continue where it left off.
+549|Remove the lock?
+550|Your documents are decrypted and the app opens without asking.
+551|App lock removed.
+552|Could not be removed: {0}
+553|Opens with fingerprint, face or password. Documents are encrypted.
+554|Opens with a password. Documents are encrypted.
+555|Documents are encrypted, the app opens with a fingerprint or password
+556|When to lock
+557|After leaving the app: {0}
+558|Change password
+559|New password
+560|Write the new password down somewhere.
+561|Saving…
+562|Password changed.
+563|Turn off fingerprint and face
+564|Open with the password only
+565|Add fingerprint or face
+566|There is no fingerprint, face or screen lock set up on your phone.
+567|Fingerprint added.
+568|Fingerprint was not added.
+569|backup folder
+570|The folder is missing, choose it again.
+571|Could not write to the folder, try choosing it again.
+572|This folder cannot be used. Create a new folder inside Documents and choose that one.
+573|Restore {0} documents?
+574|The folder "{0}" has {1} PDFs that are not in the app.
+575|Your documents are being copied to the folder "{0}".
+576|Permission to write to the folder was not given, copying is waiting.
+577|Looking at the folder…
+578|Restoring…
+579|Restoring… {0} / {1}
+580|{0} documents restored.{1}
+581|{0} files could not be read.
+582|No documents were restored.
+583|From the folder on the phone
+584|Documents in the folder "{0}" that are not in the app
+585|Choose the folder with the copies
+586|All documents in the folder are already in the app.
+587|From Google Drive
+588|All documents in Drive are on the phone
+589|Sign in with your Google account
+590|All documents in Drive are on the phone.
+591|By choosing files
+592|PDFs in Downloads or another folder
+593|Empty Recently deleted?
+594|{0} documents are permanently deleted from this phone. Copies in your folder or Drive stay.
+595|Empty
+596|Documents you delete stay here for {0} days, then they are permanently deleted.
+597|{0} days left · {1}
+598|Restore {0}
+599|Restore all
+600|Recently deleted is empty
+601|Documents you delete stay here for {0} days.
+602|My scans
+603|All documents
+604|Don't upload
+605|Upload to Google Drive automatically
+606|New scans
+607|What you scan, open and edit
+608|Only when you send
+609|Off. A copy stays on your phone even if the app is removed
+610|"{0}": {1}tap to allow
+611|{0} documents waiting,
+612|Copying to the folder "{0}", {1} documents left
+613|Folder "{0}", everything is copied
+614|Folder "{0}"
+615|Your documents are also copied to this folder. You can open them from the Files app.
+616|Choose another folder
+617|Turn off copying
+618|Files in the folder are not deleted
+619|Copy to a folder on the phone
+620|Back up to Google Drive
+621|From the folder or Drive
+622|{0} documents, kept for {1} days
+623|Persistent storage
+624|Off. The browser grants this when you install MarsPDF as an app
+625|On. The browser will not delete your documents even if the phone runs low on space
+627|{0} documents waiting to be copied
+628|Your phone asks for permission to write to the folder "{0}".
+629|Back up the documents you open too?
+630|Right now only your scans are uploaded to your Google Drive. Your documents stay in Drive even if your phone breaks.
+631|Scans only
+632|Keep a second copy of your documents
+633|Right now they are only inside this app. They are deleted if browser data is cleared.
+634|Google Drive
+635|The receipt list could not be saved: {0}
+636|Receipt details
+637|Add to list
+638|Compare with the receipt and fix anything that is wrong.
+639|Scanned receipt
+640|Company
+641|Total (TL)
+642|Optional: food, travel…
+643|Type the total amount.
+644|Reading receipt: {0} / {1}
+645|Reading the receipt…
+646|receipt
+647|Receipt details: {0} / {1}
+648|{0} added to the list.{1}
+649|{0} receipts
+650|Receipt
+651|This month {0} receipts, {1} TL.
+652|Open the list
+653|My receipts
+654|Edit receipt
+655|The receipt was removed from the list. Its scan stays in your documents.
+656|Back
+657|{0} receipts, {1} TL
+658|No company
+659|Edit details
+660|Open the scan
+661|No receipts yet
+662|Choose “Receipt” at the bottom of the camera and capture it. The company, date, VAT and total are read and added to the list.
+663|Scan receipt
+664|Preparing the Excel file…
+665|Receipts
+666|Total
+667|Receipts.xlsx
+668|The Excel file could not be made: {0}
+669|The contents of the document were not found on this phone.
+670|There is no space left on the device.
+671|Documents are locked.
+672|Sepia
+673|Enlarge
+674|Sans
+675|Serif
+676|Narrow
+677|Wide
+678|Justified
+679|Reading settings
+680|Easy reading
+681|Turn off easy reading
+682|Text size and color
+683|Preparing the pages…
+684|Reading the text of a scanned page: {0} / {1}
+685|No readable text was found on this page.
+686|These pages could not be read: {0}
+687|No text that can be reflowed was found in this document.
+688|The document is attached to a new message in your email program. Sending is up to you.
+689|The document is handed to your phone's share window. From there you can choose Gmail, WhatsApp or another app.
+690|What to send
+691|The whole document
+692|In its latest state
+693|Smaller version
+694|Images are compressed so it fits email limits
+695|To
+696|Message
+697|Open email
+698|Preparing the document…
+699|The document is already small, sending it as it is.
+700|Opening the email program…
+701|The document could not be attached automatically. Drag the file from the folder that opened into the email.
+702|The document is {0}. Most email services do not send more than 25 MB; you can try "Smaller version".
+703|Could not be prepared: {0}
+704|Making images: {0} / {1}
+706|{0} files were saved to your phone's Downloads folder.
+707|{0} was saved to your phone's Downloads folder.
+708|{0} files ready
+709|File ready
+710|and others
+711|The phone did not accept this file in the share window. You can save it and send it.
+712|and {0} more files, {1}
+713|WhatsApp, email and others
+714|Added to your documents.
+715|Phones do not allow this file type to be shared directly from the browser. Save it first, then choose it with "Attach document" in WhatsApp or email.
+716|New document.pdf
+717|Go to home
+719|Home
+721|Not saved
+722|A new version is out
+723|The new version is ready, the program closes and reopens in a few seconds
+724|Save?
+725|"{0}" has unsaved changes.
+726|Close without saving
+727|Opening…
+728|{0} could not be opened: {1}
+729|This file type is not supported: {0}
+730|You chose {0} files
+731|What to do
+732|Make a single PDF
+733|All in order in the same document
+734|Make separate PDFs
+735|Each file is saved as its own PDF
+736|Convert and open
+737|Each opens in its own tab
+738|Converting to PDF: {0}
+739|{0} could not be converted: {1}
+741|This UDF document is e-signed. Its text was carried into the PDF but not the signature itself; send the original UDF file where the signed version is required.
+742|in it
+743|Office was not found on this computer, so the file was converted with the program's own converter. There may be small layout differences.
+744|Choose the files to turn into PDF
+745|Reading the clipboard…
+746|There is no text or image on the clipboard. Copy something first.
+747|On a phone a PDF can only be made from a copied image.
+748|Clipboard
+749|The browser did not allow reading the clipboard.
+750|A PDF could not be made from the clipboard: {0}
+751|Downloading…
+752|This document is signed
+753|You changed the document. If you save it like this, the certificate signature in it will look invalid. You can save a separate copy to keep the signed original.
+754|Save a copy
+755|Save anyway
+756|These form fields could not be saved: {0}
+757|An encrypted PDF cannot be changed.
+758|{0} - changed.pdf
+759|The document was changed on another device. I saved yours as a separate copy.
+760|Saved.
+761|Could not be saved:
+762|Where to save?
+763|If you save to Drive it appears on your phone and your computer.
+764|To the computer
+765|To this phone
+766|Sending to Drive…
+767|Sent to Drive. It now appears on your other devices too.
+768|Could not be sent:
+769|Renew
+770|The Google connection is not set up in this installation yet.
+771|Continue in the browser
+772|Google's sign-in page opened in your browser. Choose your account there, then allow access. MarsPDF comes to the front by itself when you are done.
+773|Open the page again
+774|Opening Google…
+775|Signed in to the Google account.
+776|Send earlier scans too?
+777|There are {0} scans on this phone. If you send them they also appear on your computer. New scans are uploaded to your Drive automatically, you can turn this off in Settings.
+778|Only new ones
+779|{0} new documents arrived
+780|New document: {0}
+781|The document was changed on another device. Yours was saved as a separate copy.
+782|Uploaded to Drive: {0}
+783|Could not be sent to Drive:
+784|- changed
+785|There is no space left on the phone.
+786|Saved to your phone's Downloads folder.
+787|Save a copy
+788|Name of the copy
+789|Converting the UDF document to PDF…
+790|This UDF document is e-signed. Its text was carried into the PDF but not the signature itself.
+791|These files cannot be opened on the phone
+792|This file cannot be opened on the phone
+793|{0}. PDF, UDF and images open on the phone. If you send it to your computer you can open it there.
+794|Unnamed file
+795|{0} documents added.
+796|Making images…
+797|Images could not be made: {0}
+798|The photos of this scan are no longer stored.
+799|Edit the scan again
+800|Text, signatures and notes you added to this document later will be removed. The photos are edited again from their original state.
+801|There is an unfinished scan
+802|If you continue, the pages of the unfinished scan are deleted.
+803|the pages could not be stored
+804|The scan could not be stored on this phone. Share or save it now, otherwise it will be lost.
+805|Downloading… {0} / {1}
+806|Could not be fetched from Drive:
+807|{0} documents restored.
+808|Name it "{0}"?
+809|Yes
+810|text recognition
+811|Recognizing text…
+812|Recognizing text: {0} / {1}
+813|The text could not be recognized, the pages stayed as images.
+814|The password is wrong or does not allow editing.
+815|The document can now be edited.
+816|Turn a web page into PDF
+817|Address
+818|Letter
+819|One long page (as on screen)
+820|Margins
+821|Narrow (10 mm)
+822|Normal (20 mm)
+823|Use the on-screen look
+824|When off, the plain look the site prepared for printing is used.
+825|Include background colors and images
+826|Print the address and page number at the bottom
+827|Type an address.
+828|Opening the page…
+829|The page could not be converted: {0}
+830|the address could not be reached.
+831|check cross approval
+832|tick mark box
+833|stamp seal approved
+834|booklet poster 2-up 4-up saving
+835|index heading
+836|fill form blank
+837|form field move
+838|email outlook gmail send whatsapp
+839|qr code transfer android iphone mobile sync
+840|theme language dark default download folder where files from phone are saved
+841|help how to support
+842|version license open source se logic contact
+843|support bug complaint contact email
+844|signature valid verify
+845|all together folder
+846|pdfa archive
+847|margins
+848|a4 a3 size
+849|double-sided
+850|gdpr id phone iban redact
+851|combine combine single file
+852|docx convert
+853|text fix edit
+854|censor hide id redact
+855|compress size mail
+856|scan text recognize copy ocr
+857|password protect
+858|password remove
+859|sign ink
+860|combine insert
+861|two pages
+862|dark
+863|extract
+864|screenshot copy
+865|logo photo
+866|For example: signature, combine, password
+867|Nothing was found for this. Try another word.
+868|All tools
+869|How to, step by step
+870|Unsaved document found
+871|The app was closed last time without saving:
+872|The program was closed last time without saving:
+873|Recover
+874|There are unsaved changes
+875|You did not save "{0}". Your changes will be lost if you close without saving.
+876|You did not save {0} documents. Your changes will be lost if you close without saving: {1}
+877|Save all
+879|File not found.
+880|Choose or drag here
+881|Fixes and merges photos
+882|Connected:
+883|Saved:
+884|Search all commands
+885|Redact information
+886|My Drive documents
+887|This Google account must be open on your phone too
+888|Search documents
+889|Sign out of the Google account
+890|The Google connection is not set up yet. Opening, editing and scanning PDFs still works.
+891|Sign in with the same Google account on your phone and computer. The documents you scan appear here by themselves and are kept only in your own Drive. If you do not want to use Google, the QR code in "Connect phone" is enough.
+892|Renew session
+893|Sign in with Google
+894|Loading…
+895|No matching documents.
+896|No documents yet. Scan a document from your phone and it appears here in a few seconds.
+897|Sign out?
+898|Your documents stay in your Google Drive.
+899|Sign out

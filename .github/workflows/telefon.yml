@@ -3,7 +3,7 @@ name: Telefon
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', 'test/kopru.mjs', 'test/gercek.mjs', 'test/pencere.mjs', '.github/workflows/telefon.yml']
+    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', 'test/kopru.mjs', 'test/gercek.mjs', 'test/pencere.mjs', 'test/icerik.mjs', 'test/rahat.mjs', 'test/dil.mjs', '.github/workflows/telefon.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,9 @@ jobs:
       - run: node test/telefon.mjs
       - run: node test/form.mjs
       - run: node test/google.mjs
+      - run: node test/icerik.mjs
+      - run: node test/rahat.mjs
+      - run: node test/dil.mjs tel
       - run: node test/kopru.mjs b
       - run: node test/kopru.mjs a
       - run: node test/gercek.mjs b

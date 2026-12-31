@@ -1,0 +1,487 @@
+1900|Column separator
+1901|Semicolon
+1902|Comma
+1903|Tab
+1904|Widens with the screen, also readable on a phone.
+1905|Every page looks like the PDF.
+1906|Each page in its own file (ZIP)
+1907|Layout
+1908|Flowing text, whole paragraphs
+1909|Keep columns and spaces in place
+1910|Write the page numbers
+1911|Type
+1912|JPG (small file)
+1913|TIFF (printing, fax, archive)
+1914|WebP (for the web)
+1915|Sharpness
+1916|Screen (96 dpi)
+1917|Normal (150 dpi)
+1918|Good (200 dpi)
+1919|Print (300 dpi)
+1920|Very high (600 dpi)
+1921|I will type it
+1922|Sharpness (dpi)
+1923|Color
+1924|Color
+1925|Gray
+1926|Black and white
+1927|Best
+1928|Good
+1929|Small file
+1930|All pages in a single file
+1931|TIFF becomes multi-page; for the others the pages become one long image.
+1932|Depends on the image (recommended)
+1933|Skip images smaller than (pixels)
+1934|Level
+1935|PDF/A-2b (recommended)
+1936|PDF/A-3b (attachments stay)
+1937|PDF/A-2u (text is always searchable)
+1938|Fonts are embedded in the file; passwords, scripts and broken parts are removed. You are told what changed at the end.
+1939|Include images (ZIP)
+1940|Include images
+1941|Show marks and notes too
+1942|Language of scanned pages
+1943|Scanned pages
+1944|Turn into text
+1945|Recognize again (if the old text layer is bad)
+1946|Keep as image
+1947|Which pages
+1948|All ({0} pages)
+1949|This page only ({0})
+1950|The {0} pages I selected
+1951|I will type a range
+1952|Pages
+1953|example: 1-3, 5
+1954|Type a page between 1 and {0}. Example: 1-3, 5
+1955|Examining the pages…
+1956|Reading scanned pages: {0} / {1}
+1957|Writing the file: {0} / {1}
+1958|Converting pages: {0} / {1}
+1959|No text was found on these pages.
+1960|Preparing images: {0} / {1}
+1961|Looking for images: {0} / {1}
+1962|{0} files ready.
+1963|{0} ready: {1}
+1964|Show folder
+1966|{0} downloaded.
+1967|Get the images in the document
+1968|{0}
+1969|This document looks scanned. Its text will be recognized and made editable; it takes a few seconds per page.
+1970|Get
+1971|Convert
+1972|Which folder should the images be saved to?
+1973|- archive
+1974|Preparing…
+1975|Preparing the archive PDF…
+1976|{0} - archive.pdf
+1977|The archive PDF is ready, with some gaps
+1978|The archive PDF is ready
+1979|Could not be fixed
+1980|Changes made
+1981|There are no images to get in the document.
+1982|Images
+1983|{0} file
+1984|Conversion was stopped.
+1985|Could not be converted: {0}
+1986|The Google session could not be renewed silently:
+1987|Google sign-in was not finished.
+1990|Google sign-in could not be completed, try again.
+1991|Google access was not given.
+1992|Google sign-in could not be completed ({0}).
+1993|Drive access was not given. Sign in again and check the box.
+1994|Google session
+1995|no answer came
+1996|the frame did not open
+1997|The Google session has expired.
+1999|There is no internet connection.
+2000|Your Google Drive space is full.
+2001|Google Drive error ({0}) {1}
+2002|Location
+2003|The transfer service cannot be reached. Check your internet.
+2004|The transfer was refused. Check the date and time settings of the device.
+2005|The transfer service is not answering right now. Try again a little later or connect both devices to the same Wi-Fi.
+2009|unexpected answer
+2011|bridge
+2012|Unknown
+2013|This PDF has a password
+2014|Wrong password. Try again.
+2015|Type the document's password to open it.
+2016|wrong password
+2017|the document has a password
+2018|This file is damaged or is not a PDF.
+2019|decryption
+2043|Looking for a barcode number…
+2044|Reading the scanned page…
+2045|e-Devlet document verification
+2046|The number found in the document is below. It is copied, the e-Devlet verification page opens and you paste it there.
+2047|No barcode number was found in the document. It is usually at the bottom or next to the QR code, you can type it here.
+2048|Number
+2049|I will type another number
+2050|Type it yourself
+2051|Barcode number
+2052|Example: AB12-3456-7890
+2053|You type your Turkish ID number yourself on the e-Devlet page. MarsPDF does not see the result and does not send the number to anyone.
+2054|Copy and open the page
+2055|Type the number.
+2056|{0} copied. Paste it into the "Barkod numarası" box on the page that opened.
+2057|Number: {0}
+2058|Menus
+2059|Side panels
+2060|Replace with
+2061|Replace all
+2062|List results
+2063|Previous
+2064|Next
+2065|Close search
+2066|The owner of this PDF has turned off editing. You can read, search and print it.
+2069|Link inside the document
+2071|Outline
+2072|Attachments
+2073|Signatures
+2074|Layers
+2075|Search
+2077|Add note
+2078|Your note
+2079|(empty)
+2080|Text for the callout
+2081|Tap the corners in order, then press Done.
+2082|Click the corners. To finish, click the first corner or press Enter.
+2083|Change text
+2084|Edit note
+2085|Open the link?
+2086|The page this link goes to is no longer in the document.
+2087|Add comment
+2088|There is no text to edit here. Use "Add text" for new text.
+2089|This page is an image (scan), its text cannot be edited directly. You can cover it with "Cover area" and type new text with "Add text".
+2090|There is not enough space on the page to move things down.
+2091|The text moved down. Lines, images and bullets stayed in place.
+2092|Edit text
+2093|Replacing…
+2094|The text got longer and overlaps the text below.
+2095|Move what is below down
+2096|The text got longer and runs into the area next to it.
+2097|Fit in place
+2098|The text was changed. This PDF's structure did not allow removing the old text from the file, so it was covered.
+2099|The text could not be changed: {0}
+2100|Not found
+2101|This match is in scanned text or a comment and cannot be changed.
+2102|Replaced in {0} places.{1}
+2103|Could not be replaced: {0}
+2104|On some pages the old text was only covered.
+2105|In {0} places the new text was too long and ran over.
+2106|{0} got longer and overlaps what is below.
+2107|Text in {0} places
+2108|The owner of this PDF has turned off editing.
+2109|What do you want to do?
+2111|Buttons on the left
+2112|Buttons on the right
+2113|Size
+2114|increase
+2115|Color {0}
+2116|Other color
+2117|Font
+2118|Bold
+2119|Italic
+2120|Underlined
+2121|Align left
+2122|Center
+2123|Align right
+2124|Justify
+2125|Done
+2126|Line spacing
+2127|Item
+2128|Edit text
+2129|Thickness
+2130|Go to page
+2131|Zoom
+2132|Back to actual size
+2133|Previous page
+2134|Next page
+2135|Zoom out
+2136|Zoom in
+2137|{0} pages selected
+2138|Add date
+2139|Written as
+2140|REJECTED
+2141|CONFIDENTIAL
+2142|URGENT
+2143|PAID
+2144|TRUE COPY
+2145|REVIEWED
+2146|VOID
+2147|FINAL
+2148|SIGN HERE
+2149|RECEIVED
+2150|The storage is full. Delete one of the old stamps.
+2151|Use the {0} stamp
+2152|Image stamp
+2153|Delete this stamp
+2154|Add stamp from image
+2155|The stamp was added, its white background was made transparent.
+2156|Write my name too
+2157|Write the date and time too
+2158|Your own text or stamp (one line each)
+2159|SE LOGIC Address, tax office and number
+2160|Color
+2161|Keep this text among my stamps
+2162|Use my own text
+2163|Choose a stamp above or type your own text.
+2164|Your name
+2165|This name is written under the stamp. You can change it later in Settings.
+2166|Full name
+2167|Only English letters, digits and signs can be written in a barcode.
+2168|A product barcode must have 12 or 13 digits.
+2169|The last digit of the barcode is wrong, it should be {0}.
+2173|This text does not fit in a QR code, shorten it.
+2174|It appears here when you type the details.
+2175|QR code or barcode
+2176|What should happen when scanned
+2177|Open a web page
+2178|Show text
+2179|Connect to a Wi-Fi network
+2180|Add a contact
+2181|Write an email
+2182|Call a phone number
+2183|Barcode (Code 128)
+2184|Product barcode (EAN-13)
+2185|Network name
+2186|Security
+2187|No password
+2188|Company
+2189|Barcode number or text
+2190|Show the text below it
+2191|Width (mm)
+2192|Put on the page
+2193|Save as image
+2194|Type the details first.
+2202|Table {0}
+2203|No tables were found in this document. Try the "Page by page" option.
+2204|No tables were found in this document. Try the "Everything" option.
+2205|No text or tables to export were found on these pages.
+2206|No tables were found in this document.
+2207|List
+2208|day
+2209|year
+2210|Looking for fields: {0} / {1}
+2211|Box
+2212|Find form fields automatically
+2213|Finds places left blank with lines, dots or boxes and turns them into fillable fields.
+2214|Looking for fields…
+2215|Could not look for fields:
+2216|No blank places to fill in were found. You can also add fields by hand.
+2217|{0} fields found. Click one you do not want to delete it, drag to resize.
+2218|Add a field to the page first or press "Find fields".
+2219|Preparing the form…
+2220|The form is ready, but the value of some fields could not be written: {0}
+2221|The form is ready to fill in. Click the fields and type.
+2222|The form could not be prepared:
+2223|There are no form fields to edit in this document.
+2224|The {0} fields in the document become items you can move, resize and change. Press "Start filling" when you are done.{1}
+2225|This form is in the old XFA format; some special behaviors may be lost.
+2226|Separating the fields…
+2227|{0} fields can now be edited.
+2228|The fields could not be separated:
+2229|worker
+2230|There is no previous view to return to.
+2231|There is no next view.
+2233|Opened where you left off: page {0}
+2234|Go to the start
+2235|Unnamed layer
+2236|A layer whose eye you turn off is not shown on screen or when printing. It returns when the document is saved; to make it permanent, save it below.
+2237|Show all
+2238|Hide all
+2239|Save the document like this
+2240|These layers are on pages added later, their setting cannot be saved.
+2241|When you save, the document will open with this view.
+2242|MarsPDF phone app
+2243|This page is for phones
+2244|Point your phone's camera at the QR code. MarsPDF opens on your phone.
+2245|QR code of the MarsPDF phone page
+2246|On a computer, use the MarsPDF program for Windows.
+2247|Go to the MarsPDF home page
+2249|There are no uncertain words. You can search and copy the recognized text.
+2250|Read the text on the page with “Recognize text” first.
+2251|Correct word
+2252|Correct, next
+2253|Correct, finish
+2254|Word on the page: {0}
+2255|Not text
+2256|Uncertain words
+2257|Look at the word in the frame and type the right one if it is wrong. Press Enter to go to the next.
+2258|Save and close
+2259|{0} words corrected.
+2260|The words were confirmed.
+2261|{0} more words left.
+2262|Continue
+2263|{0} words recognized. {1}
+2264|{0} of them are uncertain.
+2265|You can now search and copy.
+2266|Review
+2267|MarsPDF {0} is out. This version needs the installer once.
+2268|Later
+2269|Go to the site
+2270|MarsPDF {0} is ready. When you update, the program closes for a few seconds and reopens.
+2271|What's new?
+2272|Update
+2273|update
+2274|The update could not be installed: {0} Version {1} keeps working.
+2275|Updated to MarsPDF {0}.
+2276|Checking…
+2277|MarsPDF {0} is the newest version.
+2278|Version {0}
+2279|Is there a new version?
+2280|MarsPDF {0} is ready.
+2281|Version and updates
+2282|Checking for a new version…
+2283|MarsPDF {0} {1}
+2284|is out
+2285|is ready
+2286|This version needs the installer once.
+2287|The program closes for a few seconds and reopens with your open documents.
+2288|Could not check for a new version
+2289|You are using the newest version
+2290|Last check: {0}
+2291|It will check by itself shortly
+2292|Automatic checking is off
+2293|New in this version
+2294|All news
+2304|A number must be typed here.
+2305|A percentage must be typed here. Example: 20
+2306|The date must be in the form {0}.
+2307|The time must be typed like 14:30.
+2308|This Turkish ID number is not valid.
+2309|{0} {1} must be typed here.
+2310|It must be written like this: {0}
+2311|"{0}" in the formula was not understood. Type the field name exactly.
+2312|The formula is incomplete.
+2313|A bracket in the formula is not closed.
+2314|The formula is written incorrectly.
+2318|text index
+2319|the text of the document could not be read
+2320|Headings
+2321|{0} headings selected. Uncheck the ones you do not want.
+2322|No headings were found in this document. There should be headings in large or bold type; run "Recognize text" first on a scanned document.
+2323|Looking for headings: {0} / {1}
+2324|Could not look for headings: {0}
+2325|Where should the headings come from
+2326|Existing outline
+2327|{0} headings in the side panel
+2328|Find in the document
+2329|Looks at text size and numbering
+2330|Found in the document
+2331|How many levels
+2332|Main headings only
+2333|2 levels
+2334|3 levels
+2335|All
+2336|Put in the Outline panel on the side
+2337|Replaces the old headings in the panel.
+2338|Click to go to that heading.
+2339|Renew the contents page
+2340|Add a contents page to the document
+2341|Clicking a line goes to that page.
+2342|Title of the page
+2343|CONTENTS
+2344|Position
+2345|At the very beginning
+2346|After the first page (cover)
+2347|Don't count the contents page in the numbers
+2348|They stay the same as numbers printed on the pages, if any.
+2349|Check either the panel or the page option.
+2350|A contents page with {0} headings is ready.
+2351|{0} headings were put in the outline panel.
+2352|Turn addresses into links
+2353|Finds addresses in the text and makes them clickable. Existing links are not touched.
+2354|What to find
+2355|Web addresses
+2356|Phone numbers
+2357|Find and link
+2358|Choose at least one.
+2359|Looking for addresses…
+2360|No new addresses to link were found.
+2361|{0} addresses are now clickable.
+2362|Wrong password.
+2363|This ID file could not be read.
+2364|There is no signing key in this file.
+2365|Create a digital ID
+2366|For signing documents with your own name. Useful inside a company and among people who know you; official work needs an e-signature from an authorized institution.
+2367|Optional
+2368|Password (again)
+2369|How many years should it be valid
+2370|1 year
+2371|3 years
+2372|5 years
+2373|10 years
+2374|Create
+2375|Type your name.
+2376|The password must be at least 6 characters.
+2377|The two passwords do not match.
+2378|Creating the ID…
+2379|Your ID is ready and kept on this device.
+2380|Save a backup
+2381|The ID could not be created: {0}
+2382|Signed by: {0}
+2383|Date: {0}
+2384|Reason: {0}
+2385|Location: {0}
+2387|the signature field could not be written
+2388|the signature is larger than expected
+2391|The part covered by the signature is damaged.
+2392|The signer's certificate is not in the document.
+2393|This signature method is not supported.
+2394|The signed part of the document was changed later.
+2395|The signature does not match the certificate.
+2396|timestamp
+2397|The signature could not be read.
+2398|Checking the signatures…
+2399|This document has no certificate signature.
+2400|Unknown signature
+2401|The document has not changed since it was signed.
+2402|The signed part has not changed, another signature was added later.
+2403|The signed part has not changed, something was added to the document later.
+2404|You have unsaved changes in the document. The signature becomes invalid if you save.
+2405|The person created this ID themselves, no official institution approved it.
+2406|The certificate was issued by a trusted institution.
+2407|The institution that issued the certificate is not on this computer's trusted list.
+2408|Whether the issuer is trusted is only checked in the program on a computer.
+2409|The certificate was not valid at the time of signing.
+2410|Qualified electronic certificate.
+2411|Has a timestamp: {0}
+2412|The signer has turned off changes to the document.
+2413|Whether the certificate was revoked was not checked.
+2414|Show
+2415|Certificate
+2416|The version that was signed
+2417|{0} - signed version.pdf
+2418|Add another signature
+2419|Owner
+2420|Issuer
+2421|Validity
+2422|Qualified electronic certificate
+2423|Self-signed ID
+2424|Serial no.
+2425|Chain
+2426|Looking for IDs…
+2427|{0} (my ID on this device)
+2428|Choose from file (.pfx, .p12)…
+2429|Create a new ID…
+2430|If your e-signature card is inserted, your certificate is listed here. If not, check that the card software is installed.
+2431|Choose your ID file (.pfx) or create a new ID.
+2432|ID
+2433|Password of the ID
+2434|Reason
+2435|I approve the document
+2436|Show in the signature
+2437|Add my handwritten signature too
+2438|Lock the document: every change after signing makes the signature invalid
+2439|Sign
+2440|Choose the ID file first.
+2441|This ID has expired.
+2442|A document with a password cannot be signed. Remove its password first with "Remove password".
+2443|The old signature will become invalid
+2444|This document was signed before and then changed. If you sign now, only the new signature will be valid.
+2445|This document is locked
+2446|The person who signed the document has turned off later changes. If you add a new signature, the first one may look invalid in some programs.
+2447|Sign anyway
+2448|Signing… Type the card password if asked.
+2449|Signing…
