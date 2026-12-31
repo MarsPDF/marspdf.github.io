@@ -8,9 +8,9 @@ Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla
 
 **SE Logic** tarafından yapıldı. İletişim: **theselogic@gmail.com** · *English summary at the end.*
 
-![MarsPDF'te bir gezi planının yazısı değiştiriliyor](site/resim/pc-duzenle.webp)
+![MarsPDF'te bir gezi planının yazısı değiştiriliyor](site/resim/pc.webp)
 
-| Kamera belgeyi kendisi bulur | PDF hemen önünde açılır | Araçlar altta |
+| Kamera belgeyi kendisi bulur | PDF hemen önünde açılır | Parmağınla imzala |
 | --- | --- | --- |
 | ![Telefonda tarama](site/resim/tel-kamera.webp) | ![Telefonda önizleme](site/resim/tel-belge.webp) | ![Telefonda imzalama](site/resim/tel-imza.webp) |
 

@@ -1,66 +1,104 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--@bas-->
 <title>MarsPDF: ücretsiz PDF okuyucu ve düzenleyici</title>
 <meta name="description" content="Windows ve telefon için ücretsiz, açık kaynak PDF programı. PDF aç, yazısını değiştir, imzala, Word ve Excel'e çevir, telefonunla belge tara.">
-<meta name="theme-color" content="#2b1c19">
-<meta property="og:title" content="MarsPDF"><meta property="og:type" content="website"><meta property="og:url" content="https://marspdf.github.io/"><meta property="og:image" content="https://marspdf.github.io/resim/paylasim.jpg">
-<meta property="og:description" content="Windows ve telefon için ücretsiz, açık kaynak PDF okuyucu ve düzenleyici.">
+<meta property="og:title" content="MarsPDF: ücretsiz PDF okuyucu ve düzenleyici"><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:url" content="https://marspdf.github.io/"><meta property="og:image" content="https://marspdf.github.io/resim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MarsPDF bilgisayarda ve telefonda açık"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="PDF'in yazısını değiştir, imzala, Word ve Excel'e çevir, telefonunla belge tara. Reklam, filigran ve sayfa sınırı yok.">
 <link rel="canonical" href="https://marspdf.github.io/">
-<link rel="icon" href="simge.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="simge-192.png">
-<link rel="preload" href="yazi/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MarsPDF","applicationCategory":"BusinessApplication","operatingSystem":"Windows 10, Windows 11, Android, iOS","softwareVersion":"{{YENI}}","inLanguage":"tr","url":"https://marspdf.github.io/","image":"https://marspdf.github.io/resim/paylasim.jpg","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"author":{"@type":"Organization","name":"SE Logic","email":"theselogic@gmail.com"}}</script>
 </head>
 <body>
-<header class="acilis">
-  <svg class="mars" viewBox="0 0 1200 1100" aria-hidden="true"><g fill="#ffd0ba"><circle cx="96" cy="150" r="3"/><circle cx="210" cy="58" r="2"/><circle cx="318" cy="196" r="2.5"/><circle cx="60" cy="420" r="2"/><circle cx="150" cy="700" r="3"/><circle cx="1130" cy="120" r="3"/><circle cx="960" cy="60" r="2"/></g><g transform="translate(128 98) scale(2)"><clipPath id="k"><path d="M256 36H344c10 0 19 4 26 11l95 95c7 7 11 16 11 26V256A220 220 0 1 1 256 36Z"/></clipPath><g clip-path="url(#k)"><path d="M0 0H512V512H0Z" fill="#d9492b"/><circle cx="178" cy="150" r="24" fill="#ffd0ba"/><path d="M0 292c70-52 138-34 206 0s170 26 306-52V512H0Z" fill="#f0704a"/><path d="M0 344c80-22 140 8 214 26s170-2 298-62V512H0Z" fill="#d9492b"/><path d="M0 420c70-46 150-40 232-14s170 6 280-44V512H0Z" fill="#b8361d"/></g><path d="M352 38v86c0 20 16 36 36 36h86c-1-7-4-13-9-18l-95-95c-5-5-11-8-18-9Z" fill="#ffd0ba"/></g></svg>
-  <div class="ic">
-    <div class="ust"><a class="ad" href="./"><img src="logo-koyu.svg" alt="MarsPDF" width="173" height="40"></a><nav aria-label="Sayfa"><a href="#telefon">Telefon</a><a href="#bilgisayar" data-genis>Bilgisayar</a><a href="gizlilik/">Gizlilik</a><a href="https://github.com/MarsPDF/marspdf.github.io">Kaynak kod</a></nav></div>
-    <div class="acgovde">
-      <div>
-        <h1>Ücretsiz PDF okuyucu ve düzenleyici</h1>
-        <p class="on">PDF'in yazısını değiştir, imzala, Word ve Excel'e çevir. Kâğıt belgeyi telefonunla tara. Reklam, sayfa sınırı ve filigran yok.</p>
-        <div class="dgmler"><!--indir--><a class="dgm ana" href="{{INDIR}}">Windows için indir<small>Windows 10 ve 11, sürüm {{SURUM}}</small></a><!--/indir--><a class="dgm yan" href="telefon/">Telefonda aç<small>Android ve iPhone</small></a></div>
-      </div>
-      <div class="sahne"><div class="pencere"><img src="resim/pc-duzenle.webp" width="1920" height="1200" alt="MarsPDF bilgisayarda açık: bir gezi planının tablosundaki yazı değiştiriliyor" fetchpriority="high"></div><div class="tlf"><img src="resim/tel-kamera.webp" width="600" height="1298" alt="Telefonda aynı belge masanın üstünde taranıyor, kenarları bulunmuş"></div></div>
-    </div>
-  </div>
-</header>
+<!--@ust-->
 <main>
-<section class="bant" id="telefon"><div class="ic">
-  <div class="basl"><h2>Telefonla tara</h2><p>Telefonu kâğıdın üstünde tut. MarsPDF belgeyi bulur, sabit durunca çeker, kenarlarını keser ve gölgeleri siler.</p></div>
-  <div class="uc">
-    <figure><div class="tlf"><img src="resim/tel-kamera.webp" width="600" height="1298" alt="Kamera ekranı: belge çerçeve içinde, 'Sabit tut, çekiyorum' yazıyor" loading="lazy"></div><figcaption><h3>Deklanşöre basman gerekmez</h3><p>Kâğıt, kitap, kimlik kartı, kartvizit ve beyaz tahta için ayrı seçenek var.</p></figcaption></figure>
-    <figure><div class="tlf"><img src="resim/tel-belge.webp" width="600" height="1298" alt="Taranan belgenin önizlemesi, altta düzenleme menüleri" loading="lazy"></div><figcaption><h3>PDF hemen önünde açılır</h3><p>Yazıları tanır, belgede arama yapabilir ve metni kopyalayabilirsin. İnternetsiz de çalışır.</p></figcaption></figure>
-    <figure><div class="tlf"><img src="resim/tel-imza.webp" width="600" height="1298" alt="İmza menüsü açık: imza at, yazı ekle, onay işareti" loading="lazy"></div><figcaption><h3>İmzala ve gönder</h3><p>Parmağınla imzala, sayfaları sırala, WhatsApp'tan ya da e-postayla gönder.</p></figcaption></figure>
+<section class="acilis">
+  <div class="gok" aria-hidden="true">{{YILDIZ}}</div>
+  <svg class="ay" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="70" fill="#ffd0ba"/><path d="M96 5A70 70 0 1 1 20 119 70 70 0 0 0 96 5Z" fill="#f7b697"/><circle cx="50" cy="48" r="13" fill="#f7b697"/><circle cx="84" cy="34" r="6" fill="#f7b697"/><circle cx="72" cy="86" r="9" fill="#ef9f7c"/><circle cx="38" cy="82" r="5" fill="#f7b697"/></svg>
+  <!--@tepe-->
+  <h1>PDF'lerini bilgisayarında düzenle, telefonunla tara</h1>
+  <p class="on">Yazısını değiştir, imzala, Word ve Excel'e çevir. MarsPDF ücretsiz ve açık kaynak. Reklam, filigran ve sayfa sınırı yok.</p>
+  <div class="dgmler"><!--indir--><a class="dgm ana" href="{{INDIR}}">{{ic:monitor-down}}<span>Windows için indir<small>Windows 10 ve 11, 64 bit</small></span></a><!--/indir--><a class="dgm yan" href="telefon/">{{ic:smartphone}}<span>Telefonda aç<small>Android ve iPhone</small></span></a></div>
+  <div class="sahne"><div class="pencere"><img src="resim/pc.webp" width="2176" height="1344" alt="MarsPDF bilgisayarda açık: Kapadokya gezi planının tablosunda 'Balon turu ve kahvaltı' yazısı değiştiriliyor" fetchpriority="high"></div><div class="tlf"><img src="resim/tel-kamera.webp" width="640" height="1385" alt="Telefonda aynı belge masanın üstünde taranıyor, kenarları bulunmuş"></div></div>
+  <!--@ontepe-->
+</section>
+<section class="ozet" aria-label="Kısaca"><div class="ic"><ul><li><b>Ücretsiz</b><span>Bütün özellikler açık, iş yerinde de</span></li><li><b>Reklamsız</b><span>Filigran ve sayfa sınırı da yok</span></li><li><b>Üyeliksiz</b><span>Kur ve kullanmaya başla</span></li><li><b>Açık kaynak</b><span>MIT lisansı, kodu GitHub'da</span></li></ul></div></section>
+
+<section class="bant ic2" id="ozellikler"><div class="ic">
+  <div class="basl"><h2>Bir PDF'le yapacağın her iş tek programda</h2><p>Ne yapmak istediğini üstteki kutuya yaz, MarsPDF doğru düğmeyi bulsun. En çok kullanılanlar burada, <a href="#hepsi">bütün özellikler aşağıda</a>.</p></div>
+  <div class="kutular">
+    <article class="kt k7 yz"><div><h3>Yazıya tıkla, yeniden yaz</h3><p>Yazı tipi, boyutu ve satır düzeni korunur. Tabloda bir hücreyi değiştirince yanındakiler kaymaz.</p></div><img class="kagit" src="resim/oz-yazi.webp" width="1834" height="860" alt="Gezi planının ilk cümlesi değiştiriliyor, değiştirilebilen yazıların çevresinde kesik çizgi var" loading="lazy"></article>
+    <article class="kt k5 cv"><div><h3>Word, Excel ve PowerPoint'e çevir</h3><p>Tablolar hücre hücre gelir, tutarlar sayı olur. Office dosyasından ve resimden PDF de yapar.</p></div><div class="tablo" role="img" aria-label="PDF'teki teklif tablosu Excel'de açık"><div class="dosya">{{ic:file-spreadsheet}}Ofis mobilya teklifi.xlsx</div><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr class="bas"><td>1</td><td>Ürün</td><td>Adet</td><td>Birim fiyat</td><td>Tutar</td></tr><tr><td>2</td><td>Toplantı masası, 240 cm</td><td>2</td><td>18.500</td><td class="sec">37.000</td></tr><tr><td>3</td><td>Çalışma koltuğu</td><td>16</td><td>4.250</td><td>68.000</td></tr><tr><td>4</td><td>Cam yazı tahtası</td><td>2</td><td>3.900</td><td>7.800</td></tr><tr><td>5</td><td>Akustik duvar paneli</td><td>12</td><td>1.150</td><td>13.800</td></tr><tr><td>6</td><td>Ayaklı aydınlatma</td><td>4</td><td>2.300</td><td>9.200</td></tr></table></div></article>
+    <article class="kt k4 im"><div><h3>İmzala</h3><p>İmzanı çiz, yaz ya da fotoğrafını yükle. Sertifikalı e-imza da atabilirsin.</p></div><img class="kagit" src="resim/oz-imza.webp" width="1036" height="600" alt="Hizmet sözleşmesinin altında Elif Demir adına atılmış imza" loading="lazy"></article>
+    <article class="kt k4 oc"><div><h3>Taranmış yazıyı seç, ara, kopyala</h3><p>Sekiz dilde tanır. Tanıma bilgisayarında yapılır, belge internete gitmez.</p></div><img class="kagit" src="resim/oz-ocr.webp" width="1674" height="860" alt="Taranmış bir dilekçede ilk paragraf seçilmiş" loading="lazy"></article>
+    <article class="kt k4 kr"><div><h3>Gizli bilgiyi kalıcı olarak sil</h3><p>T.C. kimlik no, telefon ve IBAN'ı kendisi bulur, dosyadan tamamen çıkarır.</p></div><img class="kagit" src="resim/oz-karart.webp" width="1674" height="860" alt="Personel formunda kimlik no, telefon, e-posta ve IBAN karartılmış" loading="lazy"></article>
+    <article class="kt k5 sy"><div><h3>Sayfaları sırala, birleştir, ayır</h3><p>Sürükle, döndür, sil. Boş sayfaları bulur, kitap taramasını iki sayfaya böler.</p></div><div class="sayfalar" role="img" aria-label="Gezi planının dört sayfası yan yana">{{SAYFALAR}}</div></article>
+    <article class="kt k7 yr"><div><h3>Vurgula, not yaz, kaşe bas</h3><p>Karşındaki kişi belgeyi hangi programla açarsa açsın görür. İki belgeyi karşılaştırabilir, mesafe ve alan ölçebilirsin.</p></div><img class="kagit" src="resim/oz-yorum.webp" width="1674" height="800" alt="Sözleşmede vurgulanmış süre, sarı not ve ONAYLANDI kaşesi" loading="lazy"></article>
   </div>
-  <div class="karekod"><img src="telefon/karekod.svg" width="148" height="148" alt="Telefon uygulamasını açan karekod"><div><h3>Telefonunda aç: <a href="telefon/">marspdf.github.io/telefon</a></h3><p>Mağazadan indirmen gerekmez. Açılan sayfada "Yükle"ye dokunursan uygulamalarının arasına eklenir.</p></div></div>
 </div></section>
-<section class="bant pc" id="bilgisayar"><div class="ic">
-  <div class="basl"><h2>Bilgisayarda düzenle</h2><p>Yazıya tıkla, Word'deki gibi değiştir. Not al, kaşe bas, sayfaları düzenle, başka biçime çevir. Ne yapmak istediğini üstteki kutuya yazarsan doğru düğmeyi bulur.</p></div>
-  <div class="pencere"><img src="resim/pc-yorum.webp" width="1920" height="1200" alt="Yorum sekmesi açık: belgede vurgu, not, onay kaşesi ve solda yorum listesi" loading="lazy"></div>
-  <div class="ozellik">
-    <div><h3>Dönüştürme</h3><p>Word, Excel, PowerPoint, resim, e-kitap ve web sayfası. Tablolar hücre hücre gelir, tutarlar sayı olur. Office dosyalarından ve resimlerden PDF de yapar.</p></div>
-    <div><h3>Yazı ve resim</h3><p>Yazıyı, resimleri ve çizimleri yerinde değiştir. Tabloda bir hücreyi değiştirince yanındakiler kaymaz. Filigran, sayfa numarası, üst ve alt bilgi, bağlantı ve karekod ekle.</p></div>
-    <div><h3>Sayfalar</h3><p>Birleştir, böl, sırala, döndür, kenarlarını kes. Boş sayfaları bulup siler, kitap taramasını iki sayfaya ayırır.</p></div>
-    <div><h3>Yorum ve ölçü</h3><p>Vurgula, not yaz, kaşe bas, mesafe ve alan ölç. İki belgeyi karşılaştır.</p></div>
-    <div><h3>İmza ve güvenlik</h3><p>El imzanı at ya da sertifikanla imzala. Parola koy. TC kimlik no, telefon ve IBAN gibi bilgileri dosyadan kalıcı olarak sil.</p></div>
-    <div><h3>Formlar</h3><p>Boş formdaki alanları kendisi bulur. Sayı, tarih ve kimlik numarasını denetler, toplamları hesaplar.</p></div>
-    <div><h3>Taranmış belgeler</h3><p>Sekiz dilde yazı tanır, taranmış sayfa aranabilir olur. Bilgisayarına bağlı tarayıcıdan da sayfa alır.</p></div>
-    <div><h3>Yapay zekâ</h3><p>Belgeyi özetler, sorularını yanıtlar, sayfa düzenini koruyarak çevirir. Kendi Google Gemini anahtarınla çalışır, istemezsen kapalı kalır.</p></div>
+
+<section class="bant tel" id="telefon"><div class="ic">
+  <div class="telust"><div class="basl"><h2>Kâğıdı telefonunla tara</h2><p>Telefonu kâğıdın üstünde tut. MarsPDF belgeyi bulur, sabit durunca çeker, kenarlarını keser ve gölgeleri siler.</p></div><div class="karekod"><img src="telefon/karekod.svg" width="132" height="132" alt="Telefon uygulamasını açan karekod"><div><b>Telefonunda aç</b><p><a href="telefon/">marspdf.github.io/telefon</a><br>Mağazadan indirmen gerekmez.</p></div></div></div>
+  <div class="dort" tabindex="0" role="group" aria-label="Telefon uygulamasından ekranlar">
+    <figure><div class="tlf"><img src="resim/tel-kamera.webp" width="640" height="1385" alt="Kamera ekranı: belgenin kenarları bulunmuş, 'Sabit tut, çekiyorum' yazıyor" loading="lazy"></div><figcaption><h3>Deklanşöre basman gerekmez</h3><p>Kâğıt, kitap, kimlik kartı, kartvizit ve beyaz tahta için ayrı seçenek var.</p></figcaption></figure>
+    <figure><div class="tlf"><img src="resim/tel-sayfa.webp" width="640" height="1385" alt="Çekilen sayfa düzeltilmiş, altta kırpma ve süzgeç düğmeleri" loading="lazy"></div><figcaption><h3>Sayfa düzelmiş gelir</h3><p>Kırp, döndür, süzgeç seç. Birkaç sayfayı tek PDF yap.</p></figcaption></figure>
+    <figure><div class="tlf"><img src="resim/tel-ana.webp" width="640" height="1385" alt="Ana sayfa: son belgeler kapak resimleriyle" loading="lazy"></div><figcaption><h3>Belgelerin elinin altında</h3><p>Yazıları tanır, içinde arama yapabilirsin. İnternetsiz de çalışır.</p></figcaption></figure>
+    <figure><div class="tlf"><img src="resim/tel-imza.webp" width="640" height="1385" alt="İmza ekranı: imza parmakla çizilmiş" loading="lazy"></div><figcaption><h3>Parmağınla imzala</h3><p>Sonra WhatsApp'tan ya da e-postayla gönder.</p></figcaption></figure>
   </div>
 </div></section>
+
 <section class="bant gecis" id="aktarim"><div class="ic">
-  <div><h2>Telefonda tara, bilgisayarına gönder</h2><p>Bilgisayardaki QR kodu telefonunla bir kez okut, ikisi bağlanır. Google hesabı ve aynı Wi-Fi gerekmez. Bilgisayar kapalıysa belge şifreli olarak bekler, MarsPDF açılınca iner.<!--google--> İstersen iki cihazda aynı Google hesabıyla giriş yapıp kendi Drive'ını da kullanabilirsin.<!--/google--></p></div>
-  <ol><li>Bilgisayarda "Telefonu bağla"ya tıkla<small>Ekrana bir QR kod gelir.</small></li><li>Kodu telefonunla okut<small>Bunu yalnızca bir kez yaparsın.</small></li><li>Tara ve "Bilgisayara gönder"e dokun<small>Belge bilgisayarında açılır.</small></li></ol>
+  <div class="basl"><h2>Telefonda tara, bilgisayarında aç</h2><p>Kendine e-posta atman, kablo takman gerekmez. Bir kez QR kodla bağlarsın, sonra tek dokunuşla gönderirsin.</p></div>
+  <ol class="uc">
+    <li><img src="telefon/rehber/telefon-1.webp" width="1456" height="910" alt="Bilgisayarda 'Telefonu bağla' penceresi ve QR kod" loading="lazy"><div><h3>QR kodu bir kez okut</h3><p>Bilgisayarda "Telefonu bağla"ya tıkla, çıkan kodu telefonunla okut.</p></div></li>
+    <li><img src="telefon/rehber/telefon-2.webp" width="1456" height="910" alt="Telefonda belge taranıyor" loading="lazy"><div><h3>Telefonunla tara</h3><p>Telefonundaki hazır bir dosyayı da gönderebilirsin.</p></div></li>
+    <li><img src="telefon/rehber/telefon-3.webp" width="1456" height="910" alt="Telefonda 'Bilgisayara gönder' düğmesi, arkada belge bilgisayarda açılmış" loading="lazy"><div><h3>"Bilgisayara gönder"e dokun</h3><p>Belge birkaç saniyede bilgisayarında açılır.</p></div></li>
+  </ol>
+  <p class="not">Google hesabı ve aynı Wi-Fi gerekmez. Bilgisayar kapalıysa belge şifreli olarak bekler, MarsPDF açılınca iner.<!--google--> İstersen iki cihazda aynı Google hesabıyla giriş yapıp kendi Drive'ını da kullanabilirsin.<!--/google--></p>
 </div></section>
-<section class="bant"><div class="ic iki">
-  <div><h2>Belgelerin sende kalır</h2><ul><li>Belgeler kendi cihazında açılır ve işlenir.</li><li>Telefonla bilgisayar arasında giden belgeyi başkası açamaz: şifresi yalnızca iki cihazında durur, aradaki kopya karşıya ulaşınca silinir.</li><li>Üye olman gerekmez, Google hesabı da şart değil.</li><li>Program kullanım bilgisi toplamaz, reklam göstermez.</li></ul><p><a href="gizlilik/">Gizlilik metninin tamamı</a></p></div>
-  <div><!--indir--><h2>Windows'a kurulum</h2><ol><li>"Windows için indir"e tıkla ve inen dosyayı aç.</li><li>Windows "Bilgisayarınızı korudu" derse "Ek bilgi"ye, sonra "Yine de çalıştır"a tıkla. Programın ücretli bir geliştirici imzası olmadığı için bu uyarı çıkıyor.</li><li>Sihirbazdaki adımları izle. MarsPDF Başlat menüsüne eklenir, istediğinde Windows ayarlarından kaldırabilirsin.</li></ol><!--guncelle--><p>MarsPDF 0.6 zaten kuruluysa baştan kurman gerekmez: <a href="{{GUNCELLE}}">{{YENI}} güncellemesini indir</a> ({{GBOY}} MB).</p><!--/guncelle--><!--/indir--><!--indirsiz--><h2>Açık kaynak</h2><ul><li>Programın bütün kodu GitHub'da. İnceleyebilir, değiştirebilir ve kendin derleyebilirsin.</li><li>MIT lisansı ile dağıtılıyor, iş yerinde de ücretsiz kullanabilirsin.</li><li>Bir sorun bulursan GitHub'dan ya da e-postayla yaz.</li></ul><p><a href="https://github.com/MarsPDF/marspdf.github.io">GitHub'daki kaynak kod</a></p><!--/indirsiz--></div>
+
+<section class="bant" id="rehber"><div class="ic">
+  <div class="basl"><h2>Nasıl kullanılır?</h2><p>En çok yapılan işler, her adımı resimle. Aynı rehber programın ana sayfasında da var.</p></div>
+  <div class="kon">{{KONULAR}}</div>
+</div></section>
+
+<section class="bant ic2" id="hepsi"><div class="ic">
+  <div class="basl"><h2>Bütün özellikler</h2></div>
+  <div class="hepsi">{{OZELLIKLER}}</div>
+</div></section>
+
+<section class="bant sende"><div class="ic">
+  <div class="basl"><h2>Belgelerin sende kalır</h2><p>Açma, düzenleme, dönüştürme ve yazı tanıma kendi cihazında yapılır. <a href="gizlilik/">Gizlilik metninin tamamı</a></p></div>
+  <ul>
+    <li>{{ic:hard-drive}}<h3>Sunucuya yüklenmez</h3><p>Belgelerin senin klasörlerinde durur, MarsPDF kopyasını almaz.</p></li>
+    <li>{{ic:lock}}<h3>Yolda şifreli</h3><p>Telefondan bilgisayara giden belgenin şifresi yalnızca iki cihazında durur. Aradaki kopya ulaşınca silinir.</p></li>
+    <li>{{ic:eye-off}}<h3>İzlemez</h3><p>Kullanım bilgisi toplamaz, reklam göstermez.</p></li>
+    <li>{{ic:code-xml}}<h3>Kontrol edebilirsin</h3><p>Programın bütün kodu <a href="https://github.com/MarsPDF/marspdf.github.io">GitHub'da</a>.</p></li>
+  </ul>
+</div></section>
+
+<section class="bant sor" id="sorular"><div class="ic">
+  <div class="basl"><h2>Sık sorulanlar</h2><p>Cevabını bulamazsan <a href="mailto:theselogic@gmail.com">e-posta yaz</a>.</p></div>
+  <div>
+    <details open><summary>MarsPDF gerçekten ücretsiz mi?</summary><p>Evet. Bütün özellikleri ücretsiz, iş yerinde de kullanabilirsin. Program içinde satın alma, deneme süresi ve reklam yok.</p></details>
+    <details><summary>Kurarken Windows neden uyarı gösteriyor?</summary><p>Programın ücretli bir geliştirici imzası yok, Windows bu yüzden "Bilgisayarınızı korudu" diyor. "Ek bilgi"ye, sonra "Yine de çalıştır"a tıkla.</p></details>
+    <details><summary>Belgelerim internete gidiyor mu?</summary><p>Hayır, işlemler kendi cihazında yapılır. Belge yalnızca sen telefonundan bilgisayarına gönderirsen ya da Google Drive ve yapay zekâ özelliklerini kullanırsan cihazından çıkar.</p></details>
+    <details><summary>Telefon uygulamasını nasıl yüklerim?</summary><p>Mağazada araman gerekmez. Telefonunda <a href="telefon/">marspdf.github.io/telefon</a> adresini aç ve "Yükle"ye dokun. iPhone'da Paylaş menüsünden "Ana Ekrana Ekle"yi seç.</p></details>
+    <details><summary>Yeni sürüm çıkınca baştan mı kuracağım?</summary><p>Hayır. Program yeni sürümü kendisi bulur, "Güncelle"ye tıklaman yeter. Telefon uygulaması açılınca kendini yeniler.</p></details>
+    <details><summary>Mac'te ya da Linux'ta çalışır mı?</summary><p>Bilgisayar programı şimdilik yalnızca Windows 10 ve 11 için. Telefon uygulaması Android ve iPhone'da çalışır.</p></details>
+    <details><summary>Yapay zekâ özellikleri için ne gerekiyor?</summary><p>Kendi Google Gemini anahtarın. Anahtar girmezsen bu özellikler kapalı kalır, gerisi aynen çalışır.</p></details>
+  </div>
+</div></section>
+
+<section class="bant son" id="indir"><!--@tepe--><div class="ic">
+  <div class="basl"><h2>MarsPDF'i indir</h2><p>Şu anki sürüm {{YENI}}. <a href="yenilikler/" style="color:#ffb79f">Neler yeni?</a></p></div>
+  <div class="ikili">
+    <div class="ik"><h3>Bilgisayar</h3><!--indir--><a class="dgm ana" href="{{INDIR}}">{{ic:monitor-down}}<span>Windows için indir<small>Windows 10 ve 11, 64 bit</small></span></a>
+      <ol><li><span>İnen dosyayı aç.</span></li><li><span>Windows "Bilgisayarınızı korudu" derse "Ek bilgi"ye, sonra "Yine de çalıştır"a tıkla.</span></li><li><span>Sihirbazdaki adımları izle. MarsPDF Başlat menüsüne eklenir ve en yeni sürüme kendisi geçer.</span></li></ol><!--guncelle--><p>MarsPDF 0.6 zaten kurulu ama kendini güncelleyemiyorsa <a href="{{GUNCELLE}}">{{YENI}} güncellemesini indir</a> ({{GBOY}} MB).</p><!--/guncelle--><!--/indir--><!--indirsiz--><p>Kurulum dosyası hazırlanıyor. Bu arada programı <a href="https://github.com/MarsPDF/marspdf.github.io">GitHub'daki kaynak koddan</a> derleyebilirsin.</p><!--/indirsiz--></div>
+    <div class="ik"><h3>Telefon</h3><a class="dgm yan" href="telefon/">{{ic:smartphone}}<span>Telefonda aç<small>Android ve iPhone</small></span></a><div class="kr2"><img src="telefon/karekod.svg" width="140" height="140" alt="Telefon uygulamasını açan karekod"><p>Telefonunun kamerasını koda tut. Açılan sayfada "Yükle"ye dokunursan MarsPDF uygulamalarının arasına eklenir.</p></div></div>
+  </div>
 </div></section>
 </main>
-<footer class="alt bant"><div class="ic"><span>MarsPDF'i SE Logic yapıyor. Açık kaynak, MIT lisansı.</span><a href="https://github.com/MarsPDF/marspdf.github.io">Kaynak kod</a><a href="gizlilik/">Gizlilik</a><a href="mailto:theselogic@gmail.com">theselogic@gmail.com</a></div></footer>
+<!--@alt-->
 </body>
 </html>

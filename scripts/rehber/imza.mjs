@@ -1,0 +1,6 @@
+// Resimlerde ve videolarda kullanılan uydurma imza
+const uyu = t => new Promise(r => setTimeout(r, t));
+// imza: elle çizilmiş gibi
+export const IMZA = [[[.33, .2], [.24, .13], [.15, .22], [.13, .42], [.19, .5], [.27, .46], [.17, .5], [.1, .68], [.16, .82], [.27, .76], [.36, .58], [.41, .3], [.42, .14], [.38, .2], [.38, .5], [.41, .7], [.46, .62], [.48, .52], [.48, .68], [.52, .7], [.56, .5], [.62, .24], [.64, .12], [.6, .14], [.57, .44], [.58, .7], [.64, .68], [.7, .56], [.78, .6], [.9, .5]], [[.3, .9], [.5, .84], [.72, .82], [.88, .78]]];
+export const imzaCiz = async (s, bekle = 0) => { const b = await s.w.locator('canvas.sign').boundingBox(), P = ([x, y]) => [b.x + x * b.width, b.y + y * b.height]; for (const l of IMZA.map(egri)) { await s.w.mouse.move(...P(l[0])); await s.w.mouse.down(); for (const q of l.slice(1)) { await s.w.mouse.move(...P(q)); if (bekle) await uyu(bekle); } await s.w.mouse.up(); } };
+const egri = l => l.flatMap((p, i) => { if (i === l.length - 1) return [p]; const a = l[i - 1] || p, b = l[i + 1], c = l[i + 2] || b; return Array.from({ length: 8 }, (_, k) => { const t = k / 8; return [0, 1].map(d => .5 * (2 * p[d] + (b[d] - a[d]) * t + (2 * a[d] - 5 * p[d] + 4 * b[d] - c[d]) * t * t + (3 * p[d] - a[d] - 3 * b[d] + c[d]) * t ** 3)); }); }); // noktaların arasından geçen yumuşak eğri
