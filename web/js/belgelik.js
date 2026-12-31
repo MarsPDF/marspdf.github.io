@@ -12,9 +12,9 @@ const sirala = () => B.belge.sort((a, b) => b.zaman - a.zaman);
 export async function yukle() { [B.belge, B.klasor] = await Promise.all([store.all('belge'), store.all('klasor')]); sirala(); B.klasor.sort((a, b) => a.ad.localeCompare(b.ad, 'tr', { numeric: true })); }
 
 // ---------- kapak: ilk sayfanın küçük resmi ----------
-export async function kapak(bytes) { // -> {n, kucuk, kilit}
+export async function kapak(bytes, en = 420, boy = 600) { // -> {n, kucuk, kilit}
   let g, kilit = false; try {
-    g = openBytes(bytes); g.onPassword = () => { kilit = true; g.destroy(); }; const pdf = await g.promise, p = await pdf.getPage(1), v = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: Math.min(420 / v.width, 600 / v.height) }), c = document.createElement('canvas'); c.width = Math.max(1, vp.width | 0); c.height = Math.max(1, vp.height | 0);
+    g = openBytes(bytes); g.onPassword = () => { kilit = true; g.destroy(); }; const pdf = await g.promise, p = await pdf.getPage(1), v = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: Math.min(en / v.width, boy / v.height) }), c = document.createElement('canvas'); c.width = Math.max(1, vp.width | 0); c.height = Math.max(1, vp.height | 0);
     await p.render({ canvas: c, viewport: vp, background: '#fff' }).promise; const kucuk = await new Promise(r => c.toBlob(r, 'image/jpeg', .82)); c.width = c.height = 0; return { n: pdf.numPages, kucuk, kilit: 0 };
   } catch (e) { if (!kilit) console.warn('kapak', e); return { n: null, kucuk: null, kilit: kilit ? 1 : 0, bozuk: kilit ? 0 : 1 }; } finally { g?.destroy().catch?.(() => {}); }
 }

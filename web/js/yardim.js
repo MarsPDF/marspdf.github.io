@@ -53,4 +53,6 @@ export function help(at = 'basla', yeni) { // yeni: hazır bekleyen sürümün k
   const item = ([id, t, ic]) => h('button', { type: 'button', 'data-id': id, onclick: () => show(id) }, icon(ic, 18), h('span', {}, t)); nav.append(...groups.map(g => item([g.id, g.t, g.ic])), h('hr'), ...extra.map(item));
   d.append(h('header', {}, h('b', {}, 'Yardım'), h('label.hseek', {}, icon('search', 16), q), iconBtn('x', 'Kapat', close)), nav, body); d.onclick = e => { if (e.target === d) close(); }; d.addEventListener('close', () => d.remove()); d.addEventListener('keydown', e => e.stopPropagation()); document.body.append(d); d.showModal(); show(groups.some(g => g.id === at) || extra.some(e => e[0] === at) ? at : 'basla'); (isTouch ? body : q).focus(); // telefonda klavye kendiliğinden açılmasın
 }
+export function yardimAra(s) { help(); const q = document.querySelector('dialog.help input[type=search]'); if (s) { q.value = s; q.dispatchEvent(new Event('input')); } }
+export const calistir = id => start(id);
 export function openTopic(a) { help(a.id); const d = document.querySelector('dialog.help'); for (const x of d.querySelectorAll('.qa')) { x.open = x.querySelector('summary').textContent === a.q; if (x.open) x.scrollIntoView({ block: 'nearest' }); } }

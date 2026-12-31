@@ -158,3 +158,16 @@ export async function read(p) {
   for (const a of await pg.getAnnotations().catch(() => [])) if (a.subtype === 'Link' && (a.url || a.dest) && a.rect) { const [x, y, w, h] = p.viewRect(a.rect); out.links.push({ x0: x, y0: y, x1: x + w, y1: y + h, url: a.url && /^(https?|mailto|tel|ftp):/i.test(a.url) ? a.url : null, dest: a.dest }); }
   return out;
 }
+
+// ---------- harflerin kesin yeri: arama işareti, vurgu ve karartma harfin üstüne tam otursun (yazı öğesinin enini harf sayısına bölmek geniş ve dar harflerde kayar)
+const HARF = new WeakMap();
+export function harfler(p) { if (!p.pdf) return Promise.resolve([]); const k = p.vp(1).transform.join(), o = HARF.get(p.pdf); if (o?.k === k) return o.v; const v = read(p).then(r => r.chars.filter(c => !c.sp && c.u && Math.abs(c.a) < .035)).catch(e => { console.warn('harf yerleri', e); return []; }); HARF.set(p.pdf, { k, v }); return v; }
+const duzle = u => u.normalize('NFKC');
+export function aralik(H, g, a, z) { // g: {t: yazı, b: [x, y, en, boy]}, a-z: harf aralığı -> [x, y, en, boy]; yazı harflerle birebir eşleşmezse null
+  if (g.h === undefined) { const [x, y, w, h] = g.b, o = Array(g.t.length).fill(null); let k = 0, son = null; const bos = () => { while (k < g.t.length && /[\s\u00ad]/.test(g.t[k])) k++; };
+    g.h = o; for (const c of H.filter(c => { const m = (c.x + c.x1) / 2; return m > x - .5 && m < x + w + .5 && c.y > y + h * .3 && c.y < y + h * 1.2; }).sort((m, n) => m.x - n.x)) {
+      if (son && son.u === c.u && Math.abs(c.x - son.x) < .08 * c.s) continue; son = c; const u = duzle(c.u), n = u.length; for (let i = 0; i < n; i++) { bos(); if (k >= g.t.length || duzle(g.t[k]) !== u[i]) { g.h = null; break; } o[k++] = [c.x + (c.x1 - c.x) * i / n, c.x + (c.x1 - c.x) * (i + 1) / n]; } if (!g.h) break; }
+    bos(); if (k < g.t.length) g.h = null; }
+  if (!g.h) return null; const l = g.h.slice(a, z).filter(Boolean); return l.length ? [l[0][0], g.b[1], l.at(-1)[1] - l[0][0], g.b[3]] : null; }
+export function gerilmis(H, [A, B]) { // iki satırlık paragraf iki yana yaslı mı: sözcük araları üst satırda belirgin genişse {evet}, eşitse {hayır}, okunamazsa null
+  const ara = l => { const b = l.base, s = l.size, C = H.filter(c => Math.abs(c.y - b) < .25 * s && c.x > l.x - 1 && c.x1 < l.r + 1).sort((m, n) => m.x - n.x), g = []; for (let i = 1; i < C.length; i++) { const d = (C[i].x - C[i - 1].x1) / s; if (d > .12) g.push(d); } g.sort((m, n) => m - n); return g.length ? g[g.length >> 1] : null; }, a = ara(A), b = ara(B); return a && b ? a > b * 1.1 : null; }

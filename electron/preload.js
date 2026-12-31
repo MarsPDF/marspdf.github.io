@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const call = (c, ...a) => ipcRenderer.invoke(c, ...a).then(r => { if (r && r.__err) throw Object.assign(new Error(r.__err), { quit: r.quit, kalici: r.kalici }); return r; }), on = (c, cb) => { const f = (_, ...a) => cb(...a); ipcRenderer.on(c, f); return () => ipcRenderer.off(c, f); };
 contextBridge.exposeInMainWorld('native', {
   pickOpen: () => call('pickOpen'), pickSave: name => call('pickSave', name), save: (p, b) => call('save', p, b),
-  recents: () => call('recents'), openRecent: p => call('openRecent', p), initial: () => call('initial'),
+  recents: () => call('recents'), recentBytes: p => call('recentBytes', p), openRecent: p => call('openRecent', p), initial: () => call('initial'),
   pathOf: f => { const p = webUtils.getPathForFile(f); if (p) ipcRenderer.send('dropped', p); return p || null; },
   onClose: cb => { ipcRenderer.on('closing', () => { ipcRenderer.send('closing'); cb(); }); }, closeReply: ok => ipcRenderer.send('closing', ok), full: on => call('full', on), pdfFromHtml: (s, o) => call('pdfFromHtml', s, o), pdfFromUrl: (u, o) => call('pdfFromUrl', u, o), pdfFromFile: (p, o) => call('pdfFromFile', p, o),
   pickAny: o => call('pickAny', o), pickDir: t => call('pickDir', t), readFile: p => call('readFile', p), openPicked: p => call('openPicked', p), saveIn: (d, n, b, s) => call('saveIn', d, n, b, s), saveBeside: (p, n, b) => call('saveBeside', p, n, b), gelen: (n, b, e) => call('gelen', n, b, e), gelenYer: (op, v) => call('gelenYer', op, v), openPath: p => call('openPath', p), showPath: p => call('showPath', p),

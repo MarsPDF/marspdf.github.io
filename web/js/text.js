@@ -51,11 +51,11 @@ export function blocksOf(items, sep) { // parçaların tablo hücresi (cell), s�
   return blocks;
 }
 const gaps = l => { let s = 0, n = 0; l.it.forEach((i, k) => { const g = k ? i.box[0] - l.it[k - 1].box[0] - l.it[k - 1].box[2] : 0; if (g > i.size * .13) { s += g; n++; } }); return n ? s / n : 0; };
-export function blockText(b, style) { // blok -> düzenlenebilir yazı öğesi; style(item) = {b,i,f,c}
+export function blockText(b, style, gergin = null) { // blok -> düzenlenebilir yazı öğesi; style(item) = {b,i,f,c}; gergin: iki satırlık paragrafta sözcük araları gerilmiş mi (bilinmiyorsa null)
   const L = b.lines, n = L.length, near = (k, list) => { const v = list.map(k), m = Math.max(...v) - Math.min(...v); return m < 1.6; }, first = L[0]; let align = 'left';
   const body = n > 2 ? L.slice(1) : L; if (n > 1) { if (near(l => l.x, body)) align = n > 2 && near(l => l.r, L.slice(0, -1)) ? 'justify' : 'left'; else if (near(l => (l.x + l.r) / 2, L)) align = 'center'; else if (near(l => l.r, L)) align = 'right'; }
   const stretch = l => l.it.reduce((a, i) => a + i.box[2], 0) / (l.it.reduce((a, i) => a + width(i.str, { ...style(i), s: i.size }), 0) || 1);
-  if (n === 2 && align === 'left' && Math.abs(L[0].x - L[1].x) < 1.6 && L[1].r < L[0].r - first.size && (stretch(L[0]) / stretch(L[1]) > 1.008 || (gaps(L[1]) && gaps(L[0]) > 1.15 * gaps(L[1])))) align = 'justify'; // iki satırlık paragrafta boşlukların gerilmesinden anlaşılır
+  if (n === 2 && align === 'left' && Math.abs(L[0].x - L[1].x) < 1.6 && L[1].r < L[0].r - first.size && (gergin ?? (stretch(L[0]) / stretch(L[1]) > 1.02 || (gaps(L[1]) && gaps(L[0]) > 1.15 * gaps(L[1]))))) align = 'justify'; // iki satırlık paragrafta sözcük aralarının gerilmesinden anlaşılır; aralar okunamadıysa satırın eninden (harf aralıkları tek başına yüzde 1,5'e kadar oynatır)
   const runs = [], add = (t, st) => { const p = runs[runs.length - 1]; if (p && ['b', 'i', 'f', 's', 'c'].every(k => p[k] === st[k])) p.t += t; else runs.push({ ...st, t }); }; let meas = 0, real = 0;
   L.forEach((l, li) => {
     if (align === 'justify' && li === n - 1) meas = real = 0; // iki yana yaslı satırların boşlukları gerilmiştir, ölçüyü son satır verir
