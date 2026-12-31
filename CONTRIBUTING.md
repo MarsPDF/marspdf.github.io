@@ -107,7 +107,7 @@ Modeller WebAssembly ile işçi (worker) içinde çalışır. Eğitilmiş ağır
 
 **Uygulama kilidi.** Açılınca belgeler, kapaklar ve içlerindeki yazı AES-256-GCM ile şifrelenir. Anahtar rastgeledir. Paroladan PBKDF2 (SHA-256, 600.000 tur) ile, istenirse parmak izinden WebAuthn PRF ile türetilen anahtarlar onu ayrı ayrı sarar. Klasördeki ve Drive'daki ikinci kopyalar şifrelenmez.
 
-**Yazı seçme.** Belgenin yazısı telefonda tarayıcının seçimine kapalıdır (`user-select: none`): açık olsa Android'in Kopyala/Çevir menüsü sayfanın, Chrome'un arama paneli de alt menünün üstünü kapatır. Seçimi `telsecim.js` yapar: basılı tutulan sözcüğü bulur, uçlardaki tutamaklar genişletir, işlemler alt çubukta çıkar. Seçim sayfa, yazı parçası ve harf sırası olarak tutulur, bu yüzden yakınlaştırınca kaybolmaz. Uygulama yüklenince ekran dik kalır (`manifest.webmanifest`), telefon kâğıdın üstünde yatık tutulurken yan dönmez.
+**Yazı seçme.** Belgenin yazısı telefonda tarayıcının seçimine kapalıdır (`user-select: none`): açık olsa Android'in Kopyala/Çevir menüsü sayfanın, Chrome'un arama paneli de alt menünün üstünü kapatır. Seçimi `telsecim.js` yapar: basılı tutulan sözcüğü bulur, uçlardaki tutamaklar genişletir, işlemler alt çubukta çıkar. Seçim sayfa, yazı parçası ve harf sırası olarak tutulur, bu yüzden yakınlaştırınca kaybolmaz; uzaktaki sayfanın yazısı bellekten atılınca son bilinen yerleri kullanılır, kopyalama ve vurgulama birkaç sayfa boyunca eksiksiz çalışır. Uygulama yüklenince ekran dik kalır (`manifest.webmanifest`), telefon kâğıdın üstünde yatık tutulurken yan dönmez.
 
 **Geri tuşu.** Açık her ekran `geri.js` yığınında bir kattır. Android'de Chrome dokunulmadan eklenen geçmiş kayıtlarını atladığı için geçmişin yanında `CloseWatcher` da kullanılır.
 
