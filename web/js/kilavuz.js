@@ -108,10 +108,13 @@ export const KEYS = [
   ['Gezinme', [['PageUp / PageDown', 'Önceki, sonraki sayfa'], ['Home / End', 'Belgenin başı, sonu'], ['Ctrl+G', 'Sayfaya git'], ['Alt+Sol / Sağ ok', 'Önceki yere dön, ileri git'], ['Ctrl+B', 'Buraya yer imi koy']]],
   ['Görünüm', [['Ctrl+artı / eksi', 'Büyüt, küçült'], ['Ctrl+0', 'Tam sayfa'], ['Ctrl+1', 'Gerçek boyut'], ['Ctrl+2', 'Genişliğe sığdır'], ['F11', 'Tam ekran']]],
 ];
-export const NEWS = [ // sonuna '', 'pc' yazılan sürüm telefonda gösterilmez
+export const NEWS = [ // sonuna '', 'pc' yazılan telefonda, '', 'tel' yazılan programda gösterilmez (programınki önce yazılır)
   ['0.6.5', 'Aralık 2026', [
     ['İlk kendini güncelleme', 'Programın bu sürüme kendisi geçtiyse güncelleme bu bilgisayarda ve bu ağda çalışıyor demektir. Başka değişiklik yok.'],
   ], '', 'pc'],
+  ['0.6.5', 'Aralık 2026', [
+    ['Belgeler listesi', 'Liste görünümünde her belge ayrı bir kartta duruyor.'],
+  ], '', 'tel'],
   ['0.6.4', 'Aralık 2026', [
     ['Program kendini güncelliyor', 'Bilgisayardaki program yeni sürümü kendisi buluyor. "Güncelle"yi seçince birkaç saniye kapanıp yeni sürümle ve açık belgelerinle geri açılıyor, dosya taşımak gerekmiyor.'],
     ['Telefonun geri hareketi', 'Telefonda ekranın kenarından geri kaydırınca ya da geri tuşuna basınca uygulama kapanmıyor, her ekranda bir adım geri gidiyor.'],

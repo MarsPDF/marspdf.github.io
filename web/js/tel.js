@@ -46,7 +46,7 @@ const dug = (ic, ad, fn, cls) => { const b = iconBtn(ic, ad, fn, cls); b.replace
 const ust = ({ sol, baslik, logo }, ...sag) => h('header.ustbar', {}, sol, logo && h('img.logo', { src: 'icon.svg', alt: '' }), h('h1', {}, baslik), h('span.grow'), sag);
 const govde = (...k) => h('div.govde', {}, ...k), bolum = (ad, ...sag) => h('div.bolum', {}, h('h2', {}, ad), h('span.grow'), sag);
 const GUN = 864e5; export function gun(t) { const d = new Date(t), s = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), b = new Date(); b.setHours(0, 0, 0, 0); return t >= +b ? `Bugün ${s}` : t >= b - GUN ? `Dün ${s}` : d.toLocaleDateString('tr-TR', d.getFullYear() === b.getFullYear() ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short', year: 'numeric' }); }
-const bilgi = (b, kisa) => [gun(b.zaman), b.n && `${b.n} sayfa`, !kisa && fmtSize(b.boy)].filter(Boolean).join(' · ');
+const bilgi = (b, kisa) => [gun(b.zaman), b.n && `${b.n} sayfa`, !kisa && fmtSize(b.boy)].filter(Boolean).map(x => x.replace(/ /g, '\u00a0')).join(' · '); // satır yalnızca noktalardan bölünür
 const durum = b => b.pc?.d === 'sira' && !b.pc.sessiz ? TA.durum(b) : A.okunan() === b.id ? ['scan-text', 'Yazılar tanınıyor'] : TA.durum(b) || (b.gonder ? ['cloud-upload', 'Gönderilmeyi bekliyor'] : b.bulut ? ['cloud', 'Drive\'da'] : null);
 function kapak(b) { const u = resim(b); return h('span.kapak' + (u ? '' : '.bos'), {}, u ? h('img', { src: u, alt: '', loading: 'lazy', draggable: false }) : icon(b.kilit ? 'lock' : 'file-text', 26)); }
 const yazi = (b, kisa) => { const d = durum(b); return h('span.bb', {}, h('b', {}, b.ad), h('small', {}, bilgi(b, kisa)), d && h('small.dur', {}, icon(d[0], 13), d[1])); };
