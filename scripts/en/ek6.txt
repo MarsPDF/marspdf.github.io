@@ -732,3 +732,4 @@ Kalınlık azalt => Thinner
 Kalınlık artır => Thicker
 Tarama düzeni => Scan tidy-up
 Gönderilecek evrak => Ready to send
+Kaydet (Ctrl+S) => Save (Ctrl+S)

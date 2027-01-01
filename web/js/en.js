@@ -4517,4 +4517,5 @@ export default [["Belgeler","Documents"],
 ["Birkaç işi art arda yapmak için iş zinciri kur.","To run several jobs in a row, set up a workflow."],
 ["İş zincirleri","Workflows"],
 ["Kalınlık azalt","Thinner"],
-["Kalınlık artır","Thicker"]];
+["Kalınlık artır","Thicker"],
+["Kaydet (Ctrl+S)","Save (Ctrl+S)"]];
