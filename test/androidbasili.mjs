@@ -29,11 +29,14 @@ const M = (k, x, y) => sh(`input motionevent ${k} ${x} ${y}`), px = ([x, y, d]) 
 const tut = async (sec, ms, f) => { const [x, y] = px(await yer(sec)); M('DOWN', x, y); await uyu(ms); const r = await f?.(); M('UP', x, y); await uyu(700); return r; };
 const src = () => js(`(() => { const k = document.querySelector('.kaydir'); return [[...document.querySelectorAll('.yaprak img')][Math.round(k.scrollLeft / k.clientWidth)].src, !!document.querySelector('.ilkh.on')]; })()`);
 try {
-  await basla(); let m = await tut('.nasil img', 1300, () => { ekran('1-ana'); return menu(); }); ok('ana sayfadaki resimde menü yok', !m.length, m); console.log('  durum:', await dur());
+  await basla(); await js(`(globalThis.CM = [], addEventListener('contextmenu', e => CM.push(e.target.tagName + ' ' + e.defaultPrevented)), 1)`); let m = await tut('.nasil img', 1300, () => { ekran('1-ana'); return menu(); }); ok('ana sayfadaki resimde menü yok', !m.length, m); console.log('  durum:', await dur());
   if (await js("!!document.querySelector('dialog[open]')")) { await geri.tus(); } await cek(); await bitti(); await uyu(1500); const a = await src(); ekran('2-tarama');
   let t = await tut('.yaprak img', 3000, async () => { const s = await src(); ekran('3-basili'); return [s, menu()]; }), b = await src(); ok('sayfada menü yok', !t[1].length, t[1]); ok('ilk hâli göründü', t[0][0] !== a[0] && t[0][1], t[0]); ok('bırakınca eski hâline döndü', b[0] === a[0] && !b[1], b);
   m = await tut('.suz img', 1300, () => { ekran('4-gorunum'); return menu(); }); ok('görünüm resminde menü yok', !m.length, m);
+  console.log('  uzun basış olayı:', JSON.stringify(await js('globalThis.CM || []')));
   // karşılaştırma: engel olmasa menü çıkıyor mu
-  await js(`(addEventListener('contextmenu', e => e.stopImmediatePropagation(), true), 1)`); m = await tut('.yaprak img', 1500, () => { ekran('5-eski'); return menu(); }); ok('engel kalkınca menü çıkıyor (deneme geçerli)', m.length > 0, m); console.log('  menü:', m.join(' | '));
+  await js(`(addEventListener('contextmenu', e => { e.stopImmediatePropagation(); CM.push('engelsiz ' + e.target.tagName + ' ' + e.defaultPrevented); }, true), CM.length = 0, 1)`);
+  for (const [ad, yap] of [['motionevent', async ([x, y]) => { M('DOWN', x, y); await uyu(1800); }], ['swipe', async ([x, y]) => { sh(`input swipe ${x} ${y} ${x} ${y} 1400`); await uyu(900); }]]) { const q = px(await yer('.yaprak img')); await yap(q); ekran('5-' + ad); const l = menu(); console.log('  engelsiz', ad + ':', l.join(' | ') || 'menü yok', JSON.stringify(await js('CM.splice(0)'))); if (ad === 'motionevent') M('UP', ...q); await geri.tus().catch(() => {}); await uyu(600); console.log('   durum', await dur()); if (!/tarama/.test(await dur())) break; }
+  sh(`am start -W -n ${P}/com.google.android.apps.chrome.Main -a android.intent.action.VIEW -d ${U}mars-512.png`); await uyu(3500); sh(`input swipe ${EKRAN[0] >> 1} ${EKRAN[1] >> 1} ${EKRAN[0] >> 1} ${EKRAN[1] >> 1} 1400`); await uyu(900); ekran('6-duz-resim'); m = menu(); ok('düz resimde Chrome menüsü çıkıyor (deneme geçerli)', m.length > 0, m); console.log('  menü:', m.join(' | '));
 } catch (e) { ok('akış', false, e.stack); try { ekran('hata'); } catch {} }
 console.log('sayfa hataları:', hatalar.length ? hatalar.join(' | ') : 'yok'); console.log(hata ? `${hata} HATA` : 'HEPSİ TAMAM'); process.exit(0);
