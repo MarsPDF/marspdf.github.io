@@ -27,12 +27,17 @@ export function pull(o, o0, id, q, shift) { // tutamak sürüklendi: o0 başlang
   if (o.pts) o.pts = o0.pts.map(([a, b]) => [X + (a - x) * (w > .5 ? W / w : 1), Y + (b - y) * (h > .5 ? HH / h : 1)]); else Object.assign(o, { x: X, y: Y, w: W, h: HH });
 }
 
-// kırpma: r = {l,t,r,b} çerçevenin oranları
-export function cropFrame(g, o, r, k) {
+// kırpma: r = {l,t,r,b} çerçevenin oranları; sekil: çerçevenin içindeki şeklin köşeleri (0-1), bos: elle çizilecek, daha çizilmedi
+export function cropFrame(g, o, r, k, sekil, bos) {
   const G = el('g', { transform: `translate(${o.cx} ${o.cy}) rotate(${o.rot || 0}) translate(${-o.w / 2} ${-o.h / 2})`, class: 'frame crop' }), R = (isTouch ? 11 : 6) * k, x = r.l * o.w, y = r.t * o.h, w = (r.r - r.l) * o.w, h = (r.b - r.t) * o.h;
-  G.append(el('path', { d: `M0 0H${o.w}V${o.h}H0ZM${x} ${y}V${y + h}H${x + w}V${y}Z`, class: 'shade' }), el('rect', { x, y, width: w, height: h, class: 'selbox', 'stroke-width': 1.5 * k })); const mid = el('rect', { x, y, width: w, height: h, fill: 'transparent', style: 'cursor:move;pointer-events:all' }); mid._c = 'in'; G.append(mid);
+  const cizgi = sekil && 'M' + sekil.map(([u, v]) => `${x + u * w} ${y + v * h}`).join('L') + 'Z'; if (!bos) G.append(el('path', { d: `M0 0H${o.w}V${o.h}H0Z${cizgi || `M${x} ${y}V${y + h}H${x + w}V${y}Z`}`, class: 'shade' })); G.append(el('rect', { x, y, width: w, height: h, class: 'selbox', 'stroke-width': 1.5 * k })); if (cizgi) G.append(el('path', { d: cizgi, class: 'selbox', 'stroke-width': 1.5 * k }));
+  const mid = el('rect', { x, y, width: w, height: h, fill: 'transparent', style: `cursor:${bos ? 'crosshair' : 'move'};pointer-events:all;touch-action:none` }); mid._c = 'in'; G.append(mid); if (bos) return void g.append(G);
   for (const id of ALL) { const [a, b] = H8[id], c = el('circle', { cx: x + w * (a + 1) / 2, cy: y + h * (b + 1) / 2, r: R, class: 'handle', 'stroke-width': 1.5 * k, style: `cursor:${{ n: 'ns', s: 'ns', e: 'ew', w: 'ew', nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw' }[id]}-resize` }); c._c = id; G.append(c); } g.append(G);
 }
-export function pullCrop(o, r0, id, P, q) { const a = (o.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), loc = ([x, y]) => { const dx = x - o.cx, dy = y - o.cy; return [(dx * c + dy * s) / o.w + .5, (-dx * s + dy * c) / o.h + .5]; }, [x0, y0] = loc(P), [x1, y1] = loc(q), dx = x1 - x0, dy = y1 - y0, lim = (v, a, b) => Math.min(b, Math.max(a, v)), mx = 8 / o.w, my = 8 / o.h, r = { ...r0 };
+export const yerel = (o, [x, y]) => { const a = (o.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = x - o.cx, dy = y - o.cy; return [(dx * c + dy * s) / o.w + .5, (-dx * s + dy * c) / o.h + .5]; }; // sayfadaki nokta -> resmin içindeki yeri (0-1)
+export function pullCrop(o, r0, id, P, q, oran) { const [x0, y0] = yerel(o, P), [x1, y1] = yerel(o, q), dx = x1 - x0, dy = y1 - y0, lim = (v, a, b) => Math.min(b, Math.max(a, v)), mx = 8 / o.w, my = 8 / o.h, r = { ...r0 };
   if (id === 'in') { const w = r.r - r.l, h = r.b - r.t; r.l = lim(r0.l + dx, 0, 1 - w); r.t = lim(r0.t + dy, 0, 1 - h); r.r = r.l + w; r.b = r.t + h; return r; }
-  if (id.includes('w')) r.l = lim(r0.l + dx, 0, r0.r - mx); if (id.includes('e')) r.r = lim(r0.r + dx, r0.l + mx, 1); if (id.includes('n')) r.t = lim(r0.t + dy, 0, r0.b - my); if (id.includes('s')) r.b = lim(r0.b + dy, r0.t + my, 1); return r; }
+  if (id.includes('w')) r.l = lim(r0.l + dx, 0, r0.r - mx); if (id.includes('e')) r.r = lim(r0.r + dx, r0.l + mx, 1); if (id.includes('n')) r.t = lim(r0.t + dy, 0, r0.b - my); if (id.includes('s')) r.b = lim(r0.b + dy, r0.t + my, 1); return oran ? oranKutu(o, r0, r, oran, id) : r; }
+export function oranKutu(o, r0, r, oran, id = '') { // çerçeveyi en / boy oranına uydurur; tutulan kenarın karşısı yerinde kalır
+  const R = oran * o.h / o.w, sx = id.includes('w') ? -1 : id.includes('e') ? 1 : 0, sy = id.includes('n') ? -1 : id.includes('s') ? 1 : 0, cx = (r0.l + r0.r) / 2, cy = (r0.t + r0.b) / 2; let w = r.r - r.l, h = r.b - r.t; if (sx && sy ? w / R > h : sx) h = w / R; else if (sx || sy) w = h * R; else if (w / R > h) w = h * R; else h = w / R;
+  const k = Math.min(1, (sx < 0 ? r0.r : sx > 0 ? 1 - r0.l : 2 * Math.min(cx, 1 - cx)) / w, (sy < 0 ? r0.b : sy > 0 ? 1 - r0.t : 2 * Math.min(cy, 1 - cy)) / h); w *= k; h *= k; const l = sx < 0 ? r0.r - w : sx > 0 ? r0.l : cx - w / 2, t = sy < 0 ? r0.b - h : sy > 0 ? r0.t : cy - h / 2; return { l, t, r: l + w, b: t + h }; }

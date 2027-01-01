@@ -1,6 +1,7 @@
 // Ekrandan yazı alma (yalnızca bilgisayarda): seçilen yerin yazısı bu bilgisayarda okunur ve panoya kopyalanır. Sütunlar tablo olarak da kopyalanır, Excel'e yapıştırınca yerine oturur
 import { ask, toast, busy, native } from './ui.js';
 import { engine, parcalar, readOrder } from './ocr.js';
+import { patika } from './sekil.js';
 
 const orta = l => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1] || 0; }, kac = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 export function duzenle(L) { // okunan parçalar [{ t, x0, x1, y, b }] -> { metin, akan: satırları birleştirilmiş, tablo: [[hücre]] ya da null }
@@ -18,14 +19,15 @@ function tabloMu(S, B) { // satırların çoğu birden çok parçaysa ve aralar�
 const html = t => `<table>${t.map(r => `<tr>${r.map(c => `<td>${kac(c)}</td>`).join('')}</tr>`).join('')}</table>`;
 
 let motor = null, bitis; const hazirla = () => { const lang = localStorage.ocrLang || 'tur+eng'; clearTimeout(bitis); if (motor?.lang !== lang) { motor?.e.then(e => e.close(), () => {}); const m = motor = { lang, e: engine(lang, 0) }; m.e.catch(() => { if (motor === m) motor = null; }); } bitis = setTimeout(() => { motor?.e.then(e => e.close(), () => {}); motor = null; }, 180000); return motor.e; }; // seçim yapılırken motor hazırlanır, üç dakika kullanılmazsa kapanır
-export async function oku(bytes) { // resim dosyası -> { metin, akan, tablo }
-  const m = await createImageBitmap(new Blob([bytes])), P = 12, k = Math.min(1, 5000 / Math.max(m.width, m.height)), c = document.createElement('canvas'); c.width = Math.round(m.width * k) + 2 * P; c.height = Math.round(m.height * k) + 2 * P; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(m, 0, 0, 1, 1, 0, 0, c.width, c.height); x.drawImage(m, P, P, c.width - 2 * P, c.height - 2 * P); m.close(); return duzenle(await parcalar(c, await hazirla())); // kenara yapışık harfler de okunsun diye çevresine pay bırakılır
+export async function oku(bytes, yol) { // resim dosyası -> { metin, akan, tablo }; yol: elle çizilen alanın köşeleri (0-1)
+  const m = await createImageBitmap(new Blob([bytes])), P = 12, k = Math.min(1, 5000 / Math.max(m.width, m.height)), c = document.createElement('canvas'); c.width = Math.round(m.width * k) + 2 * P; c.height = Math.round(m.height * k) + 2 * P; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(m, 0, 0, 1, 1, 0, 0, c.width, c.height); const W = c.width - 2 * P, H = c.height - 2 * P, koy = () => x.drawImage(m, P, P, W, H); koy(); if (yol) { // çizilen alanın dışı, çizginin geçtiği yerlerdeki zemin rengiyle boyanır: dışarıda kalan yazı okunmasın
+    const l = yol.map(([u, v]) => [P + u * W, P + v * H]), d = x.getImageData(0, 0, c.width, c.height).data, r = [[], [], []]; for (const [a, b] of l) { const i = (Math.min(c.height - 1, Math.round(b)) * c.width + Math.min(c.width - 1, Math.round(a))) * 4; r.forEach((q, j) => q.push(d[i + j])); } x.fillStyle = `rgb(${r.map(q => orta(q)).join()})`; x.fillRect(0, 0, c.width, c.height); x.save(); patika(x, l); x.clip(); koy(); x.restore(); } m.close(); return duzenle(await parcalar(c, await hazirla())); // kenara yapışık harfler de okunsun diye çevresine pay bırakılır
 }
 let son = null, suren = false; const birlesik = () => localStorage.ekranBir === '1', yazisi = s => birlesik() ? s.akan : s.metin, kopyala = (metin, tablo) => native.ekran('kopyala', { metin, html: tablo ? html(tablo) : '' });
 export async function ekrandan({ disaridan = false, ilk = false } = {}) { // disaridan: kısayolla ya da görev çubuğundan; MarsPDF'in penceresi yerinden oynamaz, sonuç Windows bildirimiyle söylenir
   if (suren) return; suren = true; let b = null; const sus = e => { console.warn('ekran', e); toast(e.message || 'Ekranın yazısı alınamadı.', { error: true }); }; try {
     hazirla().catch(() => {}); let g; try { g = await native.ekran('sec', { gizle: !disaridan }); } catch (e) { await native.ekran('don').catch(() => {}); return sus(e); } if (!g) { if (ilk) return native.ekran('kapan'); if (!disaridan) await native.ekran('don'); return; }
-    if (!disaridan) { b = busy('Yazı okunuyor…'); await native.ekran('don'); } let s; try { s = await oku(g.bytes); } catch (e) { if (disaridan && !document.hasFocus()) native.ekran('bildir', { baslik: 'Yazı okunamadı', metin: 'Biraz sonra yeniden dene.' }); return sus(e); } finally { b?.done(); }
+    if (!disaridan) { b = busy('Yazı okunuyor…'); await native.ekran('don'); } let s; try { s = await oku(g.bytes, g.yol); } catch (e) { if (disaridan && !document.hasFocus()) native.ekran('bildir', { baslik: 'Yazı okunamadı', metin: 'Biraz sonra yeniden dene.' }); return sus(e); } finally { b?.done(); }
     if (!s.metin) { if (disaridan && !document.hasFocus()) native.ekran('bildir', { baslik: 'Yazı bulunamadı', metin: 'Seçtiğin yerde okunacak yazı yok.' }); else toast('Seçtiğin yerde yazı bulunamadı.', { action: 'Yeniden seç', onaction: () => ekrandan({ disaridan }) }); return; }
     son = s; await kopyala(yazisi(s), s.tablo); if (disaridan && !document.hasFocus()) { native.ekran('bildir', { baslik: s.tablo ? 'Tablo kopyalandı' : 'Yazı kopyalandı', metin: yazisi(s).replace(/\s+/g, ' ') }); return; } goster();
   } finally { suren = false; }

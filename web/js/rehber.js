@@ -23,6 +23,11 @@ export const KONU = [
     ['Değiştireceğin yazıya tıkla ve yaz', 'Yazı tipini, boyutunu ve rengini üstteki çubuktan değiştirebilirsin.'],
     ['Ctrl+S ile kaydet', 'Aslı kalsın istersen "Farklı kaydet"i seç.'],
   ] },
+  { id: 'alan', t: 'Alanı kare, daire ya da elle çizerek seçme', c: 'white', kapak: 2, s: [
+    ['Alan seçen bir araca tıkla', '"Alanı ört", "Kırp", "Karart" ve "Kesit al" aynı şekilleri kullanır.'],
+    ['Şekli seç ve sayfada çiz', 'Serbest çizimde basılı tutup çevresini dolan, bırakınca kapanır. Kare, daire ve çokgen de var.'],
+    ['Boş bir yere tıkla, seçim kalkar', 'İş bitince araç kendiliğinden kapanır. Peş peşe çizeceksen "Art arda" düğmesini aç.'],
+  ] },
   { id: 'imza', t: 'Belgeyi imzalama', c: 'sign', kapak: 3, s: [
     ['"Koru ve imzala" sekmesinde "İmza at"a tıkla', ''],
     ['İmzanı çiz, yaz ya da fotoğrafını yükle', 'İmzan saklanır, sonraki belgede hazır gelir.'],

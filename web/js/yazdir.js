@@ -2,7 +2,7 @@
 import { h, ask, busy, toast, native, tel, iconBtn } from './ui.js';
 import { ed } from './editor.js';
 import { Doc } from './doc.js';
-import { baked, parse } from './commands.js';
+import { baked, parse, karartSor } from './commands.js';
 import { bake, flattenAll } from './bake.js';
 import { mul } from './nesne.js';
 import { PDFDocument, PDFName, pushGraphicsState, popGraphicsState, concatTransformationMatrix, drawObject, rectangle, clip, endPath, stroke, setLineWidth, setStrokingGrayscaleColor, moveTo, lineTo, StandardFonts, rgb } from '../vendor/pdf-lib.js';
@@ -52,6 +52,7 @@ export async function impose(d, list, o, make) { // make(sizes) -> kâğıtlar
 // ---------- pencere ----------
 const load = () => { try { return JSON.parse(localStorage.yazdir || '{}'); } catch { return {}; } };
 export async function print(preset = {}) {
+  if (!await karartSor(ed.doc)) return;
   const d = ed.doc, was = { ...load(), ...preset }, n = d.pages.length, sel = d.pages.filter(p => ed.picked.has(p)); if (!(await allowed(d))) return toast('Bu belgenin sahibi yazdırmaya izin vermemiş.', { error: true });
   let src = {}, at = 0, tok = 0, last = null, shots = new Map(), printers = [], caps = new Map();
   const need = async notes => { if (src.notes === notes && src.t) return src.t; const mine = src = { notes }; shots.clear(); mine.t = await baked(null, notes === 'all' ? {} : { notes }); if (src !== mine) { mine.t.free(); return null; } return mine.t; }, done = () => { src.t?.free(); src = {}; };

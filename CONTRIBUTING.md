@@ -50,6 +50,7 @@ Electron tarafı ince tutulur. PDF ile ilgili hiçbir iş ana süreçte yapılma
 | `web/js/ui.js` | Pencere, bildirim, ilerleme, alttan açılan yaprak; başka yerde DOM yardımcıları yoktur |
 | `web/js/doc.js`, `bake.js`, `text.js`, `textops.js` | Belge modeli, PDF'e işleme, yazı yerleşimi, içerik akışını düzenleme |
 | `web/js/analiz.js`, `duzen.js`, `sutun.js` | Sayfa çözümleme: harf, satır, paragraf, sütun, tablo |
+| `web/js/sekil.js`, `sekilsec.js` | Alan şekilleri: geometri, araçların şekil düğmeleri |
 | `web/js/word.js`, `excel.js`, `sunum.js`, `htmlyaz.js`, `rtf.js`, `metin.js`, `arsiv.js` | Çeviri yazıcıları |
 | `web/js/tani.js`, `tani-is.js`, `ocr.js`, `gozden.js` | Yazı tanıma, yerleşimi, emin olunmayan kelimeleri gözden geçirme |
 | `web/js/ekran.js`, `electron/ekran.js` | Ekranda seçilen yerin yazısını ve tablosunu kopyalama |
@@ -74,6 +75,16 @@ PDF'te paragraf yoktur, yerleri belli harf grupları vardır. "Metni değiştir"
 2. Harfler kelimeye, kelimeler satıra, satırlar paragrafa ya da tablo hücresine toplanır.
 3. Tıklanan parça düzenlenebilir kutuya döner. Yazı tipi dosyada gömülüyse ve yeni harfleri içeriyorsa o kullanılır, içermiyorsa ölçüsü en yakın gömülü yazı tipi seçilir.
 4. `textops.js` akıştan yalnızca değişen harfleri çıkarır, gerisi bayt bayt aynı kalır. Yeni yazı aynı yere yazılır.
+
+## Alan seçme
+
+Örtme, karartma, kırpma, kesit alma, çizim, ölçme ve resim kırpma aynı şekil düğmelerini kullanır: dikdörtgen, kare, elips, daire, çokgen, serbest çizim. Hangi araçta hangi şeklin olduğu ve son seçim `sekilsec.js`te, geometri `sekil.js`te durur.
+
+1. Serbest çizimde farenin ya da parmağın geçtiği noktalar toplanır, gereksiz olanlar elenir, bırakınca şekil kapanır.
+2. Elips ve serbest şekil, öğenin kutusuna oranlanarak saklanır. Öğe taşınınca ya da büyütülünce şekil bozulmaz.
+3. Sayfa kırparken şeklin dışı bir kırpma yoluyla gizlenir. İçerik dosyada kaldığı için pencerede bu yazar. Resim kırparken dışarıda kalan noktalar resimden silinir.
+4. Karartmada şekle değen harfler sayfadan çıkarılır, resimlerin o bölümü boyanır. Kutunun içinde ama şeklin dışında kalan yazı durur. İşaretlenip uygulanmamış yer varken kaydetmek, göndermek ya da yazdırmak istenirse önce sorulur.
+5. Öğe konunca "Seç" aracına dönülür. Boş yere ya da sayfanın dışına tıklamak seçimi kaldırır ve araçtan çıkar. "Art arda" açıksa araç açık kalır.
 
 ## Çevirme
 

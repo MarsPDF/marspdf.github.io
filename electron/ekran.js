@@ -12,16 +12,16 @@ function pencere(x) {
   w.loadFile(path.join(__dirname, 'ekran.html')).catch(() => is?.bitir(null)); return w;
 }
 const kim = e => is?.l.find(x => x.w && !x.w.isDestroyed() && x.w.webContents === e.sender);
-ipcMain.on('ekran-hazir', e => { const x = kim(e); if (x) e.sender.send('ekran-goster', x.im.toJPEG(93), dl('Yazısını almak istediğin yeri sürükleyerek seç'), dl('Vazgeç')); });
+ipcMain.on('ekran-hazir', e => { const x = kim(e); if (x) e.sender.send('ekran-goster', x.im.toJPEG(93), { dik: dl('Yazısını almak istediğin yeri sürükleyerek seç'), serbest: dl('Yazının çevresini basılı tutup çiz'), vazgec: dl('Vazgeç'), ad: { dik: dl('Dikdörtgen'), serbest: dl('Serbest çizim') } }); });
 ipcMain.on('ekran-cizildi', e => { const x = kim(e); if (!x) return; x.w.show(); if (is.l.length < 2 || screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id === x.d.id) { x.w.focus(); x.w.webContents.focus(); } });
-ipcMain.on('ekran-bitti', (e, r) => { const x = kim(e), s = v => typeof v === 'number' && v >= 0 && v <= 1; if (x) is.bitir(r && [r.x, r.y, r.w, r.h].every(s) ? { x, r } : null); });
+ipcMain.on('ekran-bitti', (e, r) => { const x = kim(e), s = v => typeof v === 'number' && v >= 0 && v <= 1; if (x) is.bitir(r && [r.x, r.y, r.w, r.h].every(s) ? { x, r, yol: Array.isArray(r.yol) && r.yol.length > 2 && r.yol.length < 3000 && r.yol.every(q => Array.isArray(q) && q.length === 2 && q.every(s)) ? r.yol : null } : null); });
 
 exports.acik = () => !!is; exports.TUS = TUS;
-exports.sec = async (win, gizle) => { // gizle: MarsPDF'in penceresi aradan çekilsin -> { bytes, w, h }, vazgeçilince null
+exports.sec = async (win, gizle) => { // gizle: MarsPDF'in penceresi aradan çekilsin -> { bytes, w, h, yol }, vazgeçilince null
   if (is) return null; is = { l: [], bitir: () => {} }; const enb = win.isMaximized() || !win.isVisible(), kes = globalShortcut.register('Escape', () => is?.bitir(null)); let t; try {
     if (gizle && win.isVisible()) { win.hide(); await bekle(WIN ? 320 : 250); } const l = await cek(); if (!l.length) throw new Error('Ekranın görüntüsü alınamadı.');
     const s = await new Promise(ok => { is.bitir = ok; is.l = l; t = setTimeout(() => ok(null), 180000); l.forEach(pencere); }); if (!s) return null;
-    const { width: W, height: H } = s.x.im.getSize(), x = Math.min(W - 1, Math.floor(s.r.x * W)), y = Math.min(H - 1, Math.floor(s.r.y * H)), k = { x, y, width: Math.max(1, Math.min(W - x, Math.ceil(s.r.w * W))), height: Math.max(1, Math.min(H - y, Math.ceil(s.r.h * H))) }; return { bytes: s.x.im.crop(k).toPNG(), w: k.width, h: k.height };
+    const { width: W, height: H } = s.x.im.getSize(), x = Math.min(W - 1, Math.floor(s.r.x * W)), y = Math.min(H - 1, Math.floor(s.r.y * H)), k = { x, y, width: Math.max(1, Math.min(W - x, Math.ceil(s.r.w * W))), height: Math.max(1, Math.min(H - y, Math.ceil(s.r.h * H))) }; return { bytes: s.x.im.crop(k).toPNG(), w: k.width, h: k.height, yol: s.yol };
   } finally { clearTimeout(t); if (kes) globalShortcut.unregister('Escape'); const l = is.l; is = null; for (const x of l) if (x.w && !x.w.isDestroyed()) x.w.destroy(); if (gizle && !win.isDestroyed()) win._ekran = enb; }
 };
 exports.don = win => { if (win._ekran === undefined) return; const enb = win._ekran; delete win._ekran; if (enb && !win.isMaximized()) win.maximize(); win.show(); win.focus(); }; // aradan çekilen pencere geri gelir

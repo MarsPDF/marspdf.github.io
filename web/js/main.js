@@ -3,7 +3,7 @@ import { cloud } from './cloud.js';
 import { Doc } from './doc.js';
 import { bake } from './bake.js';
 import { ed, initEditor, show, commitText, updateButtons, setTool, run, setPanel, undo, goto, bulGit, kanca } from './editor.js';
-import { CMD, tabOf, ocrPages, insertPdf } from './commands.js';
+import { CMD, tabOf, ocrPages, insertPdf, karartSor } from './commands.js';
 import { setup } from './yardim.js';
 import { ACCEPT, kindOf, fromFile, fromPath, makePdf, imagesPdf, page as htmlPage, PRINT } from './pdfyap.js';
 import { registerFonts, loadFamilies } from './text.js';
@@ -76,7 +76,7 @@ async function sealed(d) { if (!d.signed || clean(d) || d._okSign) return 'ok'; 
 async function output() { await commitText(); const same = clean(cur); if (same) return same; const { bytes, warn } = await bake(cur); if (warn.length) toast('Şu form alanları kaydedilemedi: ' + warn.join(', '), { error: true }); return bytes; }
 async function save() {
   const d = cur; if (!d || saving) return false; await commitText();
-  if (d.readOnly) { toast('Şifreli PDF değiştirilemez.'); return false; } if (tel) return telKaydet(d);
+  if (d.readOnly) { toast('Şifreli PDF değiştirilemez.'); return false; } if (!await karartSor(d)) return false; if (tel) return telKaydet(d);
   if (d.path || d.cloud) { const s = await sealed(d); if (!s) return false; if (s === 'kopya') { d._okSign = true; d.name = yeniAd(d.name.replace(/\.pdf$/i, '') + ' - değiştirilmiş.pdf'); return saveAs(); } }
   if (!d.path && !d.cloud) return saveNew();
   saving = true; const b = busy('Kaydediliyor…'), mark = d.undo[d.undo.length - 1];
@@ -98,14 +98,14 @@ async function saveNew() {
   return saveAs();
 }
 async function saveAs() {
-  const d = cur; if (!d) return false; if (tel) return indirTel(); let path = null; if (native) { path = await native.pickSave(d.name); if (!path) return false; }
+  const d = cur; if (!d || !await karartSor(d)) return false; if (tel) return indirTel(); let path = null; if (native) { path = await native.pickSave(d.name); if (!path) return false; }
   const b = busy('Kaydediliyor…');
   try { const bytes = d.readOnly ? d.sources[0].bytes : await output(); if (native) { await native.save(path, bytes); d.path = path; d.cloud = null; d.name = path.split(/[\\/]/).pop(); toast('Kaydedildi.'); } else downloadBytes(d.name, bytes); d.dirty = false; d.saved = d.sid; forget(d); tabs(); show2(); return true; }
   catch (e) { fail(e, 'Kaydedilemedi: '); return false; } finally { b.done(); }
 }
-async function toPhone() { const d = cur; if (d) await AK.telefona(pdfName(d.name), async () => d.readOnly ? d.sources[0].bytes : (d === cur ? output() : (await bake(d)).bytes)); } // QR kodla bağlanan telefona, Google hesabı gerekmez
+async function toPhone() { const d = cur; if (d && await karartSor(d)) await AK.telefona(pdfName(d.name), async () => d.readOnly ? d.sources[0].bytes : (d === cur ? output() : (await bake(d)).bytes)); } // QR kodla bağlanan telefona, Google hesabı gerekmez
 async function toCloud() {
-  const d = cur; if (!d) return false; if (tel) { if (d.dirty && !await telKaydet(d)) return false; return gonder(L.bul(d.bid)); } if (!await signedIn()) return false; const b = busy("Drive'a gönderiliyor…");
+  const d = cur; if (!d || !await karartSor(d)) return false; if (tel) { if (d.dirty && !await telKaydet(d)) return false; return gonder(L.bul(d.bid)); } if (!await signedIn()) return false; const b = busy("Drive'a gönderiliyor…");
   try { const f = await cloud.create(pdfName(d.name), d.readOnly ? d.sources[0].bytes : await output(), { from: native ? 'pc' : 'telefon' }); d.cloud = { id: f.id, md5: f.md5Checksum }; d.path = null; d.name = f.name; d.dirty = false; d.saved = d.sid; forget(d); markSeen(f); tabs(); refresh(); toast("Drive'a gönderildi. Artık diğer cihazlarında da görünür."); return true; }
   catch (e) { fail(e, 'Gönderilemedi: '); return false; } finally { b.done(); }
 }

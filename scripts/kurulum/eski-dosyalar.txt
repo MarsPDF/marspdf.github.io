@@ -125,6 +125,8 @@ resources/app/web/js/resimyaz.js
 resources/app/web/js/rtf.js
 resources/app/web/js/sayfa.js
 resources/app/web/js/scan.js
+resources/app/web/js/sekil.js
+resources/app/web/js/sekilsec.js
 resources/app/web/js/sekme.js
 resources/app/web/js/sontarih.js
 resources/app/web/js/store.js
@@ -178,6 +180,10 @@ resources/app/web/rehber/ac-1.webp
 resources/app/web/rehber/ac-2.webp
 resources/app/web/rehber/ac-3.webp
 resources/app/web/rehber/ac.mp4
+resources/app/web/rehber/alan-1.webp
+resources/app/web/rehber/alan-2.webp
+resources/app/web/rehber/alan-3.webp
+resources/app/web/rehber/alan.mp4
 resources/app/web/rehber/birlestir-1.webp
 resources/app/web/rehber/birlestir-2.webp
 resources/app/web/rehber/birlestir-3.webp

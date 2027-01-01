@@ -5,7 +5,8 @@ import { Page, loadPdf, moveObj, objBox, pid } from './doc.js';
 import { guard, parse, scopeFields, scoped, normImage } from './commands.js';
 import { N, pageMatrix } from './bake.js';
 import { MM, PAPER } from './yazdir.js';
-import { PDFArray, PDFDict, PDFRef, PDFPage } from '../vendor/pdf-lib.js';
+import { PDFArray, PDFDict, PDFRef, PDFPage, PDFRawStream, PDFContentStream, decodePDFRawStream } from '../vendor/pdf-lib.js';
+import { degiyor, kutusu } from './sekil.js';
 
 const n4 = v => +(+v).toFixed(4), R = p => ((((p.pdf?.rotate || 0) + p.rot) % 360) + 360) % 360, nums = (ctx, a) => a instanceof PDFArray ? a.asArray().map(v => ctx.lookup(v)?.asNumber?.() ?? 0) : null;
 
@@ -24,9 +25,16 @@ const eachMark = (l, fn) => { for (const m of l || []) { fn(m); eachMark(m.k, fn
 export function scaleObj(o, k) { for (const q of ['x', 'y', 'w', 'h', 'cx', 'cy', 'x1', 'y1', 'x2', 'y2', 'size', 'width', 'ww']) if (typeof o[q] === 'number') o[q] *= k; if (o.rects) o.rects = o.rects.map(r => r.map(v => v * k)); if (o.pts) o.pts = o.pts.map(r => r.map(v => v * k)); if (o.words) o.words = o.words.map(([t, ...v]) => [t, ...v.map(x => x * k)]); if (o.runs) o.runs = o.runs.map(r => ({ ...r, s: r.s * k })); }
 
 // ---------- kenar kesme ----------
-export async function recrop(d, boxes) { // boxes: Map(sayfa -> kullanıcı uzayında kutu; null: kırpmayı geri al; boş sayfada [w,h,dx,dy])
-  const old = new Map([...boxes.keys()].filter(p => p.src != null).map(p => [p, p.vp(1)])), go = await remake(d, [...boxes.keys()], (doc, pg, p) => { const b = boxes.get(p), m = pg.getMediaBox(); if (b) pg.setCropBox(n4(b[0]), n4(b[1]), n4(b[2] - b[0]), n4(b[3] - b[1])); else pg.setCropBox(m.x, m.y, m.width, m.height); for (const k of ['TrimBox', 'ArtBox', 'BleedBox']) pg.node.delete(N(k)); });
-  d.change(() => { go(); for (const [p, b] of boxes) if (p.src != null) { const [x, y] = p.vp(1).convertToViewportPoint(...old.get(p).convertToPdfPoint(0, 0)); if (x || y) p.objs.forEach(o => moveObj(o, x, y)); } else if (b) { p.w = b[0]; p.h = b[1]; p.objs.forEach(o => moveObj(o, -b[2], -b[3])); } });
+const IZ = '/MPKirp BMC', ham = s => s instanceof PDFRawStream ? decodePDFRawStream(s).decode() : s instanceof PDFContentStream ? s.getUnencodedContents() : null, ara = (b, t, i = 0) => { for (; i <= b.length - t.length; i++) { let k = 0; while (k < t.length && b[i + k] === t.charCodeAt(k)) k++; if (k === t.length) return i; } return -1; };
+const icerik = pg => { pg.node.normalize(); const a = pg.node.Contents(); if (!a) return null; const c = a.clone(pg.doc.context); pg.node.set(N('Contents'), c); return c; }; // içerik dizisi başka sayfayla ortak olabilir
+function sekliKirp(pg, l) { // sayfanın içeriği çizilen şeklin dışında görünmez; yazılar ve resimler dosyada kalır. l: kullanıcı uzayında köşeler
+  const a = icerik(pg), ctx = pg.doc.context, q = t => ctx.register(ctx.flateStream(t)); if (!a) return; a.insert(0, q(`q\n${IZ}\n${l.map(([x, y], i) => `${n4(x)} ${n4(y)} ${i ? 'l' : 'm'}`).join('\n')}\nh W n\nEMC\n`)); a.push(q('\nQ\n')); }
+function sekliAc(pg) { // şekilli kırpma da geri alınır: kırpma çizgileri içerikten çıkar
+  const a = icerik(pg), ctx = pg.doc.context; if (!a) return; for (let i = 0; i < a.size(); i++) { let b = ham(a.lookup(i)), n = 0; if (!b) continue; for (let s; (s = ara(b, IZ)) >= 0;) { const z = ara(b, 'EMC', s); if (z < 0) break; const y = new Uint8Array(b.length - (z + 3 - s)); y.set(b.subarray(0, s)); y.set(b.subarray(z + 3), s); b = y; n++; } if (n) a.set(i, ctx.register(ctx.flateStream(b))); } }
+export async function recrop(d, boxes, sekil) { // boxes: Map(sayfa -> kullanıcı uzayında kutu; null: kırpmayı geri al; boş sayfada [w,h,dx,dy]); sekil: kutunun içindeki şeklin köşeleri (görünüm noktası), yoksa bütün kutu
+  const old = new Map([...boxes.keys()].filter(p => p.src != null).map(p => [p, p.vp(1)])), go = await remake(d, [...boxes.keys()], (doc, pg, p) => { const b = boxes.get(p), m = pg.getMediaBox(); if (b) { if (sekil) sekliKirp(pg, sekil.map(q => p.vp(1).convertToPdfPoint(...q))); pg.setCropBox(n4(b[0]), n4(b[1]), n4(b[2] - b[0]), n4(b[3] - b[1])); } else { pg.setCropBox(m.x, m.y, m.width, m.height); sekliAc(pg); } for (const k of ['TrimBox', 'ArtBox', 'BleedBox']) pg.node.delete(N(k)); });
+  const disinda = o => { if (o.type === 'ocr') return false; const [x, y, w, hh] = objBox(o), [X, Y, W, H] = kutusu(sekil); return x < X + W && x + w > X && y < Y + H && y + hh > Y && !degiyor(sekil, [x, y, x + w, y + hh]); }; // kutunun içinde ama şeklin dışında kalan öğe görünmesin
+  d.change(() => { go(); if (sekil) for (const p of boxes.keys()) p.objs = p.objs.filter(o => !disinda(o)); for (const [p, b] of boxes) if (p.src != null) { const [x, y] = p.vp(1).convertToViewportPoint(...old.get(p).convertToPdfPoint(0, 0)); if (x || y) p.objs.forEach(o => moveObj(o, x, y)); } else if (b) { p.w = b[0]; p.h = b[1]; p.objs.forEach(o => moveObj(o, -b[2], -b[3])); } });
 }
 async function inkBox(p) { // sayfada iz olan alan (görünüm noktası) ya da null
   const c = await toCanvas(p, 72), W = c.width, H = c.height, d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, L = new Uint8Array(W * H), hist = new Uint32Array(256); for (let i = 0; i < W * H; i++) { const v = (d[i * 4] * 2 + d[i * 4 + 1] * 5 + d[i * 4 + 2]) >> 3; L[i] = v; hist[v]++; } let half = W * H / 2, m = 0; for (; m < 255 && (half -= hist[m]) > 0; m++); const cut = Math.min(m - 18, 246), row = new Uint16Array(H), col = new Uint16Array(W); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (L[y * W + x] < cut) { row[y]++; col[x]++; } const a = l => { let i = 0, j = l.length - 1; while (i < j && l[i] < 1) i++; while (j > i && l[j] < 1) j--; return j > i ? [i, j + 1] : null; }, X = a(col), Y = a(row), k = p.size[0] / W; let b = X && Y ? [X[0] * k, Y[0] * k, X[1] * k, Y[1] * k] : null;

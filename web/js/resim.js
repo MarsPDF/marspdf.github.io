@@ -6,6 +6,7 @@ const toBytes = (c, type, q) => new Promise((ok, no) => c.toBlob(async b => b ? 
 export async function render(p, { dpi = 200, text = true, only, bg = '#ffffff' } = {}) { // sayfayı çiz; istenirse yazısız
   const [W, H] = p.size, k = Math.min(dpi / 72, Math.sqrt(40e6 / (W * H))), vp = p.vp(k), c = canvas(vp.width, vp.height); let hide = 0;
   const filter = only ? (i, l) => only(i, l) : text ? undefined : (i, l) => !TEXT_OPS.has((l?.fnArray || [])[i]);
+  if (bg !== '#ffffff') c.getContext('2d'); // pdf.js tuvali saydamlıksız açar; önce biz açarsak saydam kalır, yoksa boş yerler siyah olur
   await p.pdf.render({ canvas: c, viewport: vp, background: bg, ...(filter ? { operationsFilter: filter } : {}) }).promise; return { c, k };
 }
 export function crop({ c, k }, b, pad = 0) { const x = Math.max(0, Math.floor((b[0] - pad) * k)), y = Math.max(0, Math.floor((b[1] - pad) * k)), w = Math.min(c.width, Math.ceil((b[2] + pad) * k)) - x, h = Math.min(c.height, Math.ceil((b[3] + pad) * k)) - y, o = canvas(w, h); o.getContext('2d').drawImage(c, -x, -y); return { c: o, box: [x / k, y / k, (x + w) / k, (y + h) / k] }; }

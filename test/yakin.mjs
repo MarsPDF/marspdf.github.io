@@ -7,7 +7,7 @@ const site = s => s.js('+visualViewport.scale.toFixed(3)'), kutu = (s, sec) => s
 const resim = 1, GR = {
   async site() { // CDP'nin kıstırma hareketi tarayıcının kendi yakınlaştırmasını dener
     const s = await S.ac('/', { ayar: EL }), dene = async ad => { const e = await s.js('[innerWidth, innerHeight]'); for (const [fx, fy] of [[.5, .45], [.5, .06], [.5, .95]]) { await s.d.send('Input.synthesizePinchGesture', { x: e[0] * fx, y: e[1] * fy, scaleFactor: 2.2, relativeSpeed: 1600, gestureSourceType: 'touch' }).catch(() => {}); await uyu(200); } const k = await site(s); de(`site büyümedi: ${ad}`, k === 1, k); };
-    await dene('ana sayfa'); await s.dokun('nav.altnav button', 'Belgeler'); await dene('belgeler'); await s.dokun('nav.altnav button', 'Ayarlar'); await dene('ayarlar'); await s.dokun('nav.altnav button', 'Ana sayfa'); await ekle(s); await dene('belge'); await s.dokun('.ustbar [aria-label="Paylaş"]'); await dene('paylaş penceresi'); await s.kapat();
+    await dene('ana sayfa'); await s.dokun('nav.altnav button', 'Belgeler'); await dene('belgeler'); await s.dokun('nav.altnav button', 'Ayarlar'); await dene('ayarlar'); await s.dokun('nav.altnav button', 'Ana sayfa'); await ekle(s); await dene('belge'); await s.dokun('.dnav .gon'); await dene('paylaş penceresi'); await s.kapat();
     const t = await S.ac('/', { ayar: EL }); await cek(t); const k0 = await site(t); await t.d.send('Input.synthesizePinchGesture', { x: 200, y: 300, scaleFactor: 2, relativeSpeed: 1600, gestureSourceType: 'touch' }); de('site büyümedi: kamera', await site(t) === 1 && k0 === 1); await t.kapat();
   },
   async tarama() {

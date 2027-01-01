@@ -1,7 +1,7 @@
 // Telefonda belge ekranı: üstte ad ve kaydet, ortada önizleme, altta düzenleme menüleri. Sayfaların kendisi editor.js'te; burada yalnızca telefon düzeni ve dokunuşlar var.
-import { $, h, icon, iconBtn, ask, toast, yaprak, satir, soz } from './ui.js';
+import { $, h, icon, iconBtn, ask, toast, yaprak, satir, soz, dl } from './ui.js';
 import { ed, el, kanca, views, fit, setScale, setTool, run, goto, undo, setPanel, setNight, commitText, markSel, editing, closeFind, deselect, svgFor, drag } from './editor.js';
-import { CMD, TOOLNAME, movePages, contextFor } from './commands.js';
+import { CMD, TOOLNAME, movePages, contextFor, karartSor } from './commands.js';
 import { KAT, katOf } from './telkat.js';
 import { pcAlt, drive, kalYaz } from './tel.js';
 import { ipucu, kapat as ipucuKapat } from './ipucu.js';
@@ -12,7 +12,8 @@ import { secim, yaziSecme } from './telsecim.js';
 
 let A; const U = {}, T = { kat: null, izgara: null, kay: {} }; // izgara: 'git' sayfaya gitme, 'sec' sayfa düzenleme
 const dug = (ic, ad, fn, cls) => { const b = iconBtn(ic, ad, fn, cls); b.replaceChildren(icon(ic, 23)); return b; }, belge = () => bul(ed.doc?.bid);
-const BITIR = new Set(['Bitir', 'Bitti', 'Vazgeç']), metinMi = e => !!e?.closest?.('.textLayer');
+const yazar = (e, ...l) => l.some(t => [t, dl(t)].includes(e.textContent.trim())), // düğmenin yazısı, arayüz İngilizce olsa da
+  metinMi = e => !!e?.closest?.('.textLayer');
 
 export function kur(a) {
   A = a; const E = $('#editor'), W = $('.work', E);
@@ -55,9 +56,9 @@ export async function calistir(id) { const k = katOf(id); if (k && k !== T.kat) 
 
 // Seçenekler: araç açıkken ipucu ve renk, seçili öğede işlemler, yazı yazarken yazı tipi. "Bitti" ve "Vazgeç" üst çubuğa çıkar
 function secenek(l, yazi) {
-  const duz = editing(), sec = !!ed.sel && !!ed.sel.p.objs[ed.sel.i], acik = ed.tool !== 'select' || sec || duz || !!ed.crop, metni = e => e.textContent.trim(), dgm = l.filter(e => e.matches('.btn') && BITIR.has(metni(e))), adi = l.find(e => e.matches('b')), ipucu = l.find(e => e.matches('.hint')), kalan = l.filter(e => !dgm.includes(e) && e !== adi && e !== ipucu && !e.matches('.grow'));
-  U.kip = ed.tool !== 'select' || duz || ed.crop ? { ad: yazi ? 'Yazıyı düzenle' : ed.tool !== 'select' && !ed.crop && !ed.im && CMD[ed.tool]?.l || adi && metni(adi) || TOOLNAME[ed.tool] || 'Düzenle', vaz: duz && dgm.find(e => metni(e) === 'Vazgeç'), bitti: duz && dgm.find(e => metni(e) === 'Bitti') } : null;
-  el.props.replaceChildren(...[ipucu && !sec && !duz && h('p.ipucu', {}, soz(ipucu.textContent)), sec && !U.kip && adi && h('p.ipucu', {}, h('b', {}, metni(adi)), ' seçili. Sürükleyip taşıyabilirsin.'), kalan.length && h('div.psatir', {}, kalan)].filter(Boolean)); el.props.hidden = !acik || !el.props.children.length; $('#editor').classList.toggle('yaziyor', yazi);
+  const duz = editing(), sec = !!ed.sel && !!ed.sel.p.objs[ed.sel.i], acik = ed.tool !== 'select' || sec || duz || !!ed.crop, metni = e => e.textContent.trim(), dgm = l.filter(e => e.matches('.btn') && yazar(e, 'Bitir', 'Bitti', 'Vazgeç')), adi = l.find(e => e.matches('b')), ipucu = l.find(e => e.matches('.hint')), sekil = l.find(e => e.matches('.sekiller')), kalan = l.filter(e => !dgm.includes(e) && e !== adi && e !== ipucu && e !== sekil && !e.matches('.grow'));
+  U.kip = ed.tool !== 'select' || duz || ed.crop ? { ad: yazi ? 'Yazıyı düzenle' : ed.tool !== 'select' && !ed.crop && !ed.im && CMD[ed.tool]?.l || adi && metni(adi) || TOOLNAME[ed.tool] || 'Düzenle', vaz: duz && dgm.find(e => yazar(e, 'Vazgeç')), bitti: duz && dgm.find(e => yazar(e, 'Bitti')) } : null;
+  el.props.replaceChildren(...[ipucu && !sec && !duz && h('p.ipucu', {}, soz(ipucu.textContent)), sec && !U.kip && adi && h('p.ipucu', {}, h('b', {}, metni(adi)), ' seçili. Sürükleyip taşıyabilirsin.'), sekil && h('div.sekilsatir', {}, sekil), kalan.length && h('div.psatir', {}, kalan)].filter(Boolean)); el.props.hidden = !acik || !el.props.children.length; $('#editor').classList.toggle('yaziyor', yazi);
   if (acik && !G.acik('arac')) G.ac('arac', () => { if (ed.crop || editing()) { undo(true); return false; } if (ed.sel) { deselect(); return ed.tool === 'select' ? undefined : false; } setTool('select'); }); else if (!acik) G.kapandi('arac');
   ust(); sayfaNo();
 }
@@ -83,7 +84,8 @@ function dokunuldu(p) {
 function panel(k) { if (k && !G.acik('panel')) G.ac('panel', () => setPanel(null, true)); else if (!k) G.kapandi('panel'); if (k) { const b = el.panel.querySelector('.phead .ibtn'); if (b) b.replaceChildren(icon('arrow-left', 23)); } $('#editor').classList.toggle('panelde', !!k); sayfaNo(); }
 
 // ---------- menüler ----------
-export function paylasMenusu() {
+export async function paylasMenusu() {
+  await commitText(); if (!await karartSor(ed.doc)) return;
   const d = ed.doc, n = d.pages.length, P = () => import('./posta.js'), y = yaprak({ baslik: 'Paylaş' }, ...[['share-2', 'PDF gönder', 'WhatsApp, e-posta ve diğerleri', async () => (await P()).gonder('pdf')], ['monitor-up', 'Bilgisayara gönder', pcAlt(), () => A.pcye()], drive([belge()]) && ['cloud-upload', 'Google Drive\'a yükle', null, () => A.drive()], !d.readOnly && ['shrink', 'Küçültüp gönder', 'Resimler sıkışır, e-posta sınırına takılmaz', async () => (await P()).gonder('small')], ['image', 'Resim olarak gönder', n > 1 ? 'Her sayfa ayrı bir JPEG olur' : 'Sayfa JPEG olur', async () => (await P()).gonder('resim')], n > 1 && !d.readOnly && ['file', 'Yalnızca bu sayfayı gönder', `Sayfa ${ed.cur + 1}`, async () => (await P()).gonder('page')], null, ['download', 'Telefona kaydet', 'İndirilenler klasörüne PDF olarak', () => A.indir()], ['printer', 'Yazdır', null, () => run('print')]].filter(x => x !== false && x !== undefined).map(x => x ? satir(x[0], x[1], x[2], () => { y.kapat(); x[3](); }) : h('hr')));
 }
 function digerMenu() {

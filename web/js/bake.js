@@ -5,6 +5,7 @@ import fontkit from '../vendor/fontkit.js';
 import { objBox, OWN, pid } from './doc.js';
 import { pageBytes } from './textops.js';
 import { layout, fontFileOf, css } from './text.js';
+import { sekilli, sekilD } from './sekil.js';
 import { scriptsFor, specOf, show } from './hesap.js';
 
 const raw = {}; const fontFile = k => raw[k] ||= fetch(new URL(`../vendor/fonts/${k}.ttf`, import.meta.url)).then(r => r.arrayBuffer());
@@ -196,7 +197,7 @@ async function draw(pg, o, H, font, image) {
     case 'hl': for (const [x, y, w, h] of o.rects) pg.drawRectangle({ x, y: H - y - h, width: w, height: h, color, blendMode: BlendMode.Multiply }); return;
     case 'ul': case 'st': for (const [x, y, w, h] of o.rects) { const Y = y + h * (o.type === 'ul' ? 0.96 : 0.48); line([x, Y], [x + w, Y], Math.max(0.8, h * 0.07)); } return;
     case 'sq': for (const r of o.rects) pg.drawSvgPath(wavy(r), { x: 0, y: H, borderColor: color, borderWidth: Math.max(0.7, r[3] * 0.06) }); return;
-    case 'white': pg.drawRectangle({ x: o.x, y: H - o.y - o.h, width: o.w, height: o.h, color }); return;
+    case 'white': if (sekilli(o)) pg.drawSvgPath(sekilD(o), { x: 0, y: H, color }); else pg.drawRectangle({ x: o.x, y: H - o.y - o.h, width: o.w, height: o.h, color }); return;
     case 'rect': pg.drawRectangle({ x: o.x, y: H - o.y - o.h, width: o.w, height: o.h, borderColor: color, borderWidth: o.width }); return;
     case 'ellipse': pg.drawEllipse({ x: o.x + o.w / 2, y: H - o.y - o.h / 2, xScale: o.w / 2, yScale: o.h / 2, borderColor: color, borderWidth: o.width }); return;
     case 'line': case 'arrow': case 'dist': for (const s of lineSegs(o)) line(s[0], s[1]); if (o.type === 'dist') await label(); return;

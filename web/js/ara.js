@@ -1,6 +1,6 @@
 // Arama: eşleştirici, gelişmiş arama paneli, kişisel bilgileri bulup karartma
 import { h, icon, btn, menu, toast, ask, busy, native, downloadBytes, pdfName } from './ui.js';
-import { ed, segments, goto, refreshAll, setPanel, flash } from './editor.js'; import { harfler, aralik } from './analiz.js';
+import { ed, segments, goto, refreshAll, setPanel, flash, karartNot } from './editor.js'; import { harfler, aralik } from './analiz.js';
 export const fold = t => t.replace(/[İIı]/g, 'i').toLowerCase();
 const WORD = /[\p{L}\p{N}_]/u, SKIP = /[\s\u00ad]/;
 export function finder(q, { cs, ww, loose } = {}) { // -> metin => [[baş, son], …]; loose: boşluk ve satır farklarına bakmaz
@@ -61,7 +61,7 @@ export async function findRedact() {
   const scan = bare ? `${bare} sayfada okunabilir yazı yok. Taranmış sayfalarda da aramak için önce "Yazıyı tanı"yı çalıştır.` : ''; if (!hits.length) return ask({ title: 'Bir şey bulunamadı', text: 'Bu bilgilerle eşleşen yazı yok.' + (scan ? '\n\n' + scan : ''), cancel: null, ok: 'Tamam' });
   const box = new Map(hits.map(x => [x, h('input', { type: 'checkbox', checked: true })])), body = h('div.rlist', {}, ...[...Map.groupBy(hits, x => x.x)].map(([k, l]) => h('fieldset', {}, h('legend', {}, h('label', {}, h('input', { type: 'checkbox', checked: true, onchange: e => l.forEach(x => { box.get(x).checked = e.target.checked; }) }), h('b', {}, `${k} (${l.length})`))), l.slice(0, 300).map(x => h('label.rrow', {}, box.get(x), h('span', {}, x.pre.slice(-24), h('mark', {}, x.t), x.post.slice(0, 24)), h('small', {}, 's. ' + x.n))))));
   const s = await ask({ title: `${hits.length} yer bulundu`, wide: true, text: 'Karartılmasını istemediklerinin işaretini kaldır.' + (scan ? '\n\n' + scan : ''), body, ok: 'Karartma işareti koy' }); if (!s) return; const l = hits.filter(x => box.get(x).checked); if (!l.length) return; await kesin(l);
-  d.change(() => l.forEach(x => join(x.rects).forEach(q => x.p.objs.push({ type: 'redact', x: q[0] - 1, y: q[1] - 1, w: q[2] + 2, h: q[3] + 2 })))); refreshAll(); goto(l[0].p, Math.max(0, l[0].rects[0][1] - 120)); toast(`${l.length} yer işaretlendi. Bilgilerin dosyadan silinmesi için "Kalıcı uygula"ya bas.`, { action: 'Kalıcı uygula', onaction: () => ed.app.run('redactgo'), ms: 15000 });
+  d.change(() => l.forEach(x => join(x.rects).forEach(q => x.p.objs.push({ type: 'redact', x: q[0] - 1, y: q[1] - 1, w: q[2] + 2, h: q[3] + 2 })))); refreshAll(); goto(l[0].p, Math.max(0, l[0].rects[0][1] - 120)); karartNot(l.length);
 }
 const join = l => { const out = []; for (const r of l) { const q = out.find(o => Math.abs(o[1] - r[1]) < 2 && r[0] - o[0] - o[2] < r[3] && r[0] > o[0] - 1); if (q) { q[2] = Math.max(q[2], r[0] + r[2] - q[0]); q[3] = Math.max(q[3], r[3]); } else out.push([...r]); } return out; };
 void icon; void pdfName;

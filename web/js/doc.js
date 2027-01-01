@@ -68,7 +68,7 @@ export function rotObj(o, H) {
   else if (o.pts) o.pts = o.pts.map(p => map.pt(H, ...p));
   else if ('x1' in o) { [o.x1, o.y1] = map.pt(H, o.x1, o.y1); [o.x2, o.y2] = map.pt(H, o.x2, o.y2); }
   else if (o.type === 'note') { [o.x, o.y] = map.pt(H, o.x, o.y); o.x -= 20; }
-  else [o.x, o.y, o.w, o.h] = map.box(H, [o.x, o.y, o.w, o.h]);
+  else { [o.x, o.y, o.w, o.h] = map.box(H, [o.x, o.y, o.w, o.h]); if (o.yol) o.yol = o.yol.map(([u, v]) => [1 - v, u]); }
 }
 export function objBox(o) {
   if ('cx' in o) { const a = o.rot * Math.PI / 180, c = Math.abs(Math.cos(a)), n = Math.abs(Math.sin(a)), W = o.w * c + o.h * n, H = o.w * n + o.h * c; return [o.cx - W / 2, o.cy - H / 2, W, H]; }
