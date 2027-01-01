@@ -35,7 +35,9 @@ export function resimYakin(sahne, kat, tutar = () => true, degisti) {
 
 // Telefonda sitenin kendisi hiç büyümez. Android'e index.html'deki viewport ile tel.css'teki touch-action yeter. iPhone viewport'taki yasağa uymaz; Android'de de "yakınlaştırmayı zorla" erişilebilirlik ayarı
 // ikisini yok sayar: site bir kez büyüdüyse o ayar açıktır, bundan sonra iki parmak hareketi sayfaya bırakılmaz (büyük kaldıysa küçültmeye izin verilir).
+// Basılı tutunca da tarayıcının "Resmi kopyala, indir, paylaş" menüsü hiçbir ekranda açılmaz. Yalnız yazı yazılan yerlerde açılır: oradaki yapıştırma menüsü gereklidir.
 export function siteSabit() {
+  document.addEventListener('contextmenu', e => { const t = e.target, s = t.closest ? getComputedStyle(t) : {}; if (t.closest?.('img, picture, video, canvas, svg, a, button') || (s.userSelect || s.webkitUserSelect) === 'none') e.preventDefault(); });
   for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false }); const v = globalThis.visualViewport; let kilitli = false;
   const kilit = () => { if (kilitli) return; kilitli = true; for (const k of ['touchstart', 'touchmove']) document.addEventListener(k, e => { if (e.touches.length > 1 && v.scale < 1.02 && e.cancelable) e.preventDefault(); }, { passive: false }); };
   if (!v) return; if (localStorage.zorBuyut) kilit(); v.addEventListener('resize', () => { if (v.scale > 1.05) { localStorage.zorBuyut = 1; kilit(); } });
