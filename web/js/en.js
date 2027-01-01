@@ -4117,4 +4117,8 @@ export default [["Belgeler","Documents"],
 ["Çok belge açıkken","With many documents open"],
 ["Sekmeler sığmayınca iki uçta oklar çıkar, aşağı ok açık belgelerin hepsini listeler. Ctrl+Tab sonraki belgeye geçer, Ctrl+W kapatır.","When the tabs don't fit, arrows appear at both ends and the down arrow lists every open document. Ctrl+Tab goes to the next document, Ctrl+W closes it."],
 ["Soldaki küçük resimlere tıkla. Her belge üstte kendi sekmesinde durur, sekmeleri sürükleyip sıralayabilirsin.","Click the thumbnails on the left. Each document has its own tab at the top, and you can drag the tabs to rearrange them."],
-["Ocak 2027","January 2027"]];
+["Ocak 2027","January 2027"],
+["Ana sayfadaki kart hep duruyor","The card on the home page stays put"],
+["\"Nasıl kullanılır?\" düğmesi ve tanıtım filmi olan üst kart artık kapanmıyor. Daha önce kapattıysan geri gelir.","The top card with the \"How to use it\" button and the intro film can no longer be closed. If you closed it before, it comes back."],
+["{0} telefon bağlı","{0} phones connected"],
+["{0} telefon kayıtlı","{0} phones saved"]];

@@ -129,6 +129,9 @@ export const KEYS = [
   ['Görünüm', [['Ctrl+artı / eksi', 'Büyüt, küçült'], ['Ctrl+0', 'Tam sayfa'], ['Ctrl+1', 'Gerçek boyut'], ['Ctrl+2', 'Genişliğe sığdır'], ['F11', 'Tam ekran']]],
 ];
 export const NEWS = [ // sonuna '', 'pc' yazılan telefonda, '', 'tel' yazılan programda gösterilmez (programınki önce yazılır)
+  ['0.8.2', 'Ocak 2027', [
+    ['Ana sayfadaki kart hep duruyor', '"Nasıl kullanılır?" düğmesi ve tanıtım filmi olan üst kart artık kapanmıyor. Daha önce kapattıysan geri gelir.'],
+  ], '', 'pc'],
   ['0.8.1', 'Ocak 2027', [
     ['Sekmeler yer değiştiriyor', 'Sekmeyi fareyle tut, sürükle, istediğin yere bırak.'],
     ['Çok belge açıkken', 'Sekmeler sığmayınca iki uçta oklar çıkar, aşağı ok açık belgelerin hepsini listeler. Ctrl+Tab sonraki belgeye geçer, Ctrl+W kapatır.'],
@@ -174,7 +177,7 @@ export const NEWS = [ // sonuna '', 'pc' yazılan telefonda, '', 'tel' yazılan 
     ['UDF, rahat okuma, İngilizce', 'UYAP\'ın UDF dosyaları açılır, uzun yazılar tek sütunda okunur, uygulama Ayarlar\'dan İngilizce olur.'],
   ], '', 'tel'],
   ['0.7.0', 'Aralık 2026', [
-    ['Yeni ana sayfa', 'Hızlı işlemler, kapak resimli son belgeler, sürüm bilgisi ve güncelleme tek sayfada. Tanıtımı köşesindeki işaretle kapatabilirsin.'],
+    ['Yeni ana sayfa', 'Hızlı işlemler, kapak resimli son belgeler, sürüm bilgisi ve güncelleme tek sayfada.'],
     ['Resimli rehber', 'Ana sayfadaki "Nasıl kullanılır?" bölümü sekiz işin her adımını resimle gösterir. "Şimdi dene" o işlemi hemen açar.'],
     ['İşaretler harfe tam oturuyor', 'Arama sonucu, vurgu ve karartma işaretleri yazının tam üstüne geliyor. Eskiden birkaç harf kayabiliyordu.'],
     ['Dar pencerede düğmeler kaybolmuyor', 'Çok belge açıkken sekmeler kendi içinde kayıyor. "Ayarlar", "Yardım" ve "Bitti" hep görünüyor.'],

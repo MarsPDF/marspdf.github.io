@@ -125,6 +125,7 @@ resources/app/web/js/resimyaz.js
 resources/app/web/js/rtf.js
 resources/app/web/js/sayfa.js
 resources/app/web/js/scan.js
+resources/app/web/js/sekme.js
 resources/app/web/js/sontarih.js
 resources/app/web/js/store.js
 resources/app/web/js/sunum.js

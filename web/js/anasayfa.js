@@ -6,16 +6,14 @@ import { kart } from './guncelle.js';
 import { KONU, rehber, kapakResmi, sure } from './rehber.js';
 import { yazi } from './logo.js';
 
-let S = null; const TANIT = 'tanitim', acik = () => localStorage[TANIT] !== '0', dis = (u, t) => h('a', { href: u, target: '_blank', rel: 'noopener' }, t), yardim = () => import('./yardim.js');
+let S = null; const dis = (u, t) => h('a', { href: u, target: '_blank', rel: 'noopener' }, t), yardim = () => import('./yardim.js');
 const cizim = s => { const t = document.createElement('template'); t.innerHTML = s; return t.content.firstElementChild; };
 // logodaki kum tepeleri ve ay; sağda yüksek, yazının durduğu solda alçak
 const AY = '<svg class="ay" viewBox="0 0 620 200" width="620" height="200" aria-hidden="true"><g fill="#ffd0ba"><circle cx="436" cy="74" r="25"/><g class="yil" opacity=".75"><circle cx="124" cy="46" r="1.8"/><circle cx="256" cy="96" r="1.4"/><circle cx="318" cy="38" r="2.2"/><circle cx="500" cy="34" r="1.6"/><circle cx="572" cy="112" r="2"/></g></g></svg>';
 const TEPE = '<svg class="tepe" viewBox="0 0 1240 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 292c170-8 300-30 452-66s236-82 372-74 196 52 296 30 96-38 120-48V300H0Z" fill="#f0704a"/><path d="M0 298c210-6 366-28 520-54s254-44 376-24 220 22 344-42V300H0Z" fill="#d9492b"/><path d="M120 300c220-10 400-34 560-34s250 26 360 14 160-34 200-50v70Z" fill="#b8361d"/></svg>';
 
 function karsilama() {
-  if (!acik()) return h('div.kars.yok');
-  const kapat = h('button.kivrik', { type: 'button', title: 'Tanıtımı kapat', 'aria-label': 'Tanıtımı kapat', onclick: () => { localStorage[TANIT] = '0'; yenile(); } }, icon('x', 16));
-  return h('section.kars', { 'aria-label': 'MarsPDF tanıtımı' }, h('div.gok', {}, cizim(TEPE), cizim(AY)), kapat, h('div.soz', {}, h('h1', {}, "PDF'ini aç, düzenle, imzala, dönüştür"), h('p', {}, 'MarsPDF ücretsiz ve açık kaynak bir PDF programı. Belgelerin bu bilgisayarda açılır ve işlenir. Sayfa sınırı, filigran ve reklam yok.'),
+  return h('section.kars', { 'aria-label': 'MarsPDF tanıtımı' }, h('div.gok', {}, cizim(TEPE), cizim(AY)), h('span.kivrik', { 'aria-hidden': 'true' }), h('div.soz', {}, h('h1', {}, "PDF'ini aç, düzenle, imzala, dönüştür"), h('p', {}, 'MarsPDF ücretsiz ve açık kaynak bir PDF programı. Belgelerin bu bilgisayarda açılır ve işlenir. Sayfa sınırı, filigran ve reklam yok.'),
     h('div.row', {}, h('button.acikd', { type: 'button', onclick: () => rehber('tanit') }, icon('play', 16), h('span', {}, "MarsPDF'i tanı"), sure(KONU[0]) && h('small', {}, sure(KONU[0]))), h('button.acikd.sade', { type: 'button', onclick: () => S.rehber.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, icon('graduation-cap', 17), h('span', {}, 'Nasıl kullanılır?')))));
 }
 function rehberBolumu() {
@@ -27,13 +25,13 @@ function yardimKarti() {
   return h('section.kutu.yrd', {}, h('h2', {}, 'Nasıl yapılır?'), h('form', { onsubmit: async e => { e.preventDefault(); (await yardim()).yardimAra(q.value.trim()); } }, q, h('button.ibtn', { type: 'submit', title: 'Yardımda ara', 'aria-label': 'Yardımda ara' }, icon('search', 18))),
     is('book-open-text', 'Kullanım kılavuzu', async () => (await yardim()).help()), is('keyboard', 'Klavye kısayolları', async () => (await yardim()).help('keys')), is('layout-grid', 'Bütün araçlar', async () => (await yardim()).help('tools')), is('send', 'Bize yaz', async () => (await yardim()).feedback()));
 }
-const altlik = () => h('footer.altlik', {}, yazi(11), h('span', {}, `Ücretsiz ve açık kaynak. ${MAKER} tarafından yapıldı.`), h('span.grow'), !acik() && h('button.link', { type: 'button', onclick: () => { delete localStorage[TANIT]; yenile(); S.kok.scrollTo({ top: 0, behavior: 'smooth' }); } }, 'Tanıtımı göster'), dis(new URL('..', WEB_URL).href, 'İnternet sitesi'), SOURCE && dis(SOURCE, 'Kaynak kod'), h('a', { href: 'mailto:' + MAIL, target: '_blank', rel: 'noopener' }, MAIL));
+const altlik = () => h('footer.altlik', {}, yazi(11), h('span', {}, `Ücretsiz ve açık kaynak. ${MAKER} tarafından yapıldı.`), h('span.grow'), dis(new URL('..', WEB_URL).href, 'İnternet sitesi'), SOURCE && dis(SOURCE, 'Kaynak kod'), h('a', { href: 'mailto:' + MAIL, target: '_blank', rel: 'noopener' }, MAIL));
 
-const koy = (ad, yeni) => { S[ad].replaceWith(yeni); S[ad] = yeni; }, yenile = () => { koy('kars', karsilama()); koy('alt', altlik()); S.sayfa.classList.toggle('kisa', !acik()); };
+const koy = (ad, yeni) => { S[ad].replaceWith(yeni); S[ad] = yeni; };
 export function ciz(kok, v) { // v: { eylem, gorev, son, drive } main.js'in hazırladığı bölümler
   if (!S || !kok.contains(S.sayfa)) {
     S = { kok, kars: karsilama(), eylem: v.eylem, gorev: v.gorev, son: v.son, drive: v.drive, surum: native ? kart(() => yardim().then(m => m.help('news'))) : '', rehber: rehberBolumu(), alt: altlik() };
-    S.sayfa = h('div.ana' + (acik() ? '' : '.kisa'), {}, S.kars, S.eylem, h('div.iki', {}, h('div.sol', {}, S.gorev, S.son, S.drive), h('aside.yan', {}, S.surum, yardimKarti())), S.rehber, S.alt); kok.replaceChildren(S.sayfa); return;
+    S.sayfa = h('div.ana', {}, S.kars, S.eylem, h('div.iki', {}, h('div.sol', {}, S.gorev, S.son, S.drive), h('aside.yan', {}, S.surum, yardimKarti())), S.rehber, S.alt); kok.replaceChildren(S.sayfa); return;
   }
   for (const ad of ['eylem', 'gorev', 'son', 'drive']) koy(ad, v[ad]);
 }

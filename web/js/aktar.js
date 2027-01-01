@@ -20,6 +20,10 @@ export async function kur(a) { // a: main.js'in verdiği işler
   K.durum = d => { if (d.hata) return toast(d.hata === 'eksik' ? `"${d.ad}" eksik geldi. Telefonundan yeniden gönder.` : `"${d.ad}" alınmadı: ${d.hata}`, { error: true, ms: 12000 }); ilerleme(d.id, d.bitti ? null : `Telefonundan geliyor: ${d.ad}`, d.oran); };
   K.ad = (await native.system('state').catch(() => ({}))).ad || 'Bilgisayar'; basla(); addEventListener('online', tazele); gunluk(); setInterval(gunluk, 864e5);
 }
+export function ozet() { // ana sayfadaki kartın kısa satırı; aynı telefon iki kez eşleşmişse adı bir kez yazılır, ikiden çoksa yalnızca sayısı
+  const b = K.es.filter(bagli), l = b.length ? b : K.es, ad = [...new Set(l.map(e => e.ad))]; if (ad.length > 2) return b.length ? `${l.length} telefon bağlı` : `${l.length} telefon kayıtlı`;
+  return ad.length ? (b.length ? 'Bağlı: ' : 'Kayıtlı: ') + ad.join(', ') : '';
+}
 export const telefonlar = () => K.es, bagliMi = () => K.es.some(bagli), geldiMi = f => al('kopruBoy', []).some(([boy, z]) => boy === +f.size && Date.now() - z < 864e5); // telefon hem QR hem Drive ile gönderiyorsa aynı belge ikinci kez haber verilmez
 async function geldi({ id, ad, bytes, es, onceki }) { // telefondan gelen belge önce diske yazılır, sonra gösterilir
   const ist = /^marspdf-(imza|sayfa)-(\w{12})\.(png|pdf)$/.exec(ad); if (ist) { es.son = Date.now(); if (beklenen?.id === ist[2]) return void beklenen.al(bytes); ad = ist[1] === 'imza' ? 'Telefondan imza.png' : 'Telefondan sayfa.pdf'; } // istenen imza ya da sayfa açık belgeye düşer; pencere kapatılmışsa öbür belgeler gibi kaydedilir
