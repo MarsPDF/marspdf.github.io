@@ -44,7 +44,8 @@ Electron tarafı ince tutulur. PDF ile ilgili hiçbir iş ana süreçte yapılma
 
 | Yer | İş |
 | --- | --- |
-| `web/js/main.js` | Açılış, sekmeler, dosya alma, kaydetme |
+| `web/js/main.js` | Açılış, dosya alma, kaydetme |
+| `web/js/sekme.js` | Programın belge sekmeleri: sürükleyip sıralama, kaydırma, klavye |
 | `web/js/editor.js`, `commands.js` | Çalışma alanı; bütün komutlar ve sekmelerin düzeni (`CMD`, `TABS`) |
 | `web/js/ui.js` | Pencere, bildirim, ilerleme, alttan açılan yaprak; başka yerde DOM yardımcıları yoktur |
 | `web/js/doc.js`, `bake.js`, `text.js`, `textops.js` | Belge modeli, PDF'e işleme, yazı yerleşimi, içerik akışını düzenleme |
@@ -163,6 +164,8 @@ Okuma ve yazma kuralları `firebase/firestore.rules` dosyasındadır: görüşme
 **Güvenlik ayarları.** `contextIsolation` ve `sandbox` açık, `nodeIntegration` kapalıdır. Arayüz `app://marspdf` adresinden yüklenir, başka adrese gidemez; dış bağlantılar sistem tarayıcısında açılır. İçerik güvenliği kuralı yalnızca kendi dosyalarına ve aşağıdaki Google adreslerine izin verir. Preload köprüsü dosya yolunu ana sürece bırakır, arayüz diske doğrudan erişmez.
 
 **Windows işleri.** `electron/windows.js` ve `electron/ps` içindeki betikler Office'i (COM), tarayıcıyı (WIA), Outlook'u ve Windows sertifika deposunu kullanır. E-imzayı Windows'un kendi şifreleme hizmeti atar, özel anahtar karttan ya da depodan dışarı çıkmaz.
+
+**Sekmeler.** `sekme.js` her belgenin sekmesini bir kez yapar, sonra yalnızca değişen yerini yeniler. Böylece kaydırılan şerit başa sarmaz. Sürüklerken gelen yenileme, sekme bırakılana kadar bekler. Sıra `docs` dizisinin sırasıdır. Şerit pencerenin başlık çubuğunda durur; sürüklenebilmesi için `-webkit-app-region: no-drag` gerekir.
 
 **İki belge.** `yanyana.js` öbür belgeyi düzenleyicinin yanına yalnızca görüntü olarak çizer. O tarafa tıklanınca düzenleyici oraya geçer, belgeler yerinden oynamaz. Birlikte kaydırma sayfa sırasına göre yapılır, sayfa boyları ayrı olsa da aynı yer görünür.
 

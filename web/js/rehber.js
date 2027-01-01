@@ -15,7 +15,7 @@ export const KONU = [
   ] },
   { id: 'ac', t: 'PDF açma ve okuma', c: 'open', kapak: 3, s: [
     ['"PDF aç"a tıkla', 'Dosyayı pencerenin üstüne sürükleyip bırakman da yeter.'],
-    ['Sayfalar arasında gez', 'Soldaki küçük resimlere tıkla. Her belge üstte kendi sekmesinde durur.'],
+    ['Sayfalar arasında gez', 'Soldaki küçük resimlere tıkla. Her belge üstte kendi sekmesinde durur, sekmeleri sürükleyip sıralayabilirsin.'],
     ['Ctrl+F ile yazı ara', 'Bulunan yerler sayfada işaretlenir, oklarla sonrakine geçersin.'],
   ] },
   { id: 'yazi', t: "PDF'teki yazıyı değiştirme", c: 'edit', kapak: 2, s: [

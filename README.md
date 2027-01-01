@@ -20,7 +20,7 @@ Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla
 
 **Bilgisayarda**
 
-- **Oku:** sekmeler, küçük resimler, içindekiler, katmanlar, arama (klasörde de), iki belgeyi yan yana açma, karşılaştırma, sesli okuma, yazıyı akıtıp büyüten rahat okuma
+- **Oku:** sürüklenip sıralanan sekmeler, küçük resimler, içindekiler, katmanlar, arama (klasörde de), iki belgeyi yan yana açma, karşılaştırma, sesli okuma, yazıyı akıtıp büyüten rahat okuma
 - **Düzenle:** var olan metni, resmi ve çizimi değiştirme; bul ve değiştir; Türkçe yazım denetimi; bağlantı, numara, filigran, arka plan
 - **Dönüştür:** PDF'ten Word, Excel, PowerPoint, web sayfası, e-kitap, RTF, Markdown, CSV, XML, resim ve PDF/A; bunlardan, UDF'den ve web sayfasından PDF
 - **Yazıyı tanı:** taranmış belgede Türkçe ve İngilizce birlikte, toplam 8 dil; bilgisayarın içinde, internetsiz
