@@ -56,13 +56,18 @@ Electron tarafı ince tutulur. PDF ile ilgili hiçbir iş ana süreçte yapılma
 | `web/js/ekran.js`, `electron/ekran.js` | Ekranda seçilen yerin yazısını ve tablosunu kopyalama |
 | `web/js/onar.js`, `onarfont.js`, `onarac.js` | Bozuk PDF onarma, kaybolan yazı tipleri, onarma penceresi |
 | `web/js/yanyana.js` | İki belgeyi yan yana açma |
+| `web/js/temizle.js`, `temizpdf.js` | Eski taramayı temizleme: görüntü işleri; sayfaya uygulama ve penceresi |
+| `web/js/silgi.js` | Kalem çizgisini geçilen yerden silme |
 | `web/js/koruma.js`, `kimlik.js` | Kimlik fotokopisine işlenen "yalnızca … için" yazısı |
 | `web/js/sontarih.js`, `takvim.js` | Belgedeki son tarihi bulma, takvime verme |
 | `web/js/imza.js`, `der.js`, `karart.js`, `gizle.js` | Sertifikalı imza, ASN.1, kalıcı karartma, kişisel bilgi gizleme |
 | `web/js/toplu.js`, `toplubelge.js`, `zincir.js`, `boyut.js` | Toplu işlem, Excel listesinden belge, iş zinciri, istenen boyuta küçültme |
 | `web/js/kamera.js`, `mercek.js`, `scan.js`, `tarama-is.js`, `imgproc.js`, `bul.js`, `bul-cok.js` | Telefonda tarama |
 | `web/js/tel*.js`, `belgelik.js`, `geri.js`, `yakin.js`, `kilit.js`, `yedek.js` | Telefonun ekranları, belge listesi, geri tuşu, yakınlaştırma, kilit, yedek |
-| `web/js/kopru.js`, `depo.js`, `aktar.js`, `telaktar.js` | QR ile bağlantı ve aktarma |
+| `web/js/kopru.js`, `depo.js`, `sifre.js`, `aktar.js`, `telaktar.js` | QR ile bağlantı, geçici depo, şifreleme, aktarma |
+| `web/js/imzaortak.js`, `imzapencere.js`, `imzayaz.js` | Bağlantıyla imza isteme: depo işleri, gönderenin pencereleri, gelen imzayı belgeye işleme |
+| `web/imzala.html`, `web/js/imzala.js` | İmzalayanın açtığı sayfa, sitede `/imza/` |
+| `web/js/ayripencere.js`, `electron/pencere.js` | Sekmeyi ayrı pencereye alma, açık pencereler |
 | `electron/` | Pencere, dosyalar, Windows işleri (`ps` klasöründe PowerShell betikleri), güncelleme |
 | `scripts/` | Kütüphane hazırlama, paketleme, kurulum, site, rehber resimleri ve videoları |
 | `test/` | Denemeler |
@@ -118,6 +123,17 @@ Modeller WebAssembly ile işçi (worker) içinde çalışır. Eğitilmiş ağır
 
 **Ekrandan yazı.** `electron/ekran.js` ekranların o anki görüntüsünü alır, her ekranın üstüne bu görüntüyü gösteren bir seçim penceresi açar. Seçilen yer kesilir ve aynı modellerle okunur. Parçalar baştan aşağı boşluklarla ayrılıyorsa tablo sayılır; panoya hem sekmeyle ayrılmış yazı hem HTML tablosu olarak konur, Excel'e yapıştırınca sütunlarına oturur. Görüntü diske yazılmaz. Program açıkken Windows+Shift+Y kısayolu her programda çalışır, Ayarlar'dan kapatılabilir.
 
+## Taramayı temizleme
+
+Yalnızca taranmış sayfalarda çalışır: sayfanın çoğu resimse ve üstünde görünen yazı azsa. İş bir işçide (worker) yapılır, sonra düzeltilen resim sayfadaki eskisinin yerine konur. Yorumlar, form alanları ve aranabilir yazı, sayfa ne kadar döndüyse o kadar döndürülür.
+
+1. **Eğiklik.** Satırların yatay izdüşümü en keskin olan açı aranır, sayfa o kadar döndürülür.
+2. **Kenar.** Kenara dayanan koyu yerler ve delgeç izleri küçük resimde bulunur, kâğıt rengine boyanır. İnce çizgilere ve içinde açık renkli yazı olan koyu bölümlere dokunulmaz.
+3. **Kâğıt.** Sayfa karolara bölünür, her karonun en açık yeri kâğıt sayılır ve sayfa buna bölünerek gri zemin ile gölge silinir.
+4. **Lekeler.** 0,75 mm'den küçük koyu parçalar tek tek değerlendirilir. Yazıdan uzaktakiler silinir. Yazının dibindekiler için satır çizgisi ve harf boyu bulunur; parça nokta, virgül, iki nokta, kesme işareti, tırnak, kısa çizgi, madde işareti, harf üstü noktası ya da noktalı satırın bir parçası olabilecek yerde ve boydaysa kalır. Satır bulunamazsa (el yazısı, kaşe) silinmez.
+
+`node test/leke.mjs 150,200,300` bunu uydurma sayfalarda ölçer: on yazı tipinde, 150, 200 ve 300 noktada lekelerin yaklaşık %92'si silinir, 24.929 işaretten hiçbiri kaybolmaz.
+
 ## Yazım denetimi
 
 `yazim.js` sözlük, Türkçe ek çözümü (ünlü uyumu, kaynaştırma, yumuşama) ve sık yapılan yanlışlar listesiyle çalışır; internet ya da yapay zekâ kullanmaz. Büyük harfle başlayan sözcükler ve soyadları hata sayılmaz.
@@ -144,7 +160,7 @@ Modeller WebAssembly ile işçi (worker) içinde çalışır. Eğitilmiş ağır
 
 **Yazı seçme.** Belgenin yazısı telefonda tarayıcının seçimine kapalıdır (`user-select: none`): açık olsa Android'in Kopyala/Çevir menüsü sayfanın, Chrome'un arama paneli de alt menünün üstünü kapatır. Seçimi `telsecim.js` yapar: basılı tutulan sözcüğü bulur, uçlardaki tutamaklar genişletir, işlemler alt çubukta çıkar. Seçim sayfa, yazı parçası ve harf sırası olarak tutulur, bu yüzden yakınlaştırınca kaybolmaz; uzaktaki sayfanın yazısı bellekten atılınca son bilinen yerleri kullanılır, kopyalama ve vurgulama birkaç sayfa boyunca eksiksiz çalışır. Uygulama yüklenince ekran dik kalır (`manifest.webmanifest`), telefon kâğıdın üstünde yatık tutulurken yan dönmez.
 
-**Geri tuşu.** Açık her ekran `geri.js` yığınında bir kattır. Android'de Chrome dokunulmadan eklenen geçmiş kayıtlarını atladığı için geçmişin yanında `CloseWatcher` da kullanılır.
+**Geri tuşu.** Açık her ekran `geri.js` yığınında bir kattır. Android'de Chrome dokunulmadan eklenen geçmiş kayıtlarını atladığı için geçmişin yanında `CloseWatcher` da kullanılır. Meşgul telefonda `history.go` saniyelerce gecikebilir; istek yinelenmez, çünkü ikisi birden işlerse uygulamadan çıkılır.
 
 **Arkadan gelen yenileme.** Yazı tanıma, gönderme ve yedekleme arkada sürer ve bitince listeyi yeniler. Parmak ekrandaysa ya da liste kayıyorsa `tel.js` bu yenilemeyi parmak kalkana kadar bekletir. Yoksa parmağın altındaki düğme değişir, dokunuş boşa gider ve kaydırma durur.
 
@@ -163,6 +179,17 @@ Depo üzerinden en çok 50 MB gider, doğrudan bağlantıda sınır yoktur. Depo
 
 Okuma ve yazma kuralları `firebase/firestore.rules` dosyasındadır: görüşme yerinin 32 basamaklı adını bilmeyen hiçbir kaydı listeleyemez.
 
+## Bağlantıyla imza isteme
+
+1. Gönderen belgeyi ve imzalanacak yerleri seçer. Cihazı 128 bitlik rastgele bir sayı üretir; görüşme yerinin adı ve AES-256-GCM anahtarı HKDF ile ondan türetilir.
+2. Belge parçalara bölünüp şifrelenir, aynı Firestore deposuna konur. Belgenin adı, kişi adları, mesaj ve yerler de şifrelidir. Sınır 30 MB'tır.
+3. Bağlantı `https://marspdf.github.io/imza/#<sayı>` biçimindedir. `#` işaretinden sonrasını tarayıcı hiçbir sunucuya göndermez. Bağlantı kimdeyse belgeyi açabilir.
+4. İmzalayanın sayfası ayrı ve küçüktür (`web/imzala.html`), uygulamanın verilerine erişmez, çerez ve sayaç kullanmaz. Belge pdf.js ile o cihazda çizilir.
+5. İmzalayan belgeyi geri yollamaz, yalnızca imzasını ve doldurduğu yerleri yollar. Gönderenin programı bunları kendi yolladığı belgenin üstüne işler ve belgenin SHA-256 özetini karşılaştırır. Bu yüzden karşı taraf belgenin içeriğini değiştiremez.
+6. İmza alınınca depodaki bütün izler silinir. Geri çekilen istek de hemen silinir. Bağlantı 30 gün geçerlidir; süresi dolanı gönderenin programı, o açılmazsa haftalık "Temizlik" iş akışı iki ay sonra siler.
+
+Sonuç elle atılan imzanın görüntüsüdür; sertifikalı imza değildir ve imzalayanın kimliğini kanıtlamaz.
+
 ## Yapay zekâ
 
 İsteğe bağlıdır ve iki yolu vardır.
@@ -179,6 +206,10 @@ Okuma ve yazma kuralları `firebase/firestore.rules` dosyasındadır: görüşme
 **Sekmeler.** `sekme.js` her belgenin sekmesini bir kez yapar, sonra yalnızca değişen yerini yeniler. Böylece kaydırılan şerit başa sarmaz. Sürüklerken gelen yenileme, sekme bırakılana kadar bekler. Sıra `docs` dizisinin sırasıdır. Şerit pencerenin başlık çubuğunda durur; sürüklenebilmesi için `-webkit-app-region: no-drag` gerekir.
 
 **İki belge.** `yanyana.js` öbür belgeyi düzenleyicinin yanına yalnızca görüntü olarak çizer. O tarafa tıklanınca düzenleyici oraya geçer, belgeler yerinden oynamaz. Birlikte kaydırma sayfa sırasına göre yapılır, sayfa boyları ayrı olsa da aynı yer görünür.
+
+**Ayrı pencere.** Sekme dışarı sürüklenince ana süreç ikinci bir pencere açar, belgeyi baytları, kaydedilmemiş nesneleri ve geri alma adımlarıyla birlikte ona geçirir. Dosya diske yazılmaz, kaydedilmemiş değişiklik kaybolmaz. Aynı dosya iki pencerede birden açılmaz, açık olanı öne gelir. Son pencere kapanınca program kapanır.
+
+**Dosya olarak kopyalama.** `electron/ps/pano.ps1` belgenin bir kopyasını geçici klasöre yazıp panoya dosya olarak koyar (`CF_HDROP`). Kaydedilmemiş değişiklikler de bu kopyadadır, asıl dosyaya dokunulmaz.
 
 **İzlenen klasör.** Ana süreç klasörü izler, yeni dosyanın yazılmasının bitmesini bekler, arayüze verir. Sonuç `Hazır`, asıl dosya `İşlenen` klasörüne konur.
 
@@ -203,7 +234,7 @@ Electron'un değiştiği sürümler bu yolla kurulamaz, program o zaman kurulum 
 
 | Adres | Ne zaman | Ne gider |
 | --- | --- | --- |
-| `firestore.googleapis.com` | Güncelleme bakarken, telefon bağlıyken | Sürüm sorusu; aktarmada yalnızca şifreli parça |
+| `firestore.googleapis.com` | Güncelleme bakarken, telefon bağlıyken, bağlantıyla imza istenince | Sürüm sorusu; aktarmada ve imzada yalnızca şifreli parça |
 | `marspdf.github.io` | Yukarıdakine ulaşılamazsa, telefon uygulaması açılırken | Sürüm sorusu, sayfa isteği |
 | `*.firebasedatabase.app` | Yalnızca 0.6 sürümüyle kurulmuş telefon bağlantılarında | Şifreli parça |
 | `stun.l.google.com:19302` (UDP) | Telefona doğrudan bağlanırken | Ağ adresi sorusu |
@@ -245,6 +276,7 @@ Rehberdeki resimler ve videolar da programın kendisinden çekilir: `node script
 
 - Karmaşık çizim içeren sayfada karartma, sayfayı resme çevirerek yapılır.
 - El yazısı tanıma zayıftır.
+- Taramayı temizleme, yazının dibinde tam nokta ya da virgül yerinde duran lekeyi ayıramaz ve bırakır.
 - Hem parolalı hem bozuk PDF'lerin çoğu onarılamaz. Dosyanın hiç gelmemiş bölümündeki sayfalar geri gelmez.
 - iPhone'da ana ekrana eklenen uygulama ile Safari ayrı depolar kullanır; QR kodu uygulamanın içinden okutmak gerekir.
 - Mac ve Linux için hazır paket yoktur, kaynaktan `npm start` ile çalışır ama Windows'a özel işler kapalıdır.

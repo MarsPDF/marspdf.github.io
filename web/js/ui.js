@@ -3,7 +3,7 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const native = window.native || null;
 export const isTouch = matchMedia('(pointer:coarse)').matches;
 export const tel = document.documentElement.classList.contains('tel'); // telefon uygulaması (giris.js belirler)
-export const DIL = localStorage.dil === 'en' ? await import('./dil.js') : null; if (DIL) await DIL.baslat(tel).catch(e => console.error('dil', e)); // İngilizce arayüz: kodda Türkçe yazılan metinler ekrana çevrilerek gelir
+export const DIL = (globalThis.marsDil || localStorage.dil) === 'en' ? await import('./dil.js') : null; if (DIL) await DIL.baslat(tel).catch(e => console.error('dil', e)); // İngilizce arayüz: kodda Türkçe yazılan metinler ekrana çevrilerek gelir
 export const dl = t => DIL ? DIL.cevir(t) : t, yeniAd = t => DIL ? DIL.ad(t) : t; // dl: belgeye yazılan hazır metinler, yeniAd: programın ürettiği dosya adları
 const CEV = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label']);
 

@@ -33,6 +33,12 @@ export const KONU = [
     ['İmzanı çiz, yaz ya da fotoğrafını yükle', 'İmzan saklanır, sonraki belgede hazır gelir.'],
     ['Sayfada yerine koy', 'Sürükleyerek taşı, köşesinden büyütüp küçült.'],
   ] },
+  { id: 'imzaiste', t: 'Bağlantıyla imza isteme', c: 'imzaiste', kapak: 4, s: [
+    ['"Koru ve imzala" sekmesinde "İmza iste"ye tıkla', ''],
+    ['İmzalanacak yerlere tıkla', 'Ad ve tarih de isteyebilirsin. Yer seçmezsen karşı taraf istediği yere imzalar.'],
+    ['Bağlantıyı yolla', "Mesaj kopyalanmış olur, WhatsApp'ta ya da e-postada Ctrl+V ile yapıştır."],
+    ['İmzalı belge sana gelir', 'Karşı taraf telefonunda parmağıyla imzalar. Program kurmaz, hesap açmaz.'],
+  ] },
   { id: 'birlestir', t: "PDF'leri birleştirme", c: 'merge', kapak: 2, s: [
     ['Ana sayfada "Birleştir"e tıkla, dosyaları ekle', 'PDF, Word, Excel ve resimler karışık olabilir.'],
     ['Sırayı ayarla', 'İstersen her dosyanın yalnızca bazı sayfalarını al.'],
@@ -52,6 +58,15 @@ export const KONU = [
     ['"Görünüm" sekmesinde "İki belge"ye tıkla', 'Yanında duracak belgeyi seç. Sekmeye sağ tıklayıp "Yanına belge aç"ı seçmen de yeter.'],
     ['Çalışmak istediğin tarafa tıkla', 'İkisi de düzenlenebilir ve birlikte kayar.'],
     ['Düzeni başlıktaki düğmelerden değiştir', 'Zincir ikisini ayrı ayrı kaydırır, yanındaki düğme alt alta koyar. Aradaki çizgiyi sürükleyerek genişlikleri ayarla.'],
+  ] },
+  { id: 'ayir', t: 'Sekmeyi ayrı pencereye alma', c: 'ayir', kapak: 2, s: [
+    ['Sekmeyi pencerenin dışına sürükle', 'Sekmeye sağ tıklayıp "Ayrı pencereye al"ı seçmen de yeter.'],
+    ['Belge kendi penceresinde açılır', 'Kaydetmediğin değişiklikler de gelir. İkinci ekranın varsa orada açılır.'],
+    ['Geri almak için "Ana pencereye al"a tıkla', ''],
+  ] },
+  { id: 'kopya', t: "PDF'i kopyalayıp yapıştırma", c: 'kopya', kapak: 2, s: [
+    ['"Giriş" sekmesinde "PDF\'i kopyala"ya tıkla', 'Ctrl+Shift+C de aynı işi yapar.'],
+    ['Göndereceğin yerde Ctrl+V\'ye bas', "WhatsApp, e-posta ya da bir klasör olabilir. Yazısı değil, dosyanın kendisi yapışır."],
   ] },
   { id: 'telefon', t: 'Telefonla tarayıp bilgisayara gönderme', kapak: 2, s: [
     ['Ana sayfada "Telefonu bağla"ya tıkla', 'Çıkan QR kodu telefonunun kamerasıyla okut. Bunu yalnızca bir kez yaparsın.'],
@@ -79,7 +94,7 @@ export const KONU = [
     ['"Hazırla"ya tıkla', 'Her satır için ayrı PDF ya da hepsi için tek PDF oluşur.'],
   ] },
   { id: 'zincir', t: 'İşleri tek düğmede toplama', c: 'zincir', kapak: 2, s: [
-    ['"Dönüştür" sekmesinde "İş zinciri"ne tıkla', ''],
+    ['"Dönüştür" sekmesinde "Toplu işlem"e, sonra "İş zincirleri"ne tıkla', ''],
     ['Zinciri açık belgeye ya da dosyalara uygula', 'Yazıyı tanıma, küçültme, numaralama ve adlandırma sırayla yapılır. Kendi zincirini de kurabilirsin.'],
     ['İstersen bir klasörü izlet', 'Klasöre düşen her dosya kendiliğinden işlenir. Tarayıcısı olan ofisler için uygundur.'],
   ] },
@@ -87,6 +102,16 @@ export const KONU = [
     ['"Dönüştür" sekmesinde "Yazıyı tanı"ya tıkla', ''],
     ['Belgenin dilini seç', 'Tanıma bu bilgisayarda yapılır, belge internete gitmez.'],
     ['Artık yazıyı seç, ara, kopyala', 'Sayfanın görünüşü değişmez.'],
+  ] },
+  { id: 'temiz', t: 'Eski taramayı temizleme', c: 'temiz', kapak: 2, s: [
+    ['"Dönüştür" sekmesinde "Temizle"ye tıkla', ''],
+    ['Çizgiyi sürükleyip farkı gör', 'Solda önceki, sağda yeni hâli görünür. Beğenmezsen ayarları değiştir.'],
+    ['"Temizle"ye tıkla', 'Kâğıt beyazlar, sayfa düzelir, siyah kenar ve lekeler silinir. Yazı ve yorumlar yerinde kalır.'],
+  ] },
+  { id: 'silgi', t: 'Kalemle çizdiğini silme', c: 'silgi', kapak: 2, s: [
+    ['"Yorum" sekmesinde "Silgi"ye tıkla', ''],
+    ['Çizginin üstünden geç', 'Yalnızca geçtiğin yer silinir, belgenin kendi yazısına dokunulmaz.'],
+    ['Boyunu üstteki çubuktan seç', '"Çizgiyi tümden sil" açıksa dokunduğun çizginin tamamı gider.'],
   ] },
   { id: 'ekran', t: 'Ekrandaki yazıyı kopyalama', c: 'ekran', kapak: 2, s: [
     ['"Dönüştür" sekmesinde "Ekrandan yazı"ya tıkla', 'Başka bir programdayken Windows+Shift+Y tuşları da aynı işi yapar.'],

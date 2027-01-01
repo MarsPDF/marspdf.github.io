@@ -13,6 +13,11 @@ export async function send() {
   catch (e) { console.error(e); return toast('Gönderilemedi: ' + e.message, { error: true }); } finally { b.done(); }
   await share(file, bytes);
 }
+export async function kopyala(sayfalar) { // bilgisayarda: belge ya da seçilen sayfalar dosya olarak panoya gider
+  await commitText(); const d = ed.doc; if (!d || !native?.panoya || !await karartSor(d)) return; const ad = d.name.replace(/\.pdf$/i, ''), no = sayfalar?.map(p => d.pages.indexOf(p) + 1), tum = !no || no.length === d.pages.length, b = busy('Kopyalanıyor…');
+  try { const bytes = d.readOnly ? d.sources[0].bytes : tum ? await ed.app.output() : (await bake(d, sayfalar)).bytes, oldu = await native.panoya(pdfName(tum || d.readOnly ? ad : no.length > 1 ? `${ad} - ${no.length} sayfa` : `${ad} - sayfa ${no[0]}`), bytes);
+    toast(oldu ? 'PDF kopyalandı. WhatsApp\'ta, e-postada ya da bir klasörde Ctrl+V ile yapıştır.' : 'Pano kullanılamadı. Dosyayı açılan klasörden sürükleyebilirsin.', { ms: oldu ? 6000 : 12000, error: !oldu }); } catch (e) { console.error(e); toast('Kopyalanamadı: ' + e.message, { error: true }); } finally { b.done(); }
+}
 export async function gonder(k) { // açık belge telefonun paylaşma penceresine: pdf, small (küçültülmüş), page (bu sayfa), resim
   await commitText(); const d = ed.doc, ad = d.name.replace(/\.pdf$/i, ''), b = busy('Hazırlanıyor…', { stop: k === 'resim' }); let f; try {
     if (k === 'resim') f = await resimler(d.readOnly ? null : await ed.app.output(), ad, b, d); else { let bytes = null; if (k === 'small') { bytes = (await small(d, 1200, i => b.set(`Küçültülüyor: ${i}. resim`)))?.bytes; if (!bytes) toast('Belge zaten küçük, olduğu gibi gönderiliyor.'); } bytes ||= k === 'page' ? (await bake(d, [d.pages[ed.cur]])).bytes : d.readOnly ? d.sources[0].bytes : await ed.app.output(); f = [new File([bytes], pdfName(k === 'page' ? `${ad} - sayfa ${ed.cur + 1}` : ad), { type: 'application/pdf' })]; }

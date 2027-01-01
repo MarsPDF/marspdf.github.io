@@ -21,6 +21,12 @@ export const KONU = [
     ['Parmağınla imzanı çiz', 'İmzan saklanır, sonraki belgede hazır gelir.'],
     ['Yerine koy', 'Dokunduğun yere gelir. Sürükle, köşesinden büyütüp küçült, sonra “Kaydet”e dokun.'],
   ] },
+  { id: 'imzaiste', kapak: 2, t: 'Başkasından imza isteme', a: 'imza iste bağlantı link yolla karşı taraf uzaktan müşteri sözleşme onay imzalat', s: [
+    ['“İmzala”ya, sonra “İmza iste”ye dokun', 'Belge açıkken alttaki menüde durur.'],
+    ['İmzalanacak yere dokun', 'Ad ve tarih de isteyebilirsin. Yer seçmezsen karşı taraf istediği yere imzalar.'],
+    ['Bağlantıyı gönder', '“Gönder”e dokununca WhatsApp ve öbür uygulamalar açılır.'],
+    ['İmzalı belge sana gelir', 'Karşı taraf kendi telefonunda imzalar. Uygulama kurmaz, hesap açmaz.'],
+  ] },
   { id: 'duzelt', t: 'Taramayı düzeltme', a: 'kırp döndür süzgeç renk siyah beyaz parmak leke temizle sayfa ekle', s: [
     ['Görünümü seç', 'Altta her görünümün önizlemesi var. Sayfaya basılı tutunca ilk hâlini görürsün.'],
     ['Kenarları düzelt', '“Kırp”a dokun, köşeleri sürükle. “Kenarları bul” yeniden arar.'],
@@ -32,6 +38,11 @@ export const KONU = [
     ['Çıkan öneride “Ekle”ye dokun', 'Kaydettiğin bir belgede “Koru”daki “Kimlik koruması” aynı işi yapar.'],
     ['Ne için verdiğini seç ya da yaz', 'Kartın nasıl görüneceğini üstte görürsün. Sonra “Yazıyı ekle”ye dokun.'],
     ['Kaydet ve gönder', 'Bilgiler okunur kalır, fotokopi başka bir işte kullanılamaz.'],
+  ] },
+  { id: 'temiz', kapak: 2, t: 'Eski taramayı temizleme', a: 'gri leke siyah kenar eğri beyazlat düzelt fotokopi kötü tarama delgeç gölge', s: [
+    ['“Tümü”nde “Taramayı temizle”ye dokun', 'Belge açıkken alttaki “Tümü” bütün araçları gösterir.'],
+    ['Çizgiyi sürükleyip farkı gör', 'Solda önceki, sağda yeni hâli görünür. Ayarları altındadır.'],
+    ['“Temizle”ye dokun', 'Kâğıt beyazlar, sayfa düzelir, siyah kenar ve lekeler silinir.'],
   ] },
   { id: 'gonder', t: 'PDF gönderme', a: 'paylaş whatsapp e-posta mail ilet gmail', s: [
     ['“Gönder”e dokun', 'Belge açıkken sağ alttadır. Ana sayfada belgenin yanındaki paylaş simgesi de aynı işi yapar.'],
@@ -51,6 +62,11 @@ export const KONU = [
     ['Bir sözcüğe basılı tut', 'Sözcük seçilir. Taradığın belgelerde de çalışır.'],
     ['Uçlarından çekerek uzat', 'Satır satır seçebilirsin, sayfanın sonuna gelince belge kayar.'],
     ['“Kopyala”ya dokun', 'Yanındaki düğmeler vurgular, altını çizer. “Diğer”de çeviri ve arama var.'],
+  ] },
+  { id: 'silgi', kapak: 2, t: 'Kalemle çizme ve silme', a: 'kalem silgi çiz keçeli yanlış çizgi sil', s: [
+    ['“Tümü”nde “Kalem”e dokun, parmağınla çiz', 'Rengini ve kalınlığını alttan seçersin.'],
+    ['Yanlışı “Silgi” ile sil', 'Parmağını çizginin üstünden geçir, yalnızca geçtiğin yer silinir.'],
+    ['Boyunu alttan seç', '“Çizgiyi tümden sil” açıksa dokunduğun çizginin tamamı gider.'],
   ] },
   { id: 'birlestir', t: 'Belgeleri birleştirme', a: 'tek pdf yap seç çoklu', s: [
     ['Bir belgeye basılı tut', '“Belgeler” sayfasında belge seçmeye başlarsın.'],

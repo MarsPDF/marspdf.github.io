@@ -8,9 +8,12 @@ function bekle() { // kat varken hep bir bekçi durur, kat kalmayınca kalkar ki
   if (!tel || !globalThis.CloseWatcher) return; if (!kat.length) { bekci?.destroy(); bekci = null; return; } if (bekci) return;
   try { const b = bekci = new CloseWatcher(); b.onclose = () => { if (bekci === b) bekci = null; geriBasildi(); }; } catch (e) { console.warn('bekçi', e); }
 }
+// Çok meşgul telefonda tarayıcı geçmişte gitmeyi saniyelerce geciktirebilir. Aynı istek ikinci kez yapılırsa ikisi birden işler ve uygulamadan çıkılır: bu yüzden yeniden istenmez, uzun beklenir.
+// Yanıt hiç gelmezse (kaydı silinmiş geçmiş) bulunulan kaydın derinliği düzeltilir
+const kayitVar = d => { const N = globalThis.navigation; return !N?.currentEntry || !!N.entries()[N.currentEntry.index + d]; }, duzelt = () => { hedef = -1; derinlik = ileri = history.state?.kat || 0; if (derinlik > kat.length) history.replaceState({ ...history.state, kat: derinlik = ileri = kat.length }, ''); else esitle(); };
 const esitle = () => { bekle(); clearTimeout(zam); zam = setTimeout(() => { // kapanıp hemen yenisi açılan ekranlar geçmişi boşuna oynatmasın diye biraz bekler
   const n = kat.length; if (hedef >= 0 || isliyor || derinlik === n) return;
-  if (derinlik > n || n <= ileri) { hedef = n; history.go(n - derinlik); clearTimeout(zam2); zam2 = setTimeout(() => setTimeout(() => { if (hedef < 0) return; hedef = -1; derinlik = ileri = history.state?.kat || 0; esitle(); }, 400), 1500); } // geri tuşunun az önce indiği kayıt duruyorsa yenisi eklenmez, ona dönülür. Yanıt gelmezse baştan bakılır; telefon meşgulken gecikeni gelmedi sanmasın diye iki aşamalı
+  if (derinlik > n || n <= ileri) { if (!kayitVar(n - derinlik)) return duzelt(); hedef = n; history.go(n - derinlik); clearTimeout(zam2); zam2 = setTimeout(() => setTimeout(() => { if (hedef >= 0) duzelt(); }, 400), 9600); } // geri tuşunun az önce indiği kayıt duruyorsa yenisi eklenmez, ona dönülür
   else { while (derinlik < n) history.pushState({ kat: ++derinlik }, ''); ileri = n; } }, 0); };
 async function kapatUstten(kalan) { // üstten başlayıp geriye bu kadar kat bırakır
   if (isliyor && Date.now() - isliyor < 8000) return; const t = isliyor = Date.now(); bekle();

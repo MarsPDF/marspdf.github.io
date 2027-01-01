@@ -1,7 +1,7 @@
 // Telefonda belge ekranı: üstte ad ve kaydet, ortada önizleme, altta düzenleme menüleri. Sayfaların kendisi editor.js'te; burada yalnızca telefon düzeni ve dokunuşlar var.
 import { $, h, icon, iconBtn, ask, toast, yaprak, satir, soz, dl } from './ui.js';
 import { ed, el, kanca, views, fit, setScale, setTool, run, goto, undo, setPanel, setNight, commitText, markSel, editing, closeFind, deselect, svgFor, drag } from './editor.js';
-import { CMD, TOOLNAME, movePages, contextFor, karartSor } from './commands.js';
+import { CMD, TOOLNAME, acikMi, movePages, contextFor, karartSor } from './commands.js';
 import { KAT, katOf } from './telkat.js';
 import { pcAlt, drive, kalYaz } from './tel.js';
 import { ipucu, kapat as ipucuKapat } from './ipucu.js';
@@ -50,7 +50,7 @@ export function katAc(id) { ipucuKapat(); // alt menüden bir küme: araçları 
 function tazele() { const s = T.kat === 'sayfa'; if (s !== (T.izgara === 'sec')) { T.izgara = s ? 'sec' : null; U.izgara.hidden = !s; if (s) { ed.picked.clear(); U.izgara.replaceChildren(); sayfalar(); yerineGel(); } else { ed.picked.clear(); U.izgara.replaceChildren(); } } serit(); cubuk(); ust(); sayfaNo(); }
 function serit() {
   const d = ed.doc, k = T.kat && KAT[T.kat]; U.serit.hidden = !k; $('#editor').classList.toggle('aracta', ed.tool !== 'select'); if (!k || !d) return; const ayni = U.serit.dataset.k === T.kat, kay = ayni ? U.serit.scrollLeft : T.kay[T.kat] || 0; if (!ayni) U.serit.dataset.k = T.kat;
-  U.serit.replaceChildren(...k.is.filter(id => CMD[id] && !CMD[id].hide?.()).map(id => { const c = CMD[id], on = c.tool ? ed.tool === id : c.on?.(); return h('button.tool' + (on ? '.on' : ''), { type: 'button', disabled: !!c.off?.() || d.readOnly && (c.w || c.tool && id !== 'snap'), 'aria-pressed': c.tool || c.on ? !!on : null, onclick: () => { T.kay[T.kat] = U.serit.scrollLeft; run(id); } }, icon(c.ic, 23), h('span', {}, c.l)); })); U.serit.scrollLeft = kay;
+  U.serit.replaceChildren(...k.is.filter(id => CMD[id] && !CMD[id].hide?.()).map(id => { const c = CMD[id], on = acikMi(id); return h('button.tool' + (on ? '.on' : ''), { type: 'button', disabled: !!c.off?.() || d.readOnly && (c.w || c.tool && id !== 'snap'), 'aria-pressed': c.tool || c.on ? on : null, onclick: () => { T.kay[T.kat] = U.serit.scrollLeft; run(id); } }, icon(c.ic, 23), h('span', {}, c.l)); })); U.serit.scrollLeft = kay;
 }
 export async function calistir(id) { const k = katOf(id); if (k && k !== T.kat) katAc(k); if (CMD[id].tool) { if (ed.tool !== id) run(id); } else run(id); }
 

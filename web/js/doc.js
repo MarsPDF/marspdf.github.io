@@ -70,6 +70,8 @@ export function rotObj(o, H) {
   else if (o.type === 'note') { [o.x, o.y] = map.pt(H, o.x, o.y); o.x -= 20; }
   else { [o.x, o.y, o.w, o.h] = map.box(H, [o.x, o.y, o.w, o.h]); if (o.yol) o.yol = o.yol.map(([u, v]) => [1 - v, u]); }
 }
+export function annotSil(d, idx, nolar) { // dosyadaki yorumları (ve açılır pencerelerini) nesne numarasıyla siler
+  const an = d.getPage(idx).node.Annots(); for (let i = (an?.size() || 0) - 1; i >= 0; i--) { const r = an.get(i); if (!(r instanceof PDFRef)) continue; const pop = d.context.lookup(r)?.get?.(PDFName.of('Parent')); if (nolar.includes(r.objectNumber) || pop instanceof PDFRef && nolar.includes(pop.objectNumber)) an.remove(i); } }
 export function objBox(o) {
   if ('cx' in o) { const a = o.rot * Math.PI / 180, c = Math.abs(Math.cos(a)), n = Math.abs(Math.sin(a)), W = o.w * c + o.h * n, H = o.w * n + o.h * c; return [o.cx - W / 2, o.cy - H / 2, W, H]; }
   if (o.type === 'note') return [o.x, o.y, 20, 20];
@@ -105,14 +107,14 @@ export class Doc {
   step(back) { const from = back ? this.undo : this.redo, to = back ? this.redo : this.undo; if (!from.length) return false; to.push(this.snap()); this.restore(from.pop()); this.dirty = this.sid !== this.saved; this.rev = (this.rev || 0) + 1; return true; }
   rotate(pages, dir) { this.change(() => { for (const p of pages) for (let k = 0; k < (dir > 0 ? 1 : 3); k++) { const H = p.size[1]; p.objs.forEach(o => rotObj(o, H)); if (p.pdf) p.rot = (p.rot + 90) % 360; else [p.w, p.h] = [p.h, p.w]; } }); }
   // Kaynak PDF'i değiştirip yenisini yükler. Dönen işlev change() içinde çağrılınca geçerli olur, böylece geri alınabilir.
-  async rewrite(s, fn, check, only) { // only: aynı sayfanın kopyaları varsa yalnızca bu sayfa değişir
+  async rewrite(s, fn, check, only) { // only: aynı sayfanın kopyaları varsa yalnızca bu sayfa (ya da bu sayfalar, Set) değişir
     const d = await PDFDocument.load(this.sources[s].bytes, { updateMetadata: false }); await fn(d);
     const bytes = await plain(d), pdf = await open(bytes).promise, src = { bytes, pdf, info: this.sources[s].info };
     if (check && !await check(pdf)) { pdf.loadingTask.destroy(); return null; } return this.adopt(s, src, only);
   }
   async adopt(s, src, only) { // yeni kaynağı eskisinin yerine koyacak işlev
     const { pdf } = src, list = await Promise.all(Array.from({ length: pdf.numPages }, (_, i) => pdf.getPage(i + 1))); src.list = list;
-    return () => { const k = this.sources.push(src) - 1; if (this.main === s && !only) this.main = k; for (const p of this.pages) if (p.src === s && (!only || p === only)) { p.src = k; p.pdf = list[p.idx]; p.doc = pdf; } };
+    return () => { const k = this.sources.push(src) - 1; if (this.main === s && !only) this.main = k; for (const p of this.pages) if (p.src === s && (!only || p === only || only.has?.(p))) { p.src = k; p.pdf = list[p.idx]; p.doc = pdf; } };
   }
   destroy() { for (const s of this.sources) s.pdf.loadingTask.destroy(); }
 }
@@ -121,4 +123,4 @@ async function readMarks(pdf, d) { // yer imleri: {t, p:Page, y, k:[...]}
   const walk = l => Promise.all(l.map(async o => { let p = null, y = null; try { const dest = typeof o.dest === 'string' ? await pdf.getDestination(o.dest) : o.dest; if (dest) { p = typeof dest[0] === 'object' ? await pdf.getPageIndex(dest[0]) : dest[0]; if (dest[1]?.name === 'XYZ') y = dest[3]; } } catch {} return { t: o.title, p, y, url: o.url, k: await walk(o.items || []) }; }));
   const m = await walk(ol), fix = l => l.forEach(o => { o.id = d.pages[o.p] ? pid(d.pages[o.p]) : null; delete o.p; fix(o.k); }); fix(m); return m;
 }
-let pn = 0; export const pid = p => p.id ||= ++pn; // yer imleri sayfayı kimliğiyle izler, sıra değişse de bozulmaz
+let pn = 0; export const kimlikAl = (p, id) => { p.id = id; pn = Math.max(pn, id); return p; }, pid = p => p.id ||= ++pn; // yer imleri sayfayı kimliğiyle izler, sıra değişse de bozulmaz

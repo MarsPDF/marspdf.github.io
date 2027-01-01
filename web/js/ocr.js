@@ -2,6 +2,7 @@
 import { canvas, render } from './resim.js';
 import { read } from './analiz.js';
 import { bilir, uygun, dosyalar, motor, dizi } from './tani.js';
+import { tilt } from './egim.js';
 export const LANGS = [['tur+eng', 'Türkçe ve İngilizce'], ['tur', 'Yalnızca Türkçe'], ['eng', 'İngilizce'], ['deu', 'Almanca'], ['fra', 'Fransızca'], ['spa', 'İspanyolca'], ['ita', 'İtalyanca'], ['rus', 'Rusça'], ['ara', 'Arapça']];
 const med = a => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; }, tick = () => new Promise(r => setTimeout(r)), quit = stop => { if (stop?.()) throw Object.assign(new Error('Vazgeçildi.'), { quit: true }); };
 const wmed = l => { const s = [...l].sort((a, b) => a[0] - b[0]), t = s.reduce((n, q) => n + q[1], 0); let n = 0; for (const q of s) if ((n += q[1]) >= t / 2) return q[0]; return 0; };
@@ -36,16 +37,6 @@ const linesOf = blocks => blocks.flatMap(b => b.paragraphs || []).flatMap(p => p
 
 // ---------- eğrilik ve yön ----------
 const turnCanvas = (c, deg) => { if (!deg) return c; const o = deg % 180 ? canvas(c.height, c.width) : canvas(c.width, c.height), x = o.getContext('2d'); x.translate(o.width / 2, o.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2); return o; };
-export function tilt(c) { // sayfanın kaç derece eğik olduğu ve yazının yan durup durmadığı
-  const q = Math.min(1, 1100 / Math.max(c.width, c.height)), w = Math.round(c.width * q), h = Math.round(c.height * q), s = canvas(w, h), x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h); for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] * 2 + d[i * 4 + 1] * 5 + d[i * 4 + 2]) >> 3;
-  const B = 24, ink = new Uint8Array(w * h); for (let by = 0; by < h; by += B) for (let bx = 0; bx < w; bx += B) { let n = 0, sum = 0, top = 0; for (let y = by; y < Math.min(h, by + B); y++) for (let k = y * w + bx, e = y * w + Math.min(w, bx + B); k < e; k++) { sum += g[k]; n++; if (g[k] > top) top = g[k]; } const t = Math.min(sum / n * .86, top * .74); for (let y = by; y < Math.min(h, by + B); y++) for (let k = y * w + bx, e = y * w + Math.min(w, bx + B); k < e; k++) if (g[k] < t) ink[k] = 1; }
-  const px = [], py = [], m = Math.round(.03 * w), rows = new Float64Array(h), cols = new Float64Array(w); let total = 0; for (let y = m; y < h - m; y++) for (let X = m; X < w - m; X++) { const k = y * w + X; if (!ink[k]) continue; rows[y]++; cols[X]++; total++; if (!ink[k + w]) { px.push(X); py.push(y); } }
-  for (let y = m; y < h - m; y++) for (let X = m, k = y * w + X; X < w - m; X++, k++) { const a = g[k + w] - g[k - w]; if ((a > 14 || a < -14) && !ink[k] && !ink[k + w] && !ink[k - w] && Math.abs(g[k + 1] - g[k - 1]) < 5 && Math.abs(a) >= Math.abs(g[k + 2 * w] - g[k])) { px.push(X); py.push(y); } } // dolgu ve çizgi kenarları
-  if (total < 200) return { deg: 0, side: false }; const step = Math.max(1, Math.floor(px.length / 60000)), hist = new Int32Array(h + 2 * w), score = a => { hist.fill(0); const t = Math.tan(a * Math.PI / 180); for (let i = 0; i < px.length; i += step) hist[Math.round(py[i] - px[i] * t) + w]++; let s = 0; for (let i = 0; i < hist.length; i++) s += hist[i] * hist[i]; return s; };
-  let best = 0, top = score(0); const zero = top, mid0 = med([-6, -4.4, -3, 3, 4.4, 6].map(score)); for (const [span, st] of [[8, .4], [.4, .1], [.1, .02]]) { const mid = best; for (let a = mid - span; a <= mid + span + 1e-6; a += st) { const v = score(a); if (v > top) { top = v; best = a; } } }
-  const rough = (l, n) => { let s = 0, t = 0; for (let i = 1; i < l.length; i++) { s += Math.abs(l[i] - l[i - 1]); t += l[i]; } return s / Math.max(1, t); }; // satır aralarının boşluğu: yatay yazıda satır yönünde keskin
-  return { deg: Math.abs(best) < .05 || top < 1.04 * mid0 || top - zero < .06 * (top - mid0) ? 0 : best, side: rough(cols) > 1.35 * rough(rows) };
-}
 
 // ---------- kâğıt, dolgular ve temiz görüntü ----------
 function sense(c, k) {

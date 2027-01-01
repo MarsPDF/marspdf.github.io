@@ -2,6 +2,7 @@
 import { bul, imza, benzer } from './bul.js';
 import { bulCok } from './bul-cok.js';
 import { olc, TITREK } from './net-kare.js';
+import { temizle, ikiRenk, bitler } from './temizle.js';
 import { kagit, incelt, kucult, veri, ortala, bolKitap, process, don, kimlikSayfa, tuval, yonBilgi, TAM, kenarEni } from './imgproc.js';
 const yaz = async (c, tip = 'image/jpeg', q = .86) => { const b = c.convertToBlob ? await c.convertToBlob({ type: tip, quality: q }) : await new Promise(r => c.toBlob(r, tip, q)); if (!b) throw new Error('Resim işlenemedi'); return b; };
 const ac = async (x, uzun = 4200) => { if (!(x instanceof Blob)) { const c = kucult(x, uzun); x.close?.(); return c; } let b; try { b = await createImageBitmap(x, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(x)); } catch (e) { if (typeof Image === 'undefined') throw e; b = new Image(); b.src = URL.createObjectURL(x); await b.decode(); } const c = kucult(b, uzun, b.naturalWidth || b.width, b.naturalHeight || b.height); b.close?.(); return c; };
@@ -57,5 +58,9 @@ export const ISLER = {
   async onizle({ p, uzun = 1000 }) { const o = await cikti(p, uzun); return { resim: await yaz(o, 'image/jpeg', .85), w: o.width, h: o.height, kutu: o.kutu }; },
   async suzgecler({ p, liste, uzun = 220 }) { const c = await ac(p.orig, 700), o = []; for (const filter of liste) o.push(await yaz(process(c, { ...p, dpi: 0, filter, uzun, leke: null }), 'image/jpeg', .8)); return o; },
   async kenar({ orig, tur }) { return kagit(await ac(orig), { tur }); },
+  async temizle({ resim, dpi, uzun, ikili = uzun, ayar, bak }) { // taranmış PDF sayfası -> temiz resim. Siyah beyaz sayfa nokta başına tek bit olarak döner: dosya küçük, yazı keskin
+    const en = resim.width, iki = ikiRenk(resim), bw = iki || ayar.gorunum === 'bw'; let c = await ac(resim, iki ? ikili : uzun), z = dpi * c.width / en; if (bw && !iki && !bak && z < 260) { const f = 300 / z, b = tuval(Math.round(c.width * f), Math.round(c.height * f)), x = b.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, b.width, b.height); c = b; z *= f; }
+    const r = temizle(c, { ...ayar, gorunum: bw ? 'bw' : ayar.gorunum, dpi: z }), o = { deg: r.deg, leke: r.leke, kara: r.kara, w: r.c.width, h: r.c.height }; return bw && !bak ? { ...o, bit: bitler(r.c) } : { ...o, resim: await yaz(r.c, 'image/jpeg', bak ? .92 : .84) };
+  },
 };
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) { self.onmessage = async e => { const { no, is, veri: v } = e.data; try { postMessage({ no, r: await ISLER[is](v) }); } catch (x) { postMessage({ no, hata: x?.message || String(x) }); } }; postMessage({ hazir: 1 }); }

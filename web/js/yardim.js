@@ -1,10 +1,10 @@
 // Yardım: aranabilir kılavuz, kısayollar, yenilikler, bütün araçlar, hakkında ve bize yazma
 import { h, icon, btn, iconBtn, ask, toast, native, isTouch, DIL } from './ui.js';
 import { fold } from './ara.js';
-import { CMD, TABS } from './commands.js';
+import { CMD, TABS, ICINDE } from './commands.js';
 import { GUIDE, KEYS, NEWS } from './kilavuz.js';
 import { VERSION, MAIL, MAKER, SOURCE } from './config.js';
-import { KAT, YAP, katOf } from './telkat.js';
+import { KAT, katOf, yapMi } from './telkat.js';
 import { kutu, guncelle } from './guncelle.js';
 import { yazi } from './logo.js';
 
@@ -12,7 +12,7 @@ const here = a => native ? !a.tel : !a.pc, say = t => fold(t), web = u => { cons
 const kbd = k => h('span.keys', {}, k.split(/(\+| \/ )/).filter(Boolean).map(x => x === '+' || x === ' / ' ? h('i', {}, x.trim()) : h('kbd', {}, x)));
 let start; export function setup(fn) { start = fn; } // main.js verir: komutu (gerekirse belge seçtirerek) çalıştırır
 // Adımlar bilgisayardaki sekmelere göre yazılı; telefonda düğmenin bulunduğu alt menünün adı konur, "tıkla" yerine "dokun" denir
-const yeri = ad => { const id = Object.keys(CMD).find(k => CMD[k].l === ad), k = id && katOf(id); return k ? `${KAT[k].ad} › ${ad}` : YAP.includes(id) ? `Araçlar › ${ad}` : ad; };
+const yeri = ad => { const id = Object.keys(CMD).find(k => CMD[k].l === ad), k = id && katOf(id), ust = id && Object.keys(CMD).find(x => CMD[x].menu?.includes(id)), yol = ust && !(k && KAT[k].is.includes(id)) ? `${CMD[ust].l} › ${ad}` : ad; return k ? `${KAT[k].ad} › ${yol}` : yapMi(id) ? `Araçlar › ${yol}` : ad; };
 const telce = t => t && t.replace(/"[^"›]+ › (?:[^"›]+ › )?([^"›]+)"/g, (m, ad) => m.startsWith('"Ayarlar') ? m : `"${yeri(ad)}"`).replace(/ \(Ctrl\+[^)]+\)/g, '').replace(/üstteki çubuk/g, 'alttaki çubuk').replace(/Üstteki çubuk/g, 'Alttaki çubuk').replace(/sekmesinde/g, 'menüsünde').replace(/yeni sekmede/g, 'ayrı bir belge olarak').replace(/(?<!\p{L})(bas|tıkla)(?!\p{L})/gu, 'dokun').replace(/(?<!\p{L})(basıp|tıklayıp)(?!\p{L})/gu, 'dokunup').replace(/(?<!\p{L})(basınca|tıklayınca)(?!\p{L})/gu, 'dokununca').replace(/tıklarsan/g, 'dokunursan').replace(/tıklanacak/g, 'dokunulacak');
 const pick = l => l.filter(here).map(a => native ? a : { ...a, q: a.qt || a.q, s: (a.st || a.s).map(telce), n: telce(a.nt ?? a.n) });
 export const topics = () => GUIDE.flatMap(g => pick(g.l).map(a => ({ ...a, g: g.t, id: g.id }))); // komut arama penceresi için
@@ -32,7 +32,7 @@ function article(a, close, open) {
   const can = a.c && (a.c === 'open' || a.c === 'palette' || CMD[a.c] && !CMD[a.c].hide?.());
   return h('details.qa', { open }, h('summary', {}, icon('chevron-right', 16), h('span', {}, a.q)), h('div', {}, a.s.length > 1 ? h('ol', {}, a.s.map(t => h('li', {}, t))) : h('p', {}, a.s[0]), a.n && h('p.tipn', {}, icon('lightbulb', 16), h('span', {}, a.n)), can && btn('play', a.c === 'settings' ? 'Ayarları aç' : a.c === 'feedback' ? 'Bize yaz' : 'Şimdi yap', () => { close(); start(a.c); }, 'sm')));
 }
-const tools = close => Object.entries(TABS).filter(([t]) => t !== 'Yardım').map(([t, groups]) => h('section', {}, h('h3', {}, t), h('ul.tools', {}, [...new Set(groups.flatMap(g => g[1]))].filter(id => CMD[id] && !CMD[id].hide?.()).flatMap(id => CMD[id].menu ? CMD[id].menu : [id]).map(id => { const c = CMD[id]; return h('li', {}, h('button', { type: 'button', onclick: () => { close(); start(id); } }, icon(c.ic, 18), h('span', {}, h('b', {}, c.l), h('small', {}, c.d)), c.key && h('kbd', {}, c.key))); }))));
+const tools = close => Object.entries(TABS).filter(([t]) => t !== 'Yardım').map(([t, groups]) => h('section', {}, h('h3', {}, t), h('ul.tools', {}, [...new Set(groups.flatMap(g => g[1]))].filter(id => CMD[id] && !CMD[id].hide?.()).flatMap(id => [...CMD[id].menu || (CMD[id].topla ? [] : [id]), ...Object.keys(ICINDE).filter(k => ICINDE[k] === id)]).filter((id, i, l) => l.indexOf(id) === i && !CMD[id].hide?.()).map(id => { const c = CMD[id]; return h('li', {}, h('button', { type: 'button', onclick: () => { close(); start(id); } }, icon(c.ic, 18), h('span', {}, h('b', {}, c.l), h('small', {}, c.d)), c.key && h('kbd', {}, c.key))); }))));
 const keys = () => [h('div.kgrid', {}, KEYS.map(([t, l]) => h('section', {}, h('h3', {}, t), h('dl', {}, l.flatMap(([k, d]) => [h('dt', {}, kbd(k)), h('dd', {}, d)])))))];
 const news = yeni => [...yeni ? [[yeni.surum.replace(/\.0$/, ''), 'hazır bekliyor', yeni.notlar, btn('download', 'Güncelle', guncelle, 'sm')]] : [], ...NEWS.filter(n => n[4] !== (native ? 'tel' : 'pc') && (!DIL || n[2].every(([t]) => DIL.varMi(t))))].map(([v, when, l, dug]) => h('section', {}, h('h3', {}, `Sürüm ${v}`, h('small', {}, when)), dug || '', h('ul.news', {}, l.map(([t, d]) => h('li', {}, h('b', {}, t), h('span', {}, d))))));
 function about() {

@@ -13,8 +13,8 @@ export async function guncelle() { if (!durum.yeni) return; if (durum.tam) retur
 const neler = () => A.yenilikler(durum.yeni);
 function haber() { const v = kisa(durum.yeni.surum); durum.tam ? toast(`MarsPDF ${v} çıktı. Bu sürüme bir kez kurulum dosyasıyla geçiliyor.`, { ms: 0, actions: [['Sonra', () => {}], ['Siteye git', git]] }) : toast(`MarsPDF ${v} hazır. Güncelleyince program birkaç saniye kapanıp yeniden açılır.`, { ms: 0, actions: [['Sonra', () => {}], ['Neler yeni?', neler], ['Güncelle', guncelle]] }); }
 async function arka() { if (!acik()) return; try { const r = await bak(); if (r.yeni && soylendi !== r.yeni.surum) { soylendi = r.yeni.surum; haber(); } } catch (e) { console.warn('güncelleme', e.message); } } // ulaşılamazsa ses çıkarmaz, sonra yine dener
-export async function kur(a) { // a: { yenile, yollar: açık belgelerin yolları, yenilikler(künye) }
-  A = a; const s = await native.guncel('son').catch(() => null); if (s?.hata) toast(`Güncelleme kurulamadı: ${s.hata} ${kisa(VERSION)} sürümü çalışmaya devam ediyor.`, { error: true, ms: 30000, action: 'Siteye git', onaction: git }); else if (s) toast(`MarsPDF ${kisa(VERSION)} sürümüne güncellendi.`, { ms: 15000, action: 'Neler yeni?', onaction: () => A.yenilikler() });
+export async function kur(a, bakma) { // a: { yenile, yollar: açık belgelerin yolları, yenilikler(künye) }; bakma: ek pencere, yeni sürüme asıl pencere bakar
+  A = a; if (bakma) return; const s = await native.guncel('son').catch(() => null); if (s?.hata) toast(`Güncelleme kurulamadı: ${s.hata} ${kisa(VERSION)} sürümü çalışmaya devam ediyor.`, { error: true, ms: 30000, action: 'Siteye git', onaction: git }); else if (s) toast(`MarsPDF ${kisa(VERSION)} sürümüne güncellendi.`, { ms: 15000, action: 'Neler yeni?', onaction: () => A.yenilikler() });
   setTimeout(arka, 5000); setInterval(arka, 4 * 36e5); addEventListener('online', () => setTimeout(arka, 5000));
 }
 export function kutu() { // Yardım › Hakkında ve Ayarlar'daki satır: elle bakma

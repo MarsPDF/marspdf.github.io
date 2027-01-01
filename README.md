@@ -20,15 +20,18 @@ Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla
 
 **Bilgisayarda**
 
-- **Oku:** sürüklenip sıralanan sekmeler, küçük resimler, içindekiler, katmanlar, arama (klasörde de), iki belgeyi yan yana açma, karşılaştırma, sesli okuma, yazıyı akıtıp büyüten rahat okuma
+- **Oku:** sürüklenip sıralanan sekmeler, küçük resimler, içindekiler, katmanlar, arama (klasörde de), iki belgeyi yan yana açma, sekmeyi ayrı pencereye alma, karşılaştırma, sesli okuma, yazıyı akıtıp büyüten rahat okuma
 - **Düzenle:** var olan metni, resmi ve çizimi değiştirme; bul ve değiştir; Türkçe yazım denetimi; bağlantı, numara, filigran, arka plan
 - **Alan seç:** örtme, kırpma, karartma, kesit alma, çizim ve ölçmede dikdörtgen, kare, elips, daire, çokgen ya da serbest çizim
 - **Dönüştür:** PDF'ten Word, Excel, PowerPoint, web sayfası, e-kitap, RTF, Markdown, CSV, XML, resim ve PDF/A; bunlardan, UDF'den ve web sayfasından PDF
+- **Taramayı temizle:** gri kâğıdı beyazlatır, eğri sayfayı düzeltir, siyah kenarı ve lekeleri siler; nokta, virgül ve harf işaretleri yerinde kalır
 - **Yazıyı tanı:** taranmış belgede Türkçe ve İngilizce birlikte, toplam 8 dil; bilgisayarın içinde, internetsiz
 - **Ekrandan yazı al:** ekranda seçtiğin yerin yazısını ya da tablosunu kopyalar; resimde, videoda ve web sayfasında da çalışır
 - **Bozuk PDF'i onar:** açılmayan ya da eksik görünen dosyanın sağlam kalan sayfalarını yeni bir belgede toplar
 - **Toplu işler:** Excel listesindeki her satır için belge, iş zinciri, izlenen klasör, "en çok 5 MB" gibi istenen boyuta küçültme ve bölme
 - **İmzala ve koru:** telefondan parmakla imza, sertifikalı e-imza (PAdES), imza denetleme, e-Devlet barkod doğrulama, parola, içeriği gerçekten silen karartma, kimlik fotokopisinin üstüne "yalnızca … için" yazısı
+- **Bağlantıyla imza iste:** belgeyi bir bağlantıyla yolla; karşı taraf program kurmadan telefonunda imzalar, imzalı hâli sana döner. Belge uçtan uca şifrelidir, iş bitince internetteki kopyası silinir
+- **Dosya olarak kopyala:** Ctrl+Shift+C, sonra WhatsApp'a, e-postaya ya da klasöre Ctrl+V
 - **Formlar:** alan bulma, alan ekleme, denetim ve hesaplama
 
 **Telefonda**
@@ -39,12 +42,14 @@ Windows için PDF okuyucu, düzenleyici ve dönüştürücü; yanında telefonla
 - **Son tarihler:** faturadaki son ödeme gününü, poliçenin bitişini, duruşmanın gününü bulur, takvimine ekler
 - **Seç ve kopyala:** taradığın belgede de yazıya basılı tut; kopyala, vurgula, çevir
 - **Belgeler:** içinde arama, ad önerisi, klasörler, Son silinenler, telefonda bir klasöre ya da kendi Drive'ına ikinci kopya, parmak iziyle kilit
+- **İmza iste:** karşı taraf bağlantıyı açar, kendi telefonunda parmağıyla imzalar
+- **Taramayı temizle:** başkasından gelen soluk, lekeli taramayı beyazlatır
 - **Gönder:** WhatsApp, e-posta ya da tek dokunuşla bilgisayar; QR kodu bir kez okutmak yeter, hesap ve aynı Wi-Fi gerekmez, uçtan uca şifreli
 - İnternetsiz çalışır, resimli rehberi içindedir
 
 **Yapay zekâ (isteğe bağlı):** kendi Google Gemini anahtarınla ya da bilgisayarında çalışan Ollama ile özet, çeviri, soru sorma. Gemini'ye giden yazıda kimlik no, telefon ve IBAN gibi bilgiler önce gizlenir.
 
-Belgeler cihazında işlenir. İnternete yalnızca telefon bağlantısı, Google Drive eşitlemesi ya da yapay zekâ kullanılırsa bir şey gider. Hangi adrese ne gittiği [Teknik ayrıntılar](CONTRIBUTING.md#bilgi-işlem-için) içinde yazar.
+Belgeler cihazında işlenir. İnternete yalnızca telefon bağlantısı, bağlantıyla imza, Google Drive eşitlemesi ya da yapay zekâ kullanılırsa bir şey gider. Hangi adrese ne gittiği [Teknik ayrıntılar](CONTRIBUTING.md#bilgi-işlem-için) içinde yazar.
 
 ## Kaynaktan çalıştırma
 
@@ -95,9 +100,11 @@ Bilgisayardaki QR kodun içinde bir kez kullanılan gizli bir sayı vardır. Tel
 - Görmüyorsa ya da karşı taraf kapalıysa AES-256-GCM ile şifrelenmiş parçaları Firebase'deki geçici bir depoya (Cloud Firestore) konur. Karşı taraf alınca silinir. Alınmayanları uygulamalar ve haftada bir çalışan "Temizlik" iş akışı iki ay sonra siler.
 - Anahtar hiçbir sunucuya gitmez. QR koddaki sayı adresin `#` bölümünde olduğu için siteye de gönderilmez.
 
+Bağlantıyla imza isteme de aynı depoyu kullanır (`web/js/imzaortak.js`). İmzalayanın açtığı sayfa `web/imzala.html` dosyasıdır, sitede `/imza/` adresinde yayımlanır.
+
 Depo işleri `web/js/depo.js` dosyasındadır ve iki yol bilir. Yeni bağlantılar `firestore.googleapis.com` üzerinden kurulur; şirket ve okul ağları bu adresi çoğunlukla kapatmaz. 0.6 sürümüyle kurulmuş bağlantılar Realtime Database'den sürer.
 
-Kendi kopyanı yayımlayacaksan Firebase'de bir Cloud Firestore ve bir Realtime Database aç, `firebase/firestore.rules` ve `firebase/kurallar.json` içindeki kuralları yayımla, `web/js/config.js` içindeki `PROJE` ve `KOPRU` değerlerini, `web/index.html` içindeki `connect-src` listesini kendininkiyle değiştir. Ücretsiz plan yeterlidir.
+Kendi kopyanı yayımlayacaksan Firebase'de bir Cloud Firestore ve bir Realtime Database aç, `firebase/firestore.rules` ve `firebase/kurallar.json` içindeki kuralları yayımla, `web/js/config.js` içindeki `PROJE`, `KOPRU` ve `WEB_URL` değerlerini, `web/index.html` ile `web/imzala.html` içindeki `connect-src` listesini kendininkiyle değiştir. Ücretsiz plan yeterlidir.
 
 ## Google Drive eşitlemesi
 
@@ -133,8 +140,8 @@ Kullanılan kütüphaneler ve lisansları: `web/LICENSES.txt`
 
 MarsPDF is a free, open-source (MIT) PDF reader, editor and converter for Windows, with a phone web app that scans, previews and edits documents. The interface comes in Turkish and English (Settings, "Dil / Language"). No account, card or subscription is needed.
 
-- **On the PC:** edit existing text in place, convert to and from Word, Excel and PowerPoint, recognise text in scans offline (Turkish and English together, 8 languages in total), copy text or a table from any part of the screen, work on two documents side by side, recover the intact pages of a damaged PDF, sign (drawn, from your phone, or certificate-based PAdES), redact for real, fill and build forms, shrink to a size limit, create one document per row of an Excel list, chain steps into one button, watch a folder.
+- **On the PC:** edit existing text in place, convert to and from Word, Excel and PowerPoint, recognise text in scans offline (Turkish and English together, 8 languages in total), copy text or a table from any part of the screen, work on two documents side by side or in separate windows, clean up old scans (white paper, straight pages, no black edges or specks), copy the PDF as a file, recover the intact pages of a damaged PDF, sign (drawn, from your phone, or certificate-based PAdES), ask someone else to sign by link, redact for real, fill and build forms, shrink to a size limit, create one document per row of an Excel list, chain steps into one button, watch a folder.
 - **On the phone:** automatic capture, edge and shadow correction, several papers in one shot, receipts to Excel, ID copies marked with what they are for, due dates to your calendar, search inside documents, fingerprint lock. Works offline.
-- **Between them:** pair once by scanning a QR code. Files go over a direct WebRTC link, or through an end-to-end encrypted temporary store (Firebase) when the devices cannot see each other. Syncing through the user's own Google Drive (`drive.file` scope only) is optional.
+- **Between them:** pair once by scanning a QR code. Files go over a direct WebRTC link, or through an end-to-end encrypted temporary store (Firebase) when the devices cannot see each other. Signature requests use the same encrypted store: the signer opens a link and signs on their own phone, with no app or account. Syncing through the user's own Google Drive (`drive.file` scope only) is optional.
 
 Run it with `npm install`, `npm run vendor`, `npm start`; build the Windows folder with `npm run paket` and the installer with `npm run kurulum` (needs NSIS 3). Architecture, network addresses and deployment notes are in [CONTRIBUTING.md](CONTRIBUTING.md) (in Turkish). Made by SE Logic, contact theselogic@gmail.com.

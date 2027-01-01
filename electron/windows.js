@@ -52,6 +52,9 @@ const defaultPrinter = () => WIN ? new Promise(r => execFile('reg', ['query', 'H
 // ---------- sertifika deposu ----------
 const cert = async (op, arg = {}) => { const r = (await ps('imza', { op, ...arg }, { idle: op === 'sign' ? 300000 : 60000 }))[0] || {}; if (r.err) throw new Error(r.hr === -2147023673 || r.hr === -2146434962 ? 'İmza iptal edildi.' : r.err.split('\n')[0].slice(0, 200)); return r; };
 
+// ---------- pano: belge dosya olarak kopyalanır, Ctrl+V ile WhatsApp'a, e-postaya ya da klasöre yapıştırılır ----------
+async function pano(files) { if (!WIN && !T.MARSPDF_TEST_PS) return false; const r = (await ps('pano', { files }, { idle: 30000 }).catch(e => [{ err: e.message }]))[0]; if (!r?.ok) console.warn('pano', r?.err); return !!r?.ok; }
+
 // ---------- e-posta ----------
 async function mail({ files, subject = '', body = '', to = '' }) { if (WIN || T.MARSPDF_TEST_PS) { const r = (await ps('posta', { files, subject, body, to }, { idle: 600000 }).catch(() => []))[0]; if (r?.ok) return r.via; } shell.showItemInFolder(files[0]); await shell.openExternal(`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`); return 'mailto'; }
 
@@ -72,4 +75,4 @@ async function guncellendi(v, kayit) { // program kendini güncelleyince Windows
   await reg(['add', K, '/v', 'DisplayVersion', '/d', v, '/f']); if (kayit) { await reg(['add', K, '/v', 'DisplayIcon', '/d', SIMGE, '/f']); if (await menuState()) await menuOn(true); if (await reg(['query', `HKCU\\${SINIF}\\shell\\open\\command`, '/ve']).then(o => loose(process.execPath).test(o), () => false)) await register(); await new Promise(r => execFile('ie4uinit.exe', ['-show'], { windowsHide: true }, r)); } return true; // ie4uinit -show: Gezgin simgeleri yeniden okur
 }
 
-module.exports = { WIN, ps, tmp, gone, kindOf, KIND, toPdf, office, libre: () => !!libre(), scanners, scanCaps, scan, scanStop: () => scanStop?.(), defaultPrinter, isPrinter, printerCaps, cert, mail, menuOn, menuState, makeDefault, shortcut, guncellendi, OFFICE, IMG, TXT, home: os.homedir };
+module.exports = { WIN, ps, tmp, gone, kindOf, KIND, toPdf, office, libre: () => !!libre(), scanners, scanCaps, scan, scanStop: () => scanStop?.(), defaultPrinter, isPrinter, printerCaps, cert, mail, pano, menuOn, menuState, makeDefault, shortcut, guncellendi, OFFICE, IMG, TXT, home: os.homedir };

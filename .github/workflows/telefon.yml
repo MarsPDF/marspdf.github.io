@@ -3,7 +3,7 @@ name: Telefon
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/sekil.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', 'test/kopru.mjs', 'test/gercek.mjs', 'test/pencere.mjs', 'test/icerik.mjs', 'test/rahat.mjs', 'test/dil.mjs', 'test/secim.mjs', 'test/renk.mjs', 'test/kimlik.mjs', 'test/takvim.mjs', '.github/workflows/telefon.yml']
+    paths: ['web/**', 'scripts/vendor.mjs', 'package-lock.json', 'test/telefon.mjs', 'test/sekil.mjs', 'test/tel.mjs', 'test/form.mjs', 'test/google.mjs', 'test/kopru.mjs', 'test/gercek.mjs', 'test/pencere.mjs', 'test/icerik.mjs', 'test/rahat.mjs', 'test/dil.mjs', 'test/secim.mjs', 'test/renk.mjs', 'test/kimlik.mjs', 'test/takvim.mjs', 'test/imzaiste.mjs', 'test/gercekimza.mjs', '.github/workflows/telefon.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,9 +34,12 @@ jobs:
       - run: node test/dil.mjs tel
       - run: node test/kimlik.mjs tel
       - run: node test/takvim.mjs
+      - run: node test/imzaiste.mjs imzalayan,ingilizce
+      - run: node test/temiz.mjs tel
       - run: node test/kopru.mjs b
       - run: node test/kopru.mjs a
       - run: node test/gercek.mjs b
+      - run: node test/gercekimza.mjs
       - run: node test/gercek.mjs a
         if: always()
       - uses: actions/upload-artifact@v4
@@ -65,13 +68,19 @@ jobs:
       - run: node test/takvim.mjs
         if: always()
         env: { MOTOR: webkit }
+      - run: node test/imzaiste.mjs imzalayan,ingilizce
+        if: always()
+        env: { MOTOR: webkit }
       - run: node test/gercek.mjs b
+        if: always()
+        env: { MOTOR: webkit }
+      - run: node test/gercekimza.mjs
         if: always()
         env: { MOTOR: webkit }
       - run: node test/gercek.mjs a
         if: always()
         env: { MOTOR: webkit }
-      - run: node test/resimyaz.mjs test/out/tf-ana-dolu.png test/out/tf-belge.png test/out/tf-belgeler.png test/out/tf-menu.png test/out/tf-paylas.png test/out/tf-metin.png test/out/tf-sayfalar.png test/out/tf-hata.png test/out/kimlik/tel-sor.png test/out/kimlik/tel-son.png test/out/takvim/fatura.png test/out/pen/print.png test/out/pen/headfoot.png test/out/pen/clean.png
+      - run: node test/resimyaz.mjs test/out/tf-ana-dolu.png test/out/tf-belge.png test/out/tf-belgeler.png test/out/tf-menu.png test/out/tf-paylas.png test/out/tf-metin.png test/out/tf-sayfalar.png test/out/tf-hata.png test/out/kimlik/tel-sor.png test/out/kimlik/tel-son.png test/out/takvim/fatura.png test/out/imza-acilis.png test/out/imza-kalem.png test/out/imza-dolu.png test/out/pen/print.png test/out/pen/headfoot.png test/out/pen/clean.png
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()

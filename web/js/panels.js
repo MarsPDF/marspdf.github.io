@@ -2,7 +2,7 @@
 import { h, icon, iconBtn, isTouch, ask, menu, downloadBytes, fmtSize, fmtDate, toast } from './ui.js';
 import { ed, svgFor, goto, select, pageItems, refreshPage, refreshAll, quick, setPanel, layoutPages, status, run, editNote } from './editor.js';
 import { COMMENTS } from './bake.js';
-import { objBox, pid, entries } from './doc.js';
+import { objBox, pid, entries, annotSil } from './doc.js';
 import { PDFName, PDFRef } from '../vendor/pdf-lib.js';
 import { movePages, TOOLNAME } from './commands.js';
 import { reply, setState, dropReply, share, take, when, STATE } from './yorum.js';
@@ -19,7 +19,7 @@ function thumbs(body) {
   const { doc, picked } = ed, old = new Map([...body.querySelectorAll('.thumb')].map(t => [t._p, t]));
   body.replaceChildren(...doc.pages.map((p, i) => { let t = old.get(p); const [w, hh] = p.size, W = 116, H = W * hh / w, key = `${p.rot}|${w}|${p.src}|${ed.layerRev || 0}`;
     if (!t || t._key !== key) { t = h('button.thumb', { type: 'button', draggable: !isTouch, onclick: e => { const n = ed.doc.pages.indexOf(p); if (e.ctrlKey || e.metaKey) { if (!picked.size && ed.cur !== n) picked.add(ed.doc.pages[ed.cur]); picked.has(p) ? picked.delete(p) : picked.add(p); } else if (e.shiftKey) { picked.clear(); for (let k = Math.min(anchor, n); k <= Math.max(anchor, n); k++) picked.add(ed.doc.pages[k]); } else { picked.clear(); goto(p); anchor = n; } marks(body.parentElement); } }, h('div.tp', { style: { width: W + 'px', height: H + 'px' } }), h('span.no')); t._p = p; t._key = key;
-      t.oncontextmenu = e => { e.preventDefault(); if (!picked.has(p)) { picked.clear(); goto(p); } marks(body.parentElement); if (ed.doc.readOnly) return; menu({ getBoundingClientRect: () => ({ left: e.clientX, top: e.clientY, bottom: e.clientY }) }, [['rotate-cw', 'Sağa döndür', () => run('rotr')], ['file-plus', 'Boş sayfa ekle', () => run('blankp')], ['copy-plus', 'Çoğalt', () => run('dup')], ['file-output', 'Ayır', () => run('extract')], ['trash-2', 'Sil', () => run('del'), 'danger']]); };
+      t.oncontextmenu = e => { e.preventDefault(); if (!picked.has(p)) { picked.clear(); goto(p); } marks(body.parentElement); if (ed.doc.readOnly) return; menu({ getBoundingClientRect: () => ({ left: e.clientX, top: e.clientY, bottom: e.clientY }) }, [['rotate-cw', 'Sağa döndür', () => run('rotr')], ['file-plus', 'Boş sayfa ekle', () => run('blankp')], ['copy-plus', 'Çoğalt', () => run('dup')], native && ['clipboard-copy', picked.size > 1 ? `${picked.size} sayfayı kopyala` : 'Sayfayı kopyala', async () => { const l = ed.doc.pages.filter(q => picked.has(q)); (await import('./posta.js')).kopyala(l.length ? l : [p]); }], ['file-output', 'Ayır', () => run('extract')], ['trash-2', 'Sil', () => run('del'), 'danger']]); };
       t.ondragstart = e => { if (!picked.has(p)) { picked.clear(); picked.add(p); marks(body.parentElement); } e.dataTransfer.setData('text/x-page', '1'); e.dataTransfer.effectAllowed = 'move'; }; t.ondragover = e => { if (!e.dataTransfer.types.includes('text/x-page')) return; e.preventDefault(); const a = e.clientY > t.getBoundingClientRect().top + t.offsetHeight / 2; t.classList.toggle('dropA', a); t.classList.toggle('dropB', !a); }; t.ondragleave = () => t.classList.remove('dropA', 'dropB'); t.ondrop = e => { if (!e.dataTransfer.types.includes('text/x-page')) return; e.preventDefault(); e.stopPropagation(); const a = t.classList.contains('dropA'); t.classList.remove('dropA', 'dropB'); movePages([...picked], p, a); }; } else t.querySelector('.ov')?.remove();
     t.firstChild.append(svgFor(p)); t.lastChild.textContent = i + 1; t.setAttribute('aria-label', `Sayfa ${i + 1}`); tio.unobserve(t); tio.observe(t); return t; })); marks(body.parentElement);
 }
@@ -46,7 +46,7 @@ async function notes(body) {
 }
 async function remove(x) {
   const d = ed.doc; if (x.o) { d.change(() => x.p.objs.splice(x.p.objs.indexOf(x.o), 1)); ed.sel = null; return refreshPage(x.p); }
-  const m = /^(\d+)R(\d*)$/.exec(x.a.id); if (!m) return toast('Bu yorum silinemiyor.'); try { const f = await d.rewrite(x.p.src, doc => { const an = doc.getPage(x.p.idx).node.Annots(); for (let i = an.size() - 1; i >= 0; i--) { const r = an.get(i); if (!(r instanceof PDFRef)) continue; const hit = r.objectNumber === +m[1], pop = doc.context.lookup(r)?.get?.(PDFName.of('Parent')); if (hit || (pop instanceof PDFRef && pop.objectNumber === +m[1])) an.remove(i); } }); d.change(f); refreshAll(); } catch (e) { toast('Silinemedi: ' + e.message, { error: true }); }
+  const m = /^(\d+)R(\d*)$/.exec(x.a.id); if (!m) return toast('Bu yorum silinemiyor.'); try { const f = await d.rewrite(x.p.src, doc => annotSil(doc, x.p.idx, [+m[1]])); d.change(f); refreshAll(); } catch (e) { toast('Silinemedi: ' + e.message, { error: true }); }
 }
 async function clips(body) {
   const my = ++turn, d = ed.doc, old = d.main != null && !d.clean ? await d.sources[d.main].pdf.getAttachments().catch(() => null) : null; if (my !== turn || ed.panel !== 'clips') return; const rows = [...entries(old).map(([key, f]) => ({ name: f.filename || f.rawFilename, get: async () => f.content || d.sources[d.main].pdf.getAttachmentContent(key), size: f.content?.length })), ...d.files.map(f => ({ name: f.name, get: async () => f.bytes, size: f.bytes.length, f }))];
