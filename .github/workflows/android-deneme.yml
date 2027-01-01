@@ -1,0 +1,38 @@
+# Geçici: sanal telefonda gerçek Chrome ile resme basılı tutmayı dener
+name: Android basılı tutma
+on:
+  push:
+    branches: [android-deneme]
+permissions:
+  contents: read
+concurrency:
+  group: android-secim
+  cancel-in-progress: true
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: mkdir -p sonuc && npm ci --ignore-scripts && npm run vendor
+      - name: Sanal telefon
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          B=$ANDROID_HOME/cmdline-tools/latest/bin; R="system-images;android-${API:-35};google_apis;x86_64"
+          yes | $B/sdkmanager --licenses >/dev/null 2>&1 || true
+          $B/sdkmanager "$R" emulator platform-tools 2>&1 | tail -3
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          echo no | $B/avdmanager create avd -n t -k "$R" -d pixel_7 --force
+          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene -memory 4096 > sonuc/emulator.txt 2>&1 &
+          sleep 5; pgrep -f qemu-system >/dev/null || { cat sonuc/emulator.txt; exit 1; }
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          timeout 300 adb wait-for-device; timeout 400 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 15; adb devices
+      - name: Deneme
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          timeout 900 node test/androidbasili.mjs 2>&1 | tee sonuc/gunluk.txt; sudo apt-get install -y -q webp > /dev/null 2>&1; for f in test/out/android/*.png; do cwebp -quiet -q 55 -resize 420 0 "$f" -o /tmp/x.webp; echo "@resim $(basename $f .png)"; base64 -w 1000 /tmp/x.webp; echo "@son"; done; grep -q "HEPSİ TAMAM" sonuc/gunluk.txt
